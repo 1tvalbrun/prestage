@@ -1,7 +1,7 @@
 import { v } from "convex/values"
 import { mutation, query } from "./_generated/server"
 import { requireIdentity } from "./guard"
-import { releaseFile } from "./materials"
+import { accountJobFor, requestAccountDeletion } from "./deletion"
 import { isPackId } from "../src/domains/registry"
 import { TERMS_VERSION } from "../src/lib/legal"
 
@@ -35,6 +35,9 @@ export const completeOnboarding = mutation({
       .withIndex("by_clerk", (q) => q.eq("clerkId", identity.subject))
       .first()
     if (existing) return existing._id
+    // Mid-deletion, a fresh account would be swept by the cascade still
+    // running for this Clerk id.
+    if (await accountJobFor(ctx, identity.subject)) throw new Error("Account deletion in progress")
     return await ctx.db.insert("users", {
       clerkId: identity.subject,
       displayName: typeof identity.name === "string" ? identity.name : undefined,
@@ -64,41 +67,14 @@ export const addLane = mutation({
   },
 })
 
-// Deletes everything the caller owns, the guarantee /privacy makes.
-// Materials hang off practices; their storage blobs go too. The Clerk
-// account itself survives; signing in again starts at onboarding.
+// Deletes everything the caller owns, the guarantee /privacy makes: the
+// users row now (the onboarding gate reads the account as gone), every
+// other row in batches behind it, and the Clerk user last
+// (convex/deletion.ts). The client signs out once this returns.
 export const deleteAccount = mutation({
   args: {},
   handler: async (ctx) => {
     const identity = await requireIdentity(ctx)
-    const userId = identity.subject
-
-    const practices = await ctx.db
-      .query("practices")
-      .withIndex("by_user", (q) => q.eq("userId", userId))
-      .collect()
-    for (const practice of practices) {
-      const materials = await ctx.db
-        .query("materials")
-        .withIndex("by_practice", (q) => q.eq("practiceId", practice._id))
-        .collect()
-      for (const material of materials) {
-        if (material.storageId) await releaseFile(ctx, material.storageId)
-        await ctx.db.delete(material._id)
-      }
-      await ctx.db.delete(practice._id)
-    }
-
-    const sessions = await ctx.db
-      .query("sessions")
-      .withIndex("by_user", (q) => q.eq("userId", userId))
-      .collect()
-    for (const session of sessions) await ctx.db.delete(session._id)
-
-    const user = await ctx.db
-      .query("users")
-      .withIndex("by_clerk", (q) => q.eq("clerkId", userId))
-      .first()
-    if (user) await ctx.db.delete(user._id)
+    await requestAccountDeletion(ctx, identity.subject)
   },
 })

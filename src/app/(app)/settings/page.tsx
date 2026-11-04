@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { useState } from "react"
+import { useClerk } from "@clerk/nextjs"
 import { useMutation, useQuery } from "convex/react"
 import { api } from "@convex/_generated/api"
 import { cn } from "@/lib/utils"
@@ -9,9 +10,11 @@ import { ALL_PACKS } from "@/domains/registry"
 import { BTN_SECONDARY } from "@/components/shared/buttons"
 import { Panel } from "@/components/shared/Panel"
 
-// Deletion needs no navigation here: removing the users row flips the
-// OnboardingGate, which routes to /welcome.
+// Deletion is accepted the moment the mutation returns: the account's data
+// goes in the background and the sign-in last (convex/deletion.ts), so this
+// session signs out right away.
 const SettingsPage = () => {
+  const { signOut } = useClerk()
   const user = useQuery(api.users.getCurrent)
   const deleteAccount = useMutation(api.users.deleteAccount)
   const addLane = useMutation(api.users.addLane)
@@ -43,7 +46,9 @@ const SettingsPage = () => {
     } catch {
       setFailed(true)
       setDeleting(false)
+      return
     }
+    await signOut({ redirectUrl: "/sign-in" })
   }
 
   return (
@@ -119,8 +124,8 @@ const SettingsPage = () => {
       <Panel title="Danger zone">
         <p className="text-[13.5px] leading-[1.6] text-on-surface-2">
           Deleting your account permanently removes your practices, uploads, session
-          transcripts, and debriefs. Your sign-in survives. Coming back starts you over at
-          onboarding.
+          transcripts, and debriefs, then your sign-in itself. You&apos;ll be signed out. While
+          access is invite-only, coming back requires a new invitation.
         </p>
         {confirming ? (
           <div className="mt-4 flex flex-wrap items-center gap-3">

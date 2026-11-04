@@ -1,7 +1,9 @@
 import { defineSchema, defineTable } from "convex/server"
 import { v, type Infer } from "convex/values"
-import { claimValidator, gapValidator } from "../src/lib/audit"
-import { blueprintValidator } from "../src/lib/blueprint"
+// Explicit .ts extensions so the deletion-registry coverage test can load
+// this schema under node's type stripping (src/lib/deletionRegistry.test.ts).
+import { claimValidator, gapValidator } from "../src/lib/audit.ts"
+import { blueprintValidator } from "../src/lib/blueprint.ts"
 
 // Closed vocabularies the schema enforces so the database — not just the
 // code sets that sanitize model output — rejects the value nothing
@@ -244,7 +246,9 @@ export default defineSchema({
     // is enough (sessions.claimOrchestrate).
     lastOrchestratedAt: v.optional(v.number()),
     // Retired 2026-09-07 in favor of signOff; kept optional for documents
-    // written before then. Never written or read.
+    // written before then. Never written or read. Unset by
+    // migrations:unsetCloseDeliveredAt, then removed from the schema once
+    // that has run on every deployment.
     closeDeliveredAt: v.optional(v.number()),
     // The sign-off protocol's stamp, reconciled by every check
     // (sessions.reconcileSignOff): who signed off, when the stamp landed,
@@ -296,8 +300,8 @@ export default defineSchema({
   // Runway connect fee); avatar minutes are estimated at rollup from
   // session durations (usage.summary). Read only by the internal summary
   // query — never client-listed. by_session_kind backs the per-session
-  // connect cap (usage.claimAvatarConnect); quota enforcement adds by_user
-  // with its query.
+  // connect cap (usage.claimAvatarConnect); by_user and by_practice are the
+  // deletion cascade's reads (convex/deletion.ts).
   usageEvents: defineTable({
     userId: v.string(),
     practiceId: v.optional(v.id("practices")),
@@ -307,7 +311,10 @@ export default defineSchema({
     inputTokens: v.optional(v.number()),
     outputTokens: v.optional(v.number()),
     costUsd: v.number(),
-  }).index("by_session_kind", ["sessionId", "kind"]),
+  })
+    .index("by_session_kind", ["sessionId", "kind"])
+    .index("by_user", ["userId"])
+    .index("by_practice", ["practiceId"]),
 
   // Extracted text from intake materials, keyed to a practice. Text is
   // consumed by the audit pipeline server-side and never listed back to the
@@ -329,4 +336,48 @@ export default defineSchema({
     failureReason: v.optional(v.string()),
     text: v.optional(v.string()),
   }).index("by_practice", ["practiceId"]),
+
+  // One row per deletion cascade (convex/deletion.ts). userId is the owner's
+  // Clerk id, set on account jobs only and held until done (running, clerk,
+  // clerk_failed, failed); at done it is replaced by subjectHash, the
+  // salted hash the operator's status lookup uses. progressAt, stepId, and
+  // resumes back the hourly stalled-job check (deletion.resumeStalled). practiceId is the practice whose rows are
+  // being cleared; its own row is already gone.
+  deletionJobs: defineTable({
+    kind: v.union(v.literal("account"), v.literal("practice")),
+    userId: v.optional(v.string()),
+    practiceId: v.optional(v.id("practices")),
+    subjectHash: v.optional(v.string()),
+    status: v.union(
+      v.literal("running"),
+      v.literal("clerk"),
+      v.literal("done"),
+      v.literal("clerk_failed"),
+      v.literal("failed")
+    ),
+    deleted: v.number(),
+    // When the job last scheduled a step, and that step's scheduler id.
+    progressAt: v.number(),
+    stepId: v.optional(v.id("_scheduled_functions")),
+    // Automatic resumes so far; past the cap the job is marked failed.
+    resumes: v.number(),
+    // Why it failed, from the stalled step's scheduler record.
+    error: v.optional(v.string()),
+    completedAt: v.optional(v.number()),
+  })
+    .index("by_user", ["userId"])
+    .index("by_subject", ["subjectHash"])
+    .index("by_status_progress", ["status", "progressAt"]),
+
+  // What a deleted account agreed to, kept so the terms that applied can be
+  // shown later (plan §11, pending counsel). No content and no raw id: the
+  // subject is a salted hash of the Clerk id (src/lib/subjectHash.ts).
+  // Written only by the deletion request; never client-read.
+  consentProofs: defineTable({
+    subjectHash: v.string(),
+    kind: v.literal("terms"),
+    granted: v.boolean(),
+    version: v.string(),
+    at: v.number(),
+  }),
 })

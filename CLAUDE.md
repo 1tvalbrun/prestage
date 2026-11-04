@@ -33,10 +33,13 @@ Use CSS custom properties: var(--color-primary), var(--font-display) etc.
 - Clerk auth, invite-only (Restricted mode): Google + email sign-in. Every
   public Convex function calls requireIdentity (convex/guard.ts); Next
   middleware (src/proxy.ts) gates pages and API routes
-- Data is scoped per user: ideas/simulations/rooms/reports carry the Clerk
-  userId, list queries filter by_user, single-doc reads go through
-  ownedOrNull (someone else's doc reads as missing). Audits/materials
-  inherit ownership from their simulation
+- Data is scoped per user: practices, sessions, and usageEvents carry the
+  Clerk userId, list queries filter by_user, single-doc reads go through
+  ownedOrNull (someone else's doc reads as missing). Materials inherit
+  ownership from their practice
+- Every table holding user data is named in convex/deletionRegistry.ts so the
+  deletion cascade (convex/deletion.ts) reaches it; a test fails until a new
+  table is listed there or exempted with its reason
 - useQuery/useMutation/useAction from convex/react for all data
 
 ## Code Rules

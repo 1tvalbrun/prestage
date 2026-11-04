@@ -11,9 +11,12 @@
 import type * as avatars from "../avatars.js";
 import type * as blueprints from "../blueprints.js";
 import type * as crons from "../crons.js";
+import type * as deletion from "../deletion.js";
+import type * as deletionRegistry from "../deletionRegistry.js";
 import type * as guard from "../guard.js";
 import type * as ingest from "../ingest.js";
 import type * as materials from "../materials.js";
+import type * as migrations from "../migrations.js";
 import type * as orchestrator from "../orchestrator.js";
 import type * as practices from "../practices.js";
 import type * as sessions from "../sessions.js";
@@ -30,9 +33,12 @@ declare const fullApi: ApiFromModules<{
   avatars: typeof avatars;
   blueprints: typeof blueprints;
   crons: typeof crons;
+  deletion: typeof deletion;
+  deletionRegistry: typeof deletionRegistry;
   guard: typeof guard;
   ingest: typeof ingest;
   materials: typeof materials;
+  migrations: typeof migrations;
   orchestrator: typeof orchestrator;
   practices: typeof practices;
   sessions: typeof sessions;

@@ -161,15 +161,13 @@ export const parseDebrief = (raw: unknown, options: ParseDebriefOptions): Debrie
       },
     ]
   })
-  // Observability, same discipline as groundHeldUp's drop warning: the raw
-  // model output isn't stored, so this log is the only evidence of whether
-  // the model emits items the parser can't read (e.g. bare strings).
-  // Compared against the considered slice so cap overflow never reads as
-  // unparseable.
+  // Observability: whether the model emits items the parser can't read
+  // (e.g. bare strings). A count only: item text is the user's content and
+  // never goes to the logs. Compared against the considered slice so cap
+  // overflow never reads as unparseable.
   if (considered.length > actionItems.length) {
     console.warn(
-      `[parseDebrief] dropped ${considered.length - actionItems.length} unparseable action item(s):`,
-      JSON.stringify(considered).slice(0, 500)
+      `[parseDebrief] dropped ${considered.length - actionItems.length} unparseable action item(s)`
     )
   }
 

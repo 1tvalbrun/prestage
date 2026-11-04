@@ -70,8 +70,8 @@ const PrivacyPage = () => (
         your account (Settings → Delete account) permanently removes your ideas, uploads,
         transcripts, reports, and profile from our database and file storage. Copies held by
         the processors above expire under their own retention policies; we do not control
-        those systems beyond our agreements with them. Your sign-in record at Clerk survives
-        so you can sign in again; starting over begins at onboarding.
+        those systems beyond our agreements with them. Your sign-in account at Clerk is
+        deleted too, once the rest of your data is gone.
       </p>
     </section>
     <section>

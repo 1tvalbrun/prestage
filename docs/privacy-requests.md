@@ -58,11 +58,27 @@ Use the same code paths, run from the CLI against **prod**:
     contents into an email.
 - **Deletion** *(after step 0.1)*:
   `npx convex run --prod deletion:requestForUser '{"clerkId":"<id>"}'`
-  - This runs the same batched cascade as the Settings button.
+  - This runs the same batched cascade as the Settings button. Its final step deletes the
+    Clerk user too.
   - Check completion with `npx convex run --prod deletion:status '{"clerkId":"<id>"}'`.
-  - If they also want their sign-in removed, delete the Clerk user afterward
-    (`clerk users delete <id>`). Account deletion inside the app deliberately leaves Clerk
-    in place.
+    A finished job no longer stores the Clerk id, only its salted hash, so the status
+    lookup hashes the id you give it to find the job.
+    The result includes the job id and, when it failed, the error.
+    - `running`: still deleting. Usually seconds. If a step throws, the hourly check resumes
+      the job automatically, up to 3 times.
+    - `failed`: the automatic resumes ran out. Some Convex data may remain. Read `error`
+      (also in the Convex logs as `[deletion.resumeStalled]`), fix the cause, then run
+      `npx convex run --prod deletion:resume '{"jobId":"<jobId>"}'`. This restarts its
+      automatic-resume budget too. You can also run `resume` on a `running` job that looks
+      stuck, without waiting for the hourly check.
+    - `clerk`: the Convex data is gone, and the Clerk deletion is in flight.
+    - `clerk_failed`: the Convex data is gone but the Clerk user is not. Check the Convex
+      logs for `[deletion.deleteClerkUser]`, fix the cause (usually a missing
+      `CLERK_SECRET_KEY`), then run
+      `npx convex run --prod deletion:retryClerk '{"clerkId":"<id>"}'`.
+    - `done`: everything is gone, including the Clerk user.
+    - Last resort for the Clerk user: `clerk users delete <id>`.
+  - Do not report completion to the requester until status is `done`.
 - **Correction:** the brief (`practices.scope`) is immutable by design, so a correction is a
   new practice. For a profile field, Clerk is the source of the name and email.
 - **Vendors:** Prestage cannot delete copies held by OpenAI, Runway, or AssemblyAI from
@@ -77,8 +93,10 @@ and leaves orphans, the exact problem step 0.1 fixes.
 Reply to the verified account email with:
 - what was done, and when
 - for access: how to get the file, and when the link expires
-- for deletion: that the account data is gone. Mention the coded consent record if D8a is
-  adopted (plan §4), and the vendor copies outside our control.
+- for deletion: that the account data and the sign-in account are gone. Mention the coded
+  consent record if D8a is adopted (plan §4), and the vendor copies outside our control.
+  Send this reply **before** running the deletion if the confirmation must reach them
+  through anything tied to the account.
 
 Then record the completed date in the log:
 

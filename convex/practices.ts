@@ -22,7 +22,7 @@ import { scopeText, type Scope } from "../src/domains/types"
 import type { DomainPack } from "../src/domains/types"
 import { priorityValidator } from "./schema"
 import { insertSessionForPersona } from "./sessions"
-import { releaseFile } from "./materials"
+import { requestPracticeDeletion } from "./deletion"
 import { ownedOrNull, requireIdentity } from "./guard"
 import { recordUsage } from "./usage"
 
@@ -449,29 +449,17 @@ export const setPinned = mutation({
   },
 })
 
-// Deleting a practice takes the whole thread with it: sessions, uploaded
-// materials and their stored files, then the practice row. The client
-// always confirms before calling this.
+// Deleting a practice takes the whole thread with it: the practice row
+// now, then its sessions, usage rows, and materials (stored files
+// included) in batches behind it (convex/deletion.ts). The client always
+// confirms before calling this.
 export const remove = mutation({
   args: { id: v.id("practices") },
   handler: async (ctx, args) => {
     const identity = await requireIdentity(ctx)
     const practice = ownedOrNull(identity, await ctx.db.get(args.id))
     if (!practice) throw new Error("Practice not found")
-    const sessions = await ctx.db
-      .query("sessions")
-      .withIndex("by_practice", (q) => q.eq("practiceId", args.id))
-      .collect()
-    for (const session of sessions) await ctx.db.delete(session._id)
-    const materials = await ctx.db
-      .query("materials")
-      .withIndex("by_practice", (q) => q.eq("practiceId", args.id))
-      .collect()
-    for (const material of materials) {
-      if (material.storageId) await releaseFile(ctx, material.storageId)
-      await ctx.db.delete(material._id)
-    }
-    await ctx.db.delete(args.id)
+    await requestPracticeDeletion(ctx, practice._id)
   },
 })
 

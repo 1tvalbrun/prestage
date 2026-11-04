@@ -45,6 +45,14 @@ flip plus a copy swap. Every placeholder is listed in §9, the Go-live checklist
 | G | Legal page hygiene: a visible "Last updated" date, every published version archived and viewable, and Terms and Privacy linked from the footer, the onboarding clickwrap, and Settings. | §4, step 0.11 |
 | H | A privacy requests runbook for requests sent to privacy@prestageprep.ai. | docs/privacy-requests.md |
 
+**2026-11-03, after the 0.1 review:**
+
+| # | Decision | Where it lands |
+|---|---|---|
+| I | The live Privacy page's Clerk sentence is corrected now (`privacy/page.tsx:73-74`): the sign-in account is deleted too. Only that sentence changed, and no re-acceptance is needed, because the correction is in the user's favor. 0.11 archives this text as its own published version, distinct from the original `2026-08-03` text. | live page, step 0.11 |
+| II | Settings copy: while access is invite-only, returning after deletion requires a new invitation. Invite-only is a Clerk dashboard setting with no code flag, so the line states it plainly. | `settings/page.tsx` |
+| III | A deletion job holds the raw Clerk id only while pending or `clerk_failed`. At `done` it is replaced by its `CONSENT_PROOF_SALT` hash, and `deletion:status` finds it by hashing the id given. | §11, data map, runbook |
+
 Answers to the open questions are recorded in §8.
 
 ---
@@ -452,7 +460,7 @@ counsel-approved copy.
   `PRIVACY_VERSION`, so each document re-versions independently. `PRE_CONSENT = "pre-consent"`
   is the version for any record made before the user chose.
 - `consentSnapshotValidator`: `{ version, training, outcomeFollowups, audioRetention,
-  orgNeverTrain, laneExcluded, capturedAt }`.
+  orgNeverTrain, laneExcluded, practiceExcluded, capturedAt }`.
   - Added as optional `consent` on `practices` and `sessions`.
   - Written at insert only, in `practices.create` and `insertSessionForPersona`
     (`sessions.ts:63`). Never patched.
@@ -466,6 +474,7 @@ counsel-approved copy.
 
 ```
 snapshot?.training === true && !snapshot.orgNeverTrain && !snapshot.laneExcluded
+  && !snapshot.practiceExcluded
 ```
 
 A missing snapshot means false. This fails closed by construction.
@@ -477,30 +486,46 @@ audit materials routinely contain a third party's (the auditee's) confidential d
 user cannot license to us. Any future lane handling third-party confidential or health data
 sets it the same way. Founder, sales, and interview set `"eligible"`.
 
-`laneExcluded` in the snapshot is computed as: pack default is `"excluded"`, and the
-practice has no opt-in. An excluded lane offers one per-practice "include this practice"
-opt-in at intake (answer 3), stored as `practices.trainingOptIn?: true`. It is written only
-by `practices.create` and validated against the pack default.
+**Per-practice choice.** One optional field, `practices.training?: "include" | "exclude"`,
+is written only by `practices.create` and validated against the pack:
 
-There is no general per-practice opt-out at launch (decision 2: two consent choices only).
-See open question N4.
+- **`"exclude"` (N4, every lane).** "Keep this practice out of training." Restrict-only: it
+  can exclude, never include. Sets `practiceExcluded: true` in every snapshot taken for this
+  practice and its sessions.
+- **`"include"` (answer 3, excluded lanes only).** "Include this practice." It is accepted
+  only when the pack default is `"excluded"`, and the server rejects it on any other lane.
+  It is the one way an excluded lane's practice can be eligible, and only if the user's own
+  training answer is also Yes.
+- `laneExcluded` is true when the pack default is `"excluded"` and `training !== "include"`.
+- `practiceExcluded` is true when `training === "exclude"`.
+
+Both reach `trainingEligible`. The field is stored in 0.3a, and the intake control ships
+with 0.3b behind the flag. The control shows "exclude" on eligible lanes and "include" on
+excluded lanes. These per-practice controls sit at intake, not in the two account-level
+consent choices, so decision 2 still holds.
 
 **Writes (0.3a).**
 
 - `consent.set` is a public mutation: requireIdentity, kind validated by a union of
   `training | outcomeFollowups` only (audioRetention is not client-settable), version taken
   from the server constant (never from the client), inserts one event.
-- `users.completeOnboarding` gains a **required** `training: boolean` arg and an optional
-  `outcomeFollowups: boolean`, and inserts both events. The arg is validated by `v.boolean()`,
-  so a missing choice is rejected server-side, not only in the UI.
+- `users.completeOnboarding` gains optional args `training?: boolean`,
+  `outcomeFollowups?: boolean`, and `ageConfirmed?: boolean`. What it requires depends on
+  the server's own flag, never on anything the client says:
+  - **Flag on (`isLegalV2()` in the Convex env):** `training` and `ageConfirmed: true` are
+    **required**. A missing value is rejected server-side, not only in the UI. It inserts
+    the consent events and stamps `ageConfirmedAt`.
+  - **Flag off:** onboarding behaves exactly as today. The new args are ignored, no consent
+    events are written, and the user's snapshots are `PRE_CONSENT`.
 
 **Withdrawal.** A new event. Future snapshots reflect it, and past snapshots are never
 touched. Account deletion overrides all of this (and see §11 for the consent proof).
 
 **UI (0.3b; built now behind `LEGAL_V2_ENABLED`, with draft copy as placeholder).**
 
-With the flag off, `/welcome` is exactly today's form. With it on, the form shows everything
-below, and `completeOnboarding` requires the new args.
+With the flag off, `/welcome` is exactly today's form, and the server stamps users
+pre-consent. With it on, the form shows everything below, and the server requires the
+training choice and the 18+ confirmation.
 
 - `/welcome` (`welcome/page.tsx:79`) shows two choices below the terms checkbox:
   - **Training:** a required yes/no radio pair with **neither preselected**. Submit stays
@@ -511,7 +536,8 @@ below, and `completeOnboarding` requires the new args.
     `users.ageConfirmedAt`. With the flag on, the server refuses onboarding without it.
 - `/settings`: a "Your data" panel with the same two choices, plus the version and date of
   the latest choice.
-- Intake: the "include this practice" opt-in, shown only on excluded lanes.
+- Intake: the per-practice training control. Eligible lanes show "keep this practice out of
+  training"; excluded lanes show "include this practice".
 - Re-consent gate: `OnboardingGate` (`src/app/providers.tsx`) compares
   `users.termsVersion`, `PRIVACY_VERSION`, and whether the user has a training choice, and
   routes anyone stale to a re-accept screen. The gate is built in 0.11 and is active only
@@ -576,9 +602,10 @@ is a version. Add `textSha256` so re-uploads of identical text are detectable.
 - Only prompt input is clamped. The audit and blueprint builders (`practices.ts:859-869`,
   `blueprints.ts:122-138`) already clamp per material to the prompt budget. Since queries
   cannot read blobs, the clamp moves into the actions, which read each blob themselves.
-- Grounding (`groundAudit`, `src/lib/audit.ts:84`) checks citations against the **full**
-  text. It derives the citable locations from the extraction markers, so a page past the
-  old 80k cut becomes citable.
+- **Grounding is unchanged.** `groundAudit` (`src/lib/audit.ts:84`) checks citations
+  against the same clamped text the model was given, not the full stored text. The full
+  text in storage is for retention only. *Possible future decision, not part of this work:*
+  ground against the full text, so pages past the prompt clamp become citable.
 - `scopeFromUpload` (`ingest.ts:90`) still clamps, because its text goes only into a
   prompt.
 - `materials.text` (inline) is retired: write the blob and keep `text` during the switch,
@@ -953,21 +980,65 @@ validator.
 
 **Design.**
 
-- Add `users.deletionRequestedAt`. `deleteAccount` stamps it, which makes queries read the
-  user as absent immediately, and schedules `deletion.step`.
-- `deletion.step` is an internal mutation that walks a registry
-  `DELETABLE_TABLES = [turns, aiCalls, sources, auditVersions, blueprintVersions,
-  continuitySnapshots, assessments, feedback, outcomes, events, consentEvents, usageEvents,
-  materials, sessions, practices]`.
-  - It deletes ≤200 docs per step via each table's `by_user` index, releases referenced
-    blobs, and re-schedules itself until empty.
-  - It then deletes the users row.
-  - `consentProofs` is deliberately left out of the registry (§11, consent proof).
-- `practices.remove` uses the same registry through `by_practice`.
-- A test asserts that every table in the schema with a `userId` field is in the registry,
-  so a future table cannot be forgotten.
-- Also: release live Runway sessions; stop logging content to Convex; send a best-effort
-  Runway DELETE for every id in `runwaySessionIds`.
+As built in step 0.1:
+
+- **The parent goes first, in the request.** The request mutation deletes the parent row
+  (the `users` row, or the `practices` row) in the same transaction that records the job.
+  - Everything hanging off the parent then reads as missing immediately, through the
+    existing ownership checks, with no new "pending deletion" filter on every query.
+  - The users row is deleted only after its terms acceptance is copied into
+    `consentProofs`.
+- **`deletionJobs`** tracks each cascade: `{ kind: "account" | "practice", userId?,
+  practiceId?, subjectHash?, status: "running" | "clerk" | "done" | "clerk_failed",
+  deleted, completedAt? }`.
+  - `userId` is held only until `done`: while `running`, `clerk`, `clerk_failed`, or
+    `failed`. At `done` it is replaced by `subjectHash`, an HMAC-SHA-256 keyed by
+    `CONSENT_PROOF_SALT`, filled in at that moment if the salt arrived after the request.
+  - `deletion:status` hashes the Clerk id it is given, so it still finds a done job.
+- **`deletion.step`** is an internal mutation that deletes one bounded batch per call and
+  re-schedules itself.
+  - For an account: each practice in turn (row first, then its children), then the
+    user-keyed leftovers (sessions, usage rows with no practice).
+  - For a practice: its children.
+- **The registry** is `convex/deletionRegistry.ts`, pure data: `PRACTICE_TABLES` (deleted
+  by `by_practice`) and `USER_TABLES` (deleted by `by_user`). `convex/deletion.ts` must
+  implement a reader for every listed table; the mapped type makes a missing one a compile
+  error.
+  - A test (`src/lib/deletionRegistry.test.ts`) reads the real schema and fails if any
+    table with a `userId` or `practiceId` field is in neither list nor in the explicit,
+    reasoned exemption list. A future table cannot be forgotten.
+- **Per-row cleanup.** Material blobs are released. Every session with a Runway id gets a
+  best-effort Runway `DELETE` (it ends a live session and may remove Runway's record; §5
+  Q4). Later steps extend this to `runwaySessionIds`.
+- **Clerk user deletion (default).** This is the **final** step of an account cascade,
+  after all Convex data is gone: an internal action calls Clerk's Backend API
+  (`DELETE /v1/users/{id}`) with `CLERK_SECRET_KEY` from the Convex env.
+  - A 404 counts as done.
+  - Any other failure, including a missing key, is logged with `console.error`, and the
+    job is marked `clerk_failed`. It keeps the userId so the CLI can retry
+    (`deletion:retryClerk`).
+  - The client signs out as soon as the request is accepted.
+  - Re-onboarding is refused while an account job for that Clerk id is still running.
+- **Stalled jobs.** Convex doesn't retry a scheduled mutation that throws, so a step can
+  stall. Every step records `progressAt` and its scheduler id (`stepId`).
+  - An hourly cron (`deletion.resumeStalled`) finds `running` jobs with no progress for
+    over an hour, through the `by_status_progress` index, 50 per run, and resumes them.
+    This is the same path as `deletion:resume`.
+  - After 3 automatic resumes, the job is marked `failed`, carrying the error from the
+    stalled step's scheduler record, and `deletion:status` shows it.
+  - Batches are sized for worst-case documents (sessions: 8 per step, about 1 MB each at
+    the transcript clamp) so the read limit can't stall a job in the first place.
+- **Operator entries (CLI only).** `deletion:requestForUser` runs the same request as the
+  Settings button. `deletion:status` reports progress, the job id, and any error, found by
+  Clerk id. `deletion:resume` re-kicks a stalled job, or a failed one once its cause is
+  fixed. `deletion:retryClerk` retries the Clerk step.
+- **Known risk, accepted (2026-11-04).** `CLERK_SECRET_KEY` now lives in the Convex env as
+  well as Vercel's, and it is Clerk's full Backend API key. That widens where an admin key
+  is written down. No scoped Clerk key is known to fit, and routing the call through Next
+  would only add a second shared secret instead. Mitigations: the key is read in one
+  internal action (`deletion.deleteClerkUser`), never logged, and rotated along with the
+  Vercel copy.
+- **Stop logging content to Convex:** `src/lib/debrief.ts:169-174` logs a count only.
 
 **Aggregates.** Keep only `monthlySnapshots` (§13). They contain no userIds, no practiceIds,
 and no text, and they survive deletion. Snapshot cost totals *before* deleting
@@ -975,15 +1046,21 @@ usageEvents so historical cost reports stay correct.
 
 **Consent proof after deletion (answer 7; default, pending counsel).**
 
-- Before deleting `consentEvents`, the cascade writes each one to a `consentProofs` row:
-  `{ subjectHash, kind, granted, version, at }`.
-  - `subjectHash` is the sha256 of `CONSENT_PROOF_SALT` (Convex env, server-only) plus the
-    Clerk userId.
+- At the deletion request, before the users row goes, the terms acceptance is copied to a
+  `consentProofs` row: `{ subjectHash, kind: "terms", granted, version, at }`. From 0.3a,
+  every `consentEvents` row is copied the same way before the cascade deletes it.
+  - If `CONSENT_PROOF_SALT` is unset, the proof is skipped with a logged error and the
+    deletion still proceeds. Deletion is the promise; the proof is not.
+  - `subjectHash` is HMAC-SHA-256 of the Clerk userId, keyed by `CONSENT_PROOF_SALT`
+    (Convex env, server-only; `src/lib/subjectHash.ts`). This standard construction was
+    chosen before any proof existed, because it can never change afterward. It is shared by
+    consentProofs, deletionJobs, and privacyRequests.
   - No content, no userId, no practice or session ids.
 - If a former user later disputes what they agreed to, the same hash can be recomputed from
   their Clerk id to prove the version and timestamp.
-- The table has no public query and no `by_user` index. That is deliberate: it is the one
-  record that outlives deletion.
+- The table has no public query and no index at all. Nothing reads it yet, and the
+  `by_subject` index arrives with the proof-lookup query whenever that is built. It is the
+  one record that outlives deletion.
 - Both options go to counsel (D8a and D8b in §4). If counsel picks full deletion, drop the
   table and the copy step.
 
@@ -991,7 +1068,8 @@ usageEvents so historical cost reports stay correct.
 
 > When you delete your account, we delete every practice, upload, spoken or typed input,
 > transcript, debrief, rating, outcome answer, and record of your activity from our
-> database and file storage within [7] days. Uploads you started but never submitted are
+> database and file storage within [7] days, and then delete your sign-in account, so you
+> are signed out and would need to sign up again to return. Uploads you started but never submitted are
 > removed within 24 hours. We keep only monthly totals that cannot identify you (for
 > example, "412 sessions in March") [and, under D8a, a coded record of which consent
 > version you accepted and when]. Copies held by our processors are deleted under their
@@ -1125,9 +1203,11 @@ deletion registry.
 - A daily cron deletes expired export blobs and marks their rows `expired`.
 
 **Contents.** Account and profile, consent history, practices (scope, context, audit and its
-versions, blueprint and its versions, continuity snapshots), material text, sources, session
-transcripts (turns), debriefs, feedback, outcomes, and events. usageEvents are included as
-an activity log: kind and time only, without internal cost (N6).
+versions, the blueprint and its versions **including the sealed fields** `questionPlan`,
+`rubric`, `verifyTopics`, and `candidateHooks` (N5), continuity snapshots), material text,
+sources, session transcripts (turns), debriefs, feedback, outcomes, and events. usageEvents
+are included as an activity log of **kind and time only, with no cost or token figures**
+(N6).
 
 **Excluded:** `assessments` and `aiCalls`, the internal-only tables. The exclusion is a
 counsel question (§4).
@@ -1189,7 +1269,9 @@ address. In step 0.11:
 - **Archive.** Every published version stays viewable at `/terms/<version>` and
   `/privacy/<version>`, rendered from one file per version under
   `src/app/terms/versions/` and `src/app/privacy/versions/`.
-  - Today's text becomes the `2026-08-03` archive entry unchanged.
+  - Two archive entries for the current documents: the original `2026-08-03` text, and the
+    `2026-11-03` correction to the Privacy page's Clerk sentence (decision I), each
+    preserved as published.
   - The archive routes fall under the existing public prefix check
     (`src/lib/routes.ts:6-9`).
 - **Links.** Terms and Privacy are linked from the footer, the onboarding clickwrap
@@ -1301,15 +1383,17 @@ counsel question.
 
 **D8a (DRAFT FOR COUNSEL; default, keep a consent proof).**
 
-> When you delete your account, we delete everything listed above. We keep one record that
-> cannot identify you on its own: a coded identifier, derived from your account ID, and the
+> When you delete your account, we delete everything listed above, and then your sign-in
+> account with our authentication provider. We keep one record that cannot identify you on
+> its own: a coded identifier, derived from your account ID, and the
 > version and date of each privacy choice you made. We keep it only so we can show which
 > terms applied if a question arises later. It contains none of your content.
 
 **D8b (DRAFT FOR COUNSEL; alternative, delete everything).**
 
-> When you delete your account, we delete everything listed above, including the record of
-> the privacy choices you made. We keep only monthly totals that cannot identify you.
+> When you delete your account, we delete everything listed above, then your sign-in
+> account with our authentication provider, including the record of the privacy choices you
+> made. We keep only monthly totals that cannot identify you.
 
 **D9 (DRAFT FOR COUNSEL).** In-product explainer for the Settings page and the intake
 footer:
@@ -1468,7 +1552,7 @@ counsel, a vendor answer, or billing is behind `LEGAL_V2_ENABLED` or a tracked p
 | Order | Step | Contents | Items | Size | Depends on |
 |---|---|---|---|---|---|
 | 1 | 0.0 | Docs: plan updated for the addendum, `docs/data-map.md`, `docs/privacy-requests.md`, CLAUDE.md data-map rule | 17, 18 | S | — |
-| 2 | 0.1 | Deletion framework: `by_user` on usageEvents, batched cascade, registry and coverage test, `consentProofs`, `deletion.requestForUser` (CLI), Runway release; stop content logging; remove `closeDeliveredAt`; dev orphan sweep; CLAUDE.md stale table names | 11, 15 | M | — |
+| 2 | 0.1 | Deletion framework: `by_user` and `by_practice` on usageEvents, `deletionJobs` and the batched cascade, registry and coverage test, `consentProofs` (terms acceptance), Clerk user deletion as the final step, `deletion.requestForUser` and `deletion.status` (CLI), Runway release; stop content logging; `closeDeliveredAt` unset migration (field removal follows in 0.2); dev orphan sweep; CLAUDE.md stale table names | 11, 15 | M | — |
 | 3 | 0.2 | PROMPT_VERSION constants, hash-pinned tests, `aiCalls` plus `recordAiCall`, parsers return `dropped[]`, Runway briefing logged | 3 | M | 0.1 |
 | 4 | 0.3a | Consent backend: `consentEvents`, snapshots, `PRE_CONSENT`, `orgPolicies`, pack `training` setting, `practices.trainingOptIn`, `trainingEligible`, `isLegalV2` and split versions, `ageConfirmedAt`, pre-consent backfill | 1, 14 | M | 0.1 |
 | 5 | 0.3b | Consent UI behind the flag: training yes/no (neither preselected), follow-ups toggle, 18+ checkbox, `/settings` "Your data", excluded-lane opt-in at intake. Draft copy as placeholder | 1 | S–M | 0.3a |
@@ -1558,17 +1642,13 @@ so each finishes in one or two batches.
   support@prestageprep.ai.
 - **N3. Industry vocabulary.** The shared chip list for 0.8 needs your approval. I'll
   propose one in that step.
-- **N4. Per-practice opt-out on eligible lanes.** Decision 2 allows two consent choices at
-  launch, so this plan drops the earlier general "keep this practice out of training"
-  override. Only excluded lanes get an opt-in. Do you want the opt-out back later, for
-  example for a founder with a confidential deck who still answered Yes overall?
-- **N5. Sealed blueprint in the export.** The interview blueprint's `questionPlan`,
-  `rubric`, `verifyTopics`, and `candidateHooks` are sealed from the client so rehearsals
-  stay honest (`practices.ts:264-277`). An export the user explicitly requests would include
-  them, since they're the user's own prep data, and the rehearsal concern doesn't apply to a
-  deliberate download. Confirm, or keep them out.
-- **N6. Usage events in the export.** The plan includes them as an activity log (kind and
-  time) without internal cost figures. Confirm.
+- ~~N4.~~ Answered: a per-practice "keep this practice out of training" override on every
+  lane, restrict-only, stored in 0.3a and shown at intake with 0.3b (§1).
+- ~~N5.~~ Answered: the export includes the sealed blueprint fields (§16).
+- ~~N6.~~ Answered: the export includes usage events as kind and time only, with no cost
+  (§16).
+- **Possible future decision (not in this work):** ground audit citations against the full
+  stored material text instead of the clamped prompt text (§2).
 
 ---
 
@@ -1593,7 +1673,8 @@ locations filled in.
 | 11 | Explainer claims in brackets ("not permitted to train" per vendor; "access is logged") | D9 | vendor answers; staff access logging built |
 | 12 | Export scope: whether `assessments` and `aiCalls` must be included | §16 | counsel |
 | 13 | Entity transfer notice for existing beta users | re-consent gate copy | counsel (N1) |
-| 14 | `CONSENT_PROOF_SALT` set | Convex env, dev and prod (0.1) | nothing; set before deploying 0.1 |
+| 14 | `CONSENT_PROOF_SALT` set (a long random string, different per deployment, never rotated once proofs exist) | Convex env, dev and prod (0.1) | nothing; set before deploying 0.1 |
+| 14a | `CLERK_SECRET_KEY` set: the dev instance key on dev, the prod instance key on prod | Convex env (0.1), read by `deletion.deleteClerkUser` | nothing; set before deploying 0.1 |
 | 15 | `ADMIN_CLERK_ID` set | Convex env (1.2) | nothing; set before 1.2 |
 | 16 | Resend account and the prestageprep.ai sending domain verified | Resend (Prestage-owned), Convex env key (1.1) | Prestage Resend account |
 | 17 | Billing clauses (D17) and checkout clickwrap | new Terms; future checkout | billing |
