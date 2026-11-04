@@ -1,0 +1,98 @@
+# Privacy requests runbook
+
+How to handle a privacy or data request sent to **privacy@prestageprep.ai**: access ("send
+me my data"), deletion ("delete my account"), correction, or questions about consent.
+
+Status: the mailbox and the operator commands are on the Go-live checklist
+(`docs/data-asset-plan.md` §9). Commands marked *(after step X)* do not exist until that step
+lands. Response deadlines are **[COUNSEL: e.g. 30 or 45 days]**. Until counsel sets them,
+aim to finish within 7 days.
+
+## 1. Log the request
+
+Record it as soon as it arrives:
+
+```
+npx convex run --prod privacyRequests:open '{"kind":"access","channel":"email","clerkId":"<id once known>"}'
+```
+
+*(After step 0.13.)* The log stores a salted hash of the Clerk id, never the id itself, and
+no content.
+
+Until 0.13 ships, keep the log in an access-restricted document **outside the repo**. Record
+the kind, the date received, the date verified, and the date completed. Never record what
+the person's data contains.
+
+## 2. Verify account ownership
+
+Never act on a request you cannot tie to the account.
+
+1. Find the Clerk user whose **primary email** matches the sender:
+   `clerk users list --email-address <sender>` (or the Clerk dashboard). No match means no
+   action; reply that no account uses that address.
+2. Reply **to that account email** (not a different address the person offers) asking them
+   to confirm the request.
+   - Best: ask them to sign in and do it themselves (step 3a). Signing in is the strongest
+     proof of ownership.
+3. Requests from someone acting for the user (a lawyer, an employer) need written
+   authorization. **[COUNSEL: authorized-agent rules.]**
+4. Record the verified date in the log.
+
+## 3. Fulfil the request through the app's own paths
+
+### 3a. Self-service (preferred)
+
+- **Access:** Settings, then "Download my data" *(after step 0.13)*. It builds a JSON file of
+  everything tied to the account and gives a download link valid for 7 days.
+- **Deletion:** Settings, then "Delete my account and data" (`src/app/(app)/settings/page.tsx`).
+- **Consent change:** Settings, then "Your data" *(after step 0.3b and the go-live flag)*.
+
+### 3b. Operator-run (the person can't sign in)
+
+Use the same code paths, run from the CLI against **prod**:
+
+- **Access** *(after step 0.13)*:
+  `npx convex run --prod exports:requestForUser '{"clerkId":"<id>"}'`
+  - This builds the same export the Settings button produces.
+  - Send the file only to the verified account email, as an expiring link. Never paste the
+    contents into an email.
+- **Deletion** *(after step 0.1)*:
+  `npx convex run --prod deletion:requestForUser '{"clerkId":"<id>"}'`
+  - This runs the same batched cascade as the Settings button.
+  - Check completion with `npx convex run --prod deletion:status '{"clerkId":"<id>"}'`.
+  - If they also want their sign-in removed, delete the Clerk user afterward
+    (`clerk users delete <id>`). Account deletion inside the app deliberately leaves Clerk
+    in place.
+- **Correction:** the brief (`practices.scope`) is immutable by design, so a correction is a
+  new practice. For a profile field, Clerk is the source of the name and email.
+- **Vendors:** Prestage cannot delete copies held by OpenAI, Runway, or AssemblyAI from
+  inside the app. Follow each vendor's deletion process where one exists (plan §5), and say
+  so in the reply.
+
+Do not edit or delete rows by hand in the Convex dashboard. Hand deletion skips the cascade
+and leaves orphans, the exact problem step 0.1 fixes.
+
+## 4. Confirm completion
+
+Reply to the verified account email with:
+- what was done, and when
+- for access: how to get the file, and when the link expires
+- for deletion: that the account data is gone. Mention the coded consent record if D8a is
+  adopted (plan §4), and the vendor copies outside our control.
+
+Then record the completed date in the log:
+
+```
+npx convex run --prod privacyRequests:complete '{"requestId":"<id>"}'
+```
+
+*(After step 0.13.)*
+
+## 5. Escalate
+
+Escalate to counsel before acting when:
+- the request comes from a regulator or law enforcement
+- the person disputes what they consented to (the consent proof, plan §11)
+- verification fails but the person insists
+- the request covers someone else's data inside a user's materials, for example an auditee
+  named in an audit-lane upload

@@ -50,6 +50,8 @@ conventions on top of those:
 - No tailwind.config.ts; theme lives in globals.css @theme
 - Zod for external data validation
 - All external API calls in /convex/ actions or /api/ route handlers only
+- Any change that adds or alters collected personal data, a stored field, or
+  a vendor updates docs/data-map.md in the same step
 
 ## Do Not
 - Call the product Prestage Prep. The domain is prestageprep.ai; the name is
