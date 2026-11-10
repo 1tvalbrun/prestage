@@ -1,4 +1,5 @@
 import { v } from "convex/values"
+import { z } from "zod"
 import {
   internalAction,
   internalMutation,
@@ -185,6 +186,7 @@ const finish = async (ctx: MutationCtx, job: Doc<"deletionJobs">) => {
     userId: undefined,
     practiceId: undefined,
     ...(hash ? { subjectHash: hash } : {}),
+    error: undefined,
     completedAt: Date.now(),
   })
 }
@@ -245,51 +247,62 @@ export const getJob = internalQuery({
   handler: async (ctx, args) => ctx.db.get(args.jobId),
 })
 
+// Clerk's error body. Only each error's code and short message are kept:
+// the long_message and meta fields are where request details would appear.
+const ClerkErrors = z.object({
+  errors: z.array(z.object({ code: z.string(), message: z.string() })).min(1),
+})
+
+const clerkRefusal = async (response: Response): Promise<string> => {
+  const body = ClerkErrors.safeParse(await response.json().catch(() => null))
+  if (!body.success) return `Clerk refused the delete (${response.status})`
+  const [first] = body.data.errors
+  return `Clerk refused the delete (${response.status} ${first.code}): ${first.message}`
+}
+
 // Clerk's Backend API, with the instance's secret key from the Convex env.
-// Already gone is the outcome we wanted. Status only in the log: Clerk
-// error bodies can carry account details.
-const deleteFromClerk = async (clerkId: string, jobId: Id<"deletionJobs">): Promise<boolean> => {
+// Already gone is the outcome we wanted. Returns why the delete failed, or
+// undefined once the Clerk user is gone.
+const deleteFromClerk = async (clerkId: string): Promise<string | undefined> => {
   const key = process.env.CLERK_SECRET_KEY
-  if (!key) {
-    console.error(`[deletion.deleteClerkUser] CLERK_SECRET_KEY is not set in the Convex deployment (job ${jobId})`)
-    return false
-  }
+  if (!key) return "CLERK_SECRET_KEY is not set in the Convex deployment"
   try {
     const response = await fetch(`https://api.clerk.com/v1/users/${encodeURIComponent(clerkId)}`, {
       method: "DELETE",
       headers: { Authorization: `Bearer ${key}` },
     })
-    if (response.ok || response.status === 404) return true
-    console.error(`[deletion.deleteClerkUser] Clerk refused the delete (${response.status}, job ${jobId})`)
-    return false
+    if (response.ok || response.status === 404) return undefined
+    return await clerkRefusal(response)
   } catch (error) {
-    console.error(`[deletion.deleteClerkUser] request failed (job ${jobId}):`, error)
-    return false
+    return `Request to Clerk failed: ${error instanceof Error ? error.message : String(error)}`
   }
 }
 
 // The cascade's last step. Best-effort: a failure leaves the job
-// clerk_failed with its userId, so deletion:retryClerk can finish it.
+// clerk_failed with its userId and the reason in error (shown by
+// deletion:status), so deletion:retryClerk can finish it.
 export const deleteClerkUser = internalAction({
   args: { jobId: v.id("deletionJobs") },
   handler: async (ctx, args) => {
     const job = await ctx.runQuery(internal.deletion.getJob, { jobId: args.jobId })
     if (!job || job.status !== "clerk" || !job.userId) return
-    const deleted = await deleteFromClerk(job.userId, args.jobId)
-    await ctx.runMutation(internal.deletion.settleClerk, { jobId: args.jobId, deleted })
+    const error = await deleteFromClerk(job.userId)
+    if (error) console.error(`[deletion.deleteClerkUser] job ${args.jobId}: ${error}`)
+    await ctx.runMutation(internal.deletion.settleClerk, { jobId: args.jobId, error })
   },
 })
 
+// No error means the Clerk user is gone.
 export const settleClerk = internalMutation({
-  args: { jobId: v.id("deletionJobs"), deleted: v.boolean() },
+  args: { jobId: v.id("deletionJobs"), error: v.optional(v.string()) },
   handler: async (ctx, args) => {
     const job = await ctx.db.get(args.jobId)
     if (!job || job.status !== "clerk") return
-    if (args.deleted) {
+    if (!args.error) {
       await finish(ctx, job)
       return
     }
-    await ctx.db.patch(args.jobId, { status: "clerk_failed" })
+    await ctx.db.patch(args.jobId, { status: "clerk_failed", error: args.error })
   },
 })
 
@@ -361,7 +374,7 @@ export const retryClerk = internalMutation({
   handler: async (ctx, args) => {
     const job = await accountJobFor(ctx, args.clerkId)
     if (!job || job.status !== "clerk_failed") return job?.status ?? null
-    await ctx.db.patch(job._id, { status: "clerk" })
+    await ctx.db.patch(job._id, { status: "clerk", error: undefined })
     await ctx.scheduler.runAfter(0, internal.deletion.deleteClerkUser, { jobId: job._id })
     return "clerk"
   },

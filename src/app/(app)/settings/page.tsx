@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils"
 import { ALL_PACKS } from "@/domains/registry"
 import { BTN_SECONDARY } from "@/components/shared/buttons"
 import { Panel } from "@/components/shared/Panel"
+import { ACCOUNT_DELETED_PARAM } from "@/components/auth/AccountDeletedNotice"
 
 // Deletion is accepted the moment the mutation returns: the account's data
 // goes in the background and the sign-in last (convex/deletion.ts), so this
@@ -48,7 +49,7 @@ const SettingsPage = () => {
       setDeleting(false)
       return
     }
-    await signOut({ redirectUrl: "/sign-in" })
+    await signOut({ redirectUrl: `/sign-in?${ACCOUNT_DELETED_PARAM}=1` })
   }
 
   return (

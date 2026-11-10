@@ -1015,9 +1015,12 @@ As built in step 0.1:
   (`DELETE /v1/users/{id}`) with `CLERK_SECRET_KEY` from the Convex env.
   - A 404 counts as done.
   - Any other failure, including a missing key, is logged with `console.error`, and the
-    job is marked `clerk_failed`. It keeps the userId so the CLI can retry
-    (`deletion:retryClerk`).
-  - The client signs out as soon as the request is accepted.
+    job is marked `clerk_failed` with the reason in `error`, so `deletion:status` shows it.
+    The reason is the HTTP status plus Clerk's error code and short message; Clerk's
+    `long_message` and `meta` are not kept. It keeps the userId so the CLI can retry
+    (`deletion:retryClerk`), which clears the error; `done` clears it too.
+  - The client signs out as soon as the request is accepted, to
+    `/sign-in?deleted=1`, which shows "Your account and data have been deleted."
   - Re-onboarding is refused while an account job for that Clerk id is still running.
 - **Stalled jobs.** Convex doesn't retry a scheduled mutation that throws, so a step can
   stall. Every step records `progressAt` and its scheduler id (`stepId`).

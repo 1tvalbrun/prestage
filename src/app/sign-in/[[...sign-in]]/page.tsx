@@ -1,9 +1,11 @@
 "use client"
 
 import Link from "next/link"
+import { Suspense } from "react"
 import { LogoMark } from "@/components/shared/LogoMark"
 import { BrandName } from "@/components/shared/BrandName"
 import { SignInFlow } from "@/components/auth/SignInFlow"
+import { AccountDeletedNotice } from "@/components/auth/AccountDeletedNotice"
 import { cn } from "@/lib/utils"
 
 const COUNTERPARTS = [
@@ -78,6 +80,9 @@ const SignInPage = () => (
 
     <section className="flex flex-col items-center justify-center gap-7 px-6 py-10 lg:w-[440px] lg:flex-none lg:px-10 lg:py-12 xl:w-[480px]">
       <div className="flex w-full max-w-[360px] flex-col items-center gap-7">
+        <Suspense fallback={null}>
+          <AccountDeletedNotice />
+        </Suspense>
         <SignInFlow />
         <p className="flex gap-5">
           <Link

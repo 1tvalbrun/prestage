@@ -72,9 +72,9 @@ Use the same code paths, run from the CLI against **prod**:
       automatic-resume budget too. You can also run `resume` on a `running` job that looks
       stuck, without waiting for the hourly check.
     - `clerk`: the Convex data is gone, and the Clerk deletion is in flight.
-    - `clerk_failed`: the Convex data is gone but the Clerk user is not. Check the Convex
-      logs for `[deletion.deleteClerkUser]`, fix the cause (usually a missing
-      `CLERK_SECRET_KEY`), then run
+    - `clerk_failed`: the Convex data is gone but the Clerk user is not. Read `error`
+      (also in the Convex logs as `[deletion.deleteClerkUser]`), fix the cause (usually a
+      missing or wrong `CLERK_SECRET_KEY`), then run
       `npx convex run --prod deletion:retryClerk '{"clerkId":"<id>"}'`.
     - `done`: everything is gone, including the Clerk user.
     - Last resort for the Clerk user: `clerk users delete <id>`.
