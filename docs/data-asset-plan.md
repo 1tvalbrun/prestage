@@ -18,6 +18,11 @@ Anything that needs the company to exist, approved copy, a vendor answer, or bil
 behind the `LEGAL_V2_ENABLED` flag or as a tracked placeholder. Going live is then a config
 flip plus a copy swap. Every placeholder is listed in §9, the Go-live checklist.
 
+**§10, the consumer-scale review (2026-11-10), is reviewed.** The decisions on it are IV–XIII
+in the decisions log. Where it amends an earlier section (§3 conventions and items 3, 10,
+and 13, D6, D7, D9, §5, §6, §9), the amendment is marked "§10" or with its decision number
+in place.
+
 ## Decisions log (2026-11-03)
 
 | # | Decision | Where it lands |
@@ -52,6 +57,21 @@ flip plus a copy swap. Every placeholder is listed in §9, the Go-live checklist
 | I | The live Privacy page's Clerk sentence is corrected now (`privacy/page.tsx:73-74`): the sign-in account is deleted too. Only that sentence changed, and no re-acceptance is needed, because the correction is in the user's favor. 0.11 archives this text as its own published version, distinct from the original `2026-08-03` text. | live page, step 0.11 |
 | II | Settings copy: while access is invite-only, returning after deletion requires a new invitation. Invite-only is a Clerk dashboard setting with no code flag, so the line states it plainly. | `settings/page.tsx` |
 | III | A deletion job holds the raw Clerk id only while pending or `clerk_failed`. At `done` it is replaced by its `CONSENT_PROOF_SALT` hash, and `deletion:status` finds it by hashing the id given. | §11, data map, runbook |
+
+**2026-11-10, after the §10 consumer-scale review:**
+
+| # | Decision | Where it lands |
+|---|---|---|
+| IV | Raw AI payloads of records that are not training-eligible are kept 30 days. Then the payload text is deleted and the metadata row stays (model, latency, cost, success). Training-eligible records keep the full payload. | §10.2, §3 item 3, D7, data map |
+| V | Error tracking is **Sentry**, on the free Developer plan, with content capture fully off: no session replay, no request or response bodies, PII scrubbing on, so no brief, transcript, or material text can reach it. It is **not built yet**. Step 0.1c moves later as **0.11b**, shipping with the 0.11 pages that disclose it, before public launch. | §10.9, §6, §9, D6, data map |
+| VI | **Safety limits**, the same for every user, each adjustable in the Convex env with no code change: 1 live room per user at a time, 60 room-minutes per user per day, 20 new practices per user per day, and a $50 global daily spend cap. When the cap trips, new rooms are refused first; debriefs, deletion, and export never are. These are **safety ceilings** against abuse and runaway cost, **not plan entitlements**. Per-tier entitlements are a separate design in the billing step and sit on top of them. | §3 conventions, §10.4, step 0.2c, §9 |
+| VII | The waiting line (0.2d) is deferred until Runway answers on concurrency, and stays in the plan as conditional. Now, 0.1b fixes the room copy so it never claims a queue position that doesn't exist, and shows an honest "busy, try again shortly" state. | §10.8, steps 0.1b and 0.2d |
+| VIII | AssemblyAI token minting moves into Convex. A token is issued only for a live room the caller owns, and counts against the safety limits. | §10.1, §10.4, step 0.2 |
+| IX | No third-party product analytics (e.g. Mixpanel) for now. The in-house `events` table (0.10) and the dashboard (1.2) cover it. | §3 item 10 |
+| X | Storage efficiency, from 0.2 on: raw AI payloads go to file storage, never inline database fields, compressed before storing. Stored prompts hold references to material text (id and hash) plus the call-specific parts, never a copy of the material, so a prompt can be rebuilt without storing the same document on every call. The 1.2 dashboard reports storage per active user (database and file storage). | §3 conventions and items 3 and 13, §10.2, §10.7 |
+| XI | Runway concurrency is a **go-live blocker**. Prestage is applying to the Runway Builders Program (Tier 5 access), with Runway enterprise sales as the next step if needed. | §5, §9 |
+| XII | AssemblyAI moves to a paid, Prestage-owned account (development@prestageprep.ai) with model-training opt-out on and the shortest retention, and the app's API key is swapped to it. The opt-out and retention controls require a paid plan. | §5, §9, data map |
+| XIII | Every Prestage vendor account (Runway, AssemblyAI, Convex, Clerk, Vercel, Resend, OpenAI) moves from Mayday addresses to development@prestageprep.ai. New accounts, Sentry included, are opened there from the start. | §9 |
 
 Answers to the open questions are recorded in §8.
 
@@ -393,6 +413,10 @@ The effort column uses S, M, and L.
 - **Large payloads.** A shared `blobRef` validator holds either `{ inline: string }` (≤32 KB)
   or `{ storageId: Id<"_storage">, bytes: number, sha256: string }`. Actions write the blob
   with `ctx.storage.store` before inserting the row. Nothing grows in an unbounded array.
+  **Storage-backed blobs are gzip-compressed (decision X):** the storage form gains
+  `encoding: "gzip"` and `rawBytes`; `bytes` is the stored size, and `sha256` is taken over
+  the uncompressed content. **A stored payload never copies a material's text**; it holds a
+  reference to it (§3 item 3).
 - **Never trust client timing.** Client-measured times are stored as-is but labeled
   client-measured, clamped to the session window, and paired with a server `receivedAt`.
 - **Fail soft on logging.** Like `recordUsage` (`usage.ts:41-60`), a failed log or event
@@ -412,6 +436,18 @@ The effort column uses S, M, and L.
   The welcome page learns the flag from an identity-checked Convex query, so it always
   matches what the server will record. Flipping it means setting both envs and redeploying.
   That is item 1 of the checklist.
+- **One AI gateway (§10.1).** Only `convex/ai/gateway.ts` calls OpenAI, creates a Runway
+  session, or mints an AssemblyAI token. It owns timeouts, retries, fallback, model
+  selection, logging, cost, and the `authorizeSpend` check.
+- **Every operator, admin, cron, and privacy action is logged (§10.3)** to `accessLog`
+  through `logAccess`, in the same mutation, with a required `reason`. No content and no
+  raw Clerk id.
+- **Safety ceilings, not entitlements (decision VI, §10.4).** Every user-triggered paid
+  action passes `authorizeSpend`, which enforces the per-user ceilings and the global daily
+  cap, read from the Convex env with code defaults. Plan entitlements, once billing exists,
+  are checked in the same place, on top of the ceilings.
+- **Crons drain (§10.7).** A cron processes a bounded batch and reschedules itself while
+  rows remain. No deployed function `collect()`s a whole table. Global counters are sharded.
 - **Pre-consent by default.** Until a user has recorded a consent choice, every snapshot
   this work writes says `version: "pre-consent"`, and `trainingEligible` is false. That
   covers everything built before step 0.3b ships.
@@ -627,18 +663,44 @@ is a version. Add `textSha256` so re-uploads of identical text are detectable.
   kind: usageKindValidator,
   provider: "openai" | "runway",
   model, promptVersion, promptHash,
-  input: blobRef, rawOutput?: blobRef,
+  input: blobRef, rawOutput?: blobRef,     // always storage-backed, gzip (§10.2)
   parsedOk: boolean,
   dropped: { reason: string, item: string }[],
   error?: string,
   latencyMs, usageEventId?,
+  attempts: number, fallbackFrom?: string,  // §10.1
+  inputBytes: number, outputBytes: number,  // §10.2
+  payloadExpiresAt?: number,                // now + 30 days unless training-eligible
+  payloadDeletedAt?: number,
 }
 ```
+
+`provider` also takes `"assemblyai"` (token mints) and `kind` gains `"moderation"`
+(§10.1, §10.5). Every row is written by the gateway (§10.1). Raw payloads of calls that are
+not training-eligible at capture are deleted after 30 days by the draining
+`aiCalls.expirePayloads` cron; the metadata row stays until DP/DA (§10.2).
+
+**Material text by reference (decision X).** A prompt that includes a material's text
+stores a reference in its place, not a copy:
+- The stored `input` is the rendered message list with each material excerpt replaced by
+  `{ materialRef: { materialId, sha256, chars } }`: the material, the sha256 of its full
+  extracted text, and how many characters the prompt took (prompt-only clamping, §2).
+  Everything else in the prompt (instructions, the brief, the material's name and framing,
+  answers, transcript excerpts) is stored as rendered.
+- Rebuilding the prompt reads the material's text, checks the hash, and applies the same
+  clamp. `promptHash` is still the hash of the fully rendered messages, taken at call time,
+  so every rebuild can be verified against it.
+- Extracted text never changes once written, and the 0.4 move to file storage keeps the
+  same text and hash, so a reference stays valid. A material is deleted only with its
+  practice (DP, DA), which deletes that practice's aiCalls too, so no reference dangles.
+- Audit and blueprint calls carry up to 60k chars of material each. That is the largest
+  repeated input, and it is now stored once.
+- `inputBytes` is the full rendered size, so the saving is measurable.
 
 - `dropped` is capped at 20 entries, each item clipped to 300 chars.
 - `error` is server-only text. Clients never read this table.
 - Indexes: `by_user`, `by_practice`, `by_session`, `by_kind_version
-  ["kind","promptVersion"]`.
+  ["kind","promptVersion"]`, `by_payload_expiry ["payloadExpiresAt"]` (§10.2).
 
 **One source of truth.** Tokens and cost stay on `usageEvents`. `aiCalls` references them
 through `usageEventId`, and `promptVersion` is added to `usageEvents` as requested. One
@@ -952,6 +1014,9 @@ version stays attached to that version.
 | Confidentiality | Nothing new | Session replay would capture confidential decks |
 | Tooling | Funnels have to be built (the dashboard) | Free funnels and cohorts |
 
+**Decision IX (2026-11-10):** no third-party product analytics (e.g. Mixpanel or PostHog)
+for now. `events` (0.10) and the dashboard (1.2) cover funnels, cohorts, and retention.
+
 **Schema.** `events`: `{ userId, name, props: v.record(v.string(), v.union(v.string(),
 v.number(), v.boolean())), at }`. Indexes: `by_user`, `by_name ["name","at"]`.
 
@@ -1145,6 +1210,11 @@ outgrows a monthly page-through, switch to `@convex-dev/aggregate` counters.
 - Retention and time to second session, from `session_started`.
 - Feedback rating by `promptVersion`.
 - AI cost per session, from usageEvents.
+- Storage per active user (decision X): file storage summed from the `_storage` system
+  table (metadata only, one row per file, paged in the monthly job), and database storage
+  from Convex's usage figures, each divided by monthly active users. Whether Convex exposes
+  database size to a function or an API is a §5 question; if it doesn't, the dashboard
+  links to the Convex usage page instead.
 
 **UI.** The current month computed live, past months read from snapshots. Load the
 `dataviz` skill at build time.
@@ -1370,6 +1440,8 @@ Washington).
 > - **Runway**: live avatar (your microphone audio, the session briefing, possible session
 >   records; your camera is not sent)
 > - **AssemblyAI**: speech-to-text (microphone audio)
+> - **Sentry**: error reports (technical error details and a coded account identifier; no
+>   session content) [§10.9, decision V; Sentry is turned on only when these pages go live]
 > - **Resend**: follow-up email from prestageprep.ai (email address, if follow-ups are on;
 >   added when email follow-ups launch)
 
@@ -1379,7 +1451,11 @@ Washington).
 > delete accounts after a period of inactivity, and if so, how long and with what notice.
 > Not implemented; this sentence stays out until decided.] Uploaded files are deleted once
 > their text is read (usually within minutes); files never submitted are deleted within 24
-> hours. Server logs are kept for [N] days.
+> hours. Server logs are kept for [N] days. When our AI providers process your content, we
+> keep the full request and response for 30 days to fix problems, then delete it; we keep
+> only a record that the request happened (time, type, size, and cost). If you answered Yes
+> to "Improving Prestage" for a practice, we keep its full requests and responses with that
+> practice, until you delete it. [§10.2]
 
 Answer 8: inactive-account auto-deletion is **not implemented**. It is only a bracketed
 counsel question.
@@ -1415,7 +1491,10 @@ footer:
 > - **Delete anything, anytime.** Deleting is permanent.
 
 The bracketed claims depend on the vendor answers in §5 and on whether staff access is
-actually logged (it is not today). Do not ship them until both are true.
+actually logged (it is not today). Do not ship them until both are true. §10.3: the
+`accessLog` (step 0.1b) makes the claim true for every action through our functions; the
+Convex and Clerk dashboards are outside it, so the claim also needs the staff-access policy
+and the dashboard answers in §5.
 
 **D10 (DRAFT FOR COUNSEL).**
 
@@ -1538,6 +1617,42 @@ When billing exists, checkout re-records clickwrap acceptance (terms version and
 2. Backup retention, and whether deleted documents persist in backups and for how long.
 3. DPAs.
 
+**Capacity and plan questions (§10.8, §10.9)**
+
+- **Runway (go-live blocker, decision XI).** Prestage is applying to the Runway Builders
+  Program for Tier 5 access, and will contact Runway enterprise sales if that is not enough.
+  The answers set `RUNWAY_MAX_CONCURRENT` and decide whether 0.2d is built.
+  1. How many concurrent realtime sessions each usage tier allows, Tier 5 in particular.
+  2. How moving up a tier works: automatic by spend, by application, or by contract, and
+     how long it takes.
+  3. What each tier costs: per-minute and per-session rates, and any minimum commitment.
+  4. Whether the Builders Program's Tier 5 access carries the same realtime concurrency as
+     a paid Tier 5, and for how long.
+  5. Beyond Tier 5: what an enterprise agreement offers in concurrency, price, and SLA.
+- **Runway, also:** the session-create rate limit; maximum session duration; whether
+  `queued` is a real FIFO queue with an expected wait; regional capacity; incident status
+  page or webhook; when an abandoned session releases its slot; what moderation Runway
+  applies to the briefing and the live conversation.
+- **AssemblyAI (decision XII).** Known: model-training opt-out and retention controls
+  require a paid plan, so the go-live account is paid and Prestage-owned (§9). Confirm the
+  shortest retention setting on that plan, and that the opt-out covers streamed audio and
+  its transcripts, not only uploaded files.
+- **AssemblyAI, also:** concurrent Universal-Streaming sessions per account; new sessions
+  per minute; token-mint rate limits; maximum stream duration; the close code or status when a
+  limit is hit.
+- **OpenAI:** our usage tier's tokens and requests per minute per model, and how to raise
+  them.
+- **Convex:** our plan's concurrent-action limit; whether exception reporting (Sentry),
+  log streams, and streaming export are on our plan; whether team-member dashboard data
+  access is audit-logged; file and database storage rates; whether database and file
+  storage size can be read by a function or an API (the 1.2 storage metric).
+- **Sentry (decision V):** the Developer plan's event retention and data region; what
+  Convex's built-in Sentry integration sends (it runs outside our scrubber), and that it
+  sends no function arguments.
+- **Clerk:** whether staff dashboard access to user records is audit-logged; the exact
+  names of the bot-protection, disposable-email, and subaddress settings; captcha support in
+  custom sign-up flows.
+
 ---
 
 ## 6. Implementation sequence
@@ -1556,10 +1671,15 @@ counsel, a vendor answer, or billing is behind `LEGAL_V2_ENABLED` or a tracked p
 |---|---|---|---|---|---|
 | 1 | 0.0 | Docs: plan updated for the addendum, `docs/data-map.md`, `docs/privacy-requests.md`, CLAUDE.md data-map rule | 17, 18 | S | — |
 | 2 | 0.1 | Deletion framework: `by_user` and `by_practice` on usageEvents, `deletionJobs` and the batched cascade, registry and coverage test, `consentProofs` (terms acceptance), Clerk user deletion as the final step, `deletion.requestForUser` and `deletion.status` (CLI), Runway release; stop content logging; `closeDeliveredAt` unset migration (field removal follows in 0.2); dev orphan sweep; CLAUDE.md stale table names | 11, 15 | M | — |
-| 3 | 0.2 | PROMPT_VERSION constants, hash-pinned tests, `aiCalls` plus `recordAiCall`, parsers return `dropped[]`, Runway briefing logged | 3 | M | 0.1 |
+| 2a | 0.1b | **§10.3** `accessLog` and `logAccess`; the 0.1 operator commands gain `operator` and `reason`; `deletion:status` becomes a mutation; `resumeStalled` logs; retire `purgeStoredFiles` and `backfillRollups`. **Decision VII:** the room's busy copy stops claiming a queue position ("You're next") and shows an honest "busy, try again shortly" state | 10.3, 10.7, 10.8 | S | 0.1 |
+| 3 | 0.2 | **Amended by §10.1–10.2.** AI gateway (`convex/ai/gateway.ts`: timeouts, retries, fallback, `AI_MODELS` config, cost, `authorizeSpend` stub); `aiCalls` plus `recordAiCall` with 30-day payload expiry and the draining `expirePayloads` cron; payloads gzip-compressed in file storage, with material text by reference (decision X); AssemblyAI token mint moves into a Convex action, only for a live owned room (decision VIII); `moderation` kind; PROMPT_VERSION constants and hash-pinned tests; parsers return `dropped[]`; Runway briefing logged; remove `closeDeliveredAt` | 3, 10.1, 10.2 | M–L | 0.1b |
+| 3a | 0.2b | **§10.6** Evaluation harness (`scripts/eval/`), one suite per prompt module, committed result files, unit test gating each `PROMPT_VERSION` and model chain on a passing result | 10.6 | M | 0.2 |
+| 3b | 0.2c | **§10.4** `@convex-dev/rate-limiter` per-user safety ceilings (decision VI: 1 live room, 60 room-minutes a day, 20 practices a day, Convex env with code defaults); one live room per user; transcription tokens only for a live owned session; upload count and size caps; sharded daily spend counter, `DAILY_SPEND_CAP_USD` ($50), and the degradation order; `authorizeSpend` made real; Clerk restrictions checklist | 10.4 | M | 0.2 |
+| 3c | 0.2d | **Conditional (decision VII): built only if Runway's answer leaves concurrency short of expected peak rooms.** §10.8 room admission: sharded live-slot counter against `RUNWAY_MAX_CONCURRENT`, `roomQueue` with live position, honest capacity copy (replaces "You're next"), transcription started before the avatar | 10.8 | M | 0.2c |
 | 4 | 0.3a | Consent backend: `consentEvents`, snapshots, `PRE_CONSENT`, `orgPolicies`, pack `training` setting, `practices.trainingOptIn`, `trainingEligible`, `isLegalV2` and split versions, `ageConfirmedAt`, pre-consent backfill | 1, 14 | M | 0.1 |
 | 5 | 0.3b | Consent UI behind the flag: training yes/no (neither preselected), follow-ups toggle, 18+ checkbox, `/settings` "Your data", excluded-lane opt-in at intake. Draft copy as placeholder | 1 | S–M | 0.3a |
 | 6 | 0.11 | New Terms and Privacy behind the flag (D1–D17 as placeholder copy), `LEGAL_ENTITY` and contacts from config, "Last updated", version archive, legal links in the rail and flow shell, re-consent gate (flag-gated) | 11, 15 | M | 0.3a |
+| 6a | 0.11b | **§10.9, decision V (was 0.1c).** Sentry in Next and Convex on the Developer plan, content capture off; inert until the DSN is set at the flag flip (§9 row 25); hourly `ops.health` reporting failed deletion jobs, with the other §10.9 conditions added by the steps that create them; Sentry moves from Planned to the processor key in the data map | 10.9 | S–M | 0.11 |
 | 7 | 0.4 | `sources`, orphan sweep; full material text to storage with prompt-only clamping, plus backfill | 2 | M | 0.2, 0.3a |
 | 8 | 0.5 | `auditVersions`, `blueprintVersions`, `continuitySnapshots`, `briefedWith`, `runwaySessionIds` phases 1–2 | 4 | M | 0.2 |
 | 9 | 0.6 | `turns` table: dual-write, capture timing, **prod backfill now**, reader switch, finalize, retire array; 2,000/session and ~2/sec ceiling | 5 | L | 0.1 |
@@ -1568,7 +1688,14 @@ counsel, a vendor answer, or billing is behind `LEGAL_V2_ENABLED` or a tracked p
 | 12 | 0.9 | `feedback` table; gap cards, debrief items, verdict dispute; session review view (turn ratings) | 9 | M | 0.5, 0.6 |
 | 13 | 0.10 | `events` table, emit sites, abandoned-session cron | 10 | S–M | 0.1 |
 | 14 | 0.12 | `outcomes`, daily cron, in-app card, real-world grading per didn't-hold item and to-do. Inert until consent can be given (flag) | 8, 9 | M | 0.3a, 0.8, 0.9 |
-| 15 | 0.13 | Download my data (`dataExports`, build job, Settings panel, expiry cron, `exports.requestForUser`); `privacyRequests` log | 16, 18 | M | 0.1, and every table above |
+| 15 | 0.13 | Download my data (`dataExports`, build job **in sections, one file per table, zipped (§10.7)**, Settings panel, expiry cron, `exports.requestForUser`); `privacyRequests` log | 16, 18 | M | 0.1, and every table above |
+| 16 | 0.14 | **§10.5** Trust and safety minimum: moderation of briefs, uploads, and (once per session) user speech through the gateway; Clerk ban as suspension; `enforcement:*` operator commands; enforcement rows in `accessLog` | 10.5 | M | 0.1b, 0.2, 0.11 |
+
+0.13 comes after every data table so the export covers them all; 0.14 adds no user-data
+table. **0.11b follows 0.11** because Sentry is a new processor: it starts only when the
+pages that disclose it (D6) go live. Until then, failed deletion jobs are found with
+`deletion:status`, as today. **§10 folds into existing steps:** 0.6 also makes `getLive` return only room fields
+and `listByPractice` read only rollups; 0.12's outcome cron drains by rescheduling.
 
 0.13 comes last so the export covers every table. Each later table addition extends the
 export in the same step, as it does the deletion registry.
@@ -1594,7 +1721,9 @@ export in the same step, as it does the deletion registry.
 - **De-identified export.** §12.
 - **Panelist A/B.** Add `sessions.variantKey` at insert. `promptVersion` on aiCalls
   already separates arms.
-- **Billing.** The D17 placeholder; clickwrap re-recorded at checkout.
+- **Billing.** The D17 placeholder; clickwrap re-recorded at checkout. Per-tier
+  entitlements are designed here and checked in `authorizeSpend`, on top of the §10.4
+  safety ceilings (decision VI).
 
 ---
 
@@ -1665,7 +1794,7 @@ locations filled in.
 |---|---|---|---|
 | 1 | `LEGAL_V2_ENABLED` flag: new Terms and Privacy, new clickwrap (training yes/no, follow-ups, 18+), re-consent gate | Convex env **and** Vercel env, both set to `true`, then redeploy; read via `isLegalV2()` in `src/lib/legal.ts` (0.3a) | incorporation **and** counsel sign-off |
 | 2 | Operator name and contacts (Prestage Inc., privacy@ and support@prestageprep.ai) | `src/lib/legal.ts`, derived from the flag (0.11) | incorporation |
-| 3 | Mailboxes privacy@ and support@prestageprep.ai actually receiving mail | DNS and mail provider (outside the repo) | Prestage domain mail setup |
+| 3 | Mailboxes privacy@, support@, and development@prestageprep.ai actually receiving mail | DNS and mail provider (outside the repo) | Prestage domain mail setup |
 | 4 | Terms and Privacy copy (D1–D17) as placeholder text | `src/app/terms/versions/`, `src/app/privacy/versions/` (0.11) | counsel |
 | 5 | Consent UI copy (training, follow-ups, 18+, excluded-lane opt-in, intake voice notice D10) | 0.3b components; one copy module | counsel |
 | 6 | Governing law and venue `[Delaware / Florida]` | D15 in the new Terms | counsel |
@@ -1682,3 +1811,614 @@ locations filled in.
 | 16 | Resend account and the prestageprep.ai sending domain verified | Resend (Prestage-owned), Convex env key (1.1) | Prestage Resend account |
 | 17 | Billing clauses (D17) and checkout clickwrap | new Terms; future checkout | billing |
 | 18 | Vendor DPAs and no-train confirmations | §5 | vendor answers |
+| 19 | **Runway concurrency tier** raised to expected peak rooms; `RUNWAY_MAX_CONCURRENT` set to it if 0.2d is built | Runway plan; Convex env (0.2d) | Runway Builders Program (Tier 5) application, then enterprise sales if needed; answers in §5; **go-live blocker** (decision XI) |
+| 20 | Safety ceilings (decision VI): `DAILY_SPEND_CAP_USD` 50, 1 live room per user, 60 room-minutes per user per day, 20 practices per user per day. The remaining buckets (intake extractions per hour, uploads per day and max size, transcription tokens per room) are proposed in 0.2c | Convex env, with the same values as code defaults in `src/lib/limits.ts` (0.2c) | nothing; starting values decided 2026-11-10, adjusted in the Convex env |
+| 21 | Clerk restrictions on: bot sign-up protection, block disposable emails, block subaddresses, verified email; the captcha element in any custom sign-up form | Clerk dashboard; sign-up form | public sign-up opening; **launch blocker** |
+| 22 | `AI_MODELS` model chains, each with a passing evaluation result | Convex env (0.2, 0.2b) | evaluation results |
+| 23 | OpenAI usage tier sufficient for peak tokens per minute | OpenAI org settings | vendor answer (§5) |
+| 24 | AssemblyAI concurrency confirmed for peak rooms | AssemblyAI account | vendor answer (§5) |
+| 25 | Sentry project on the free Developer plan, opened under development@prestageprep.ai, with replay off, bodies off, and PII scrubbing on; the DSN set in Vercel and Convex **at the flag flip (row 1), never before**; alert rules routed | Vercel env, Convex dashboard integration (0.11b) | 0.11 pages live (D6 discloses Sentry); Convex plan supports exception reporting |
+| 26 | Convex dashboard and deploy-key access limited to named people; staff-access policy written | Convex team settings; internal policy (0.1b) | nothing |
+| 27 | `accessLog` retention period | §10.3 | counsel |
+| 28 | Moderation thresholds and the self-harm resources copy | `src/lib/moderation.ts` (0.14) | counsel |
+| 29 | AssemblyAI on a paid, Prestage-owned account (development@prestageprep.ai): model-training opt-out on, shortest retention set, and `ASSEMBLYAI_API_KEY` swapped to that account's key (Convex env from 0.2; Vercel env before it) | AssemblyAI account; Convex env | paid AssemblyAI plan (decision XII) |
+| 30 | Vendor account ownership: Runway, AssemblyAI, Convex, Clerk, Vercel, Resend, and OpenAI move from Mayday addresses to development@prestageprep.ai, and Sentry is opened there. Any API key that changes in a move is updated in the Convex and Vercel envs | each vendor's account settings; Convex and Vercel envs | the development@ mailbox (row 3) (decision XIII) |
+
+---
+
+## 10. Consumer-scale review (2026-11-10, reviewed; decisions IV–XIII)
+
+**The bar.** Prestage is a consumer AI application. It must be built now so that it can scale
+to millions of users with the efficiency, reliability, security, and cost discipline of a
+top-tier AI product. There is no B2B or org-tenancy work; `orgPolicies` (§1) stays the
+inert stub it already is.
+
+**How to read this section.**
+- Each finding carries a confidence score: the chance that the proposed change makes
+  Prestage more secure, more reliable, or cheaper. Nothing below 80% is listed.
+- **Now** means foundational and costly to retrofit, so it is placed in the Tier 0 sequence
+  (§6). **Later** means it can wait for a measured trigger, which is named.
+- **Launch blocker** marks what must exist before invite-only access opens to the public.
+
+**The cost picture behind every recommendation** (`src/lib/usage.ts:22-30`):
+- A full 5-minute room costs Runway about **$1.02**: $0.20 per minute plus $0.02 per
+  connect. With all 5 connects allowed per session (`usage.ts:72`), it is up to $1.10.
+- AssemblyAI is $0.0025 per streamed minute.
+- OpenAI calls are token-priced and small next to the room. 0.7 reports the measured
+  per-session figure.
+- **So the room is the unit of cost, and every spend control centers on room minutes.**
+  Confidence 95%.
+
+### 10.1 AI gateway (Now; folded into 0.2)
+
+**Today.**
+- Seven OpenAI call sites each build their own client and call
+  `chat.completions.create` directly:
+  - `orchestrator.ts:68`
+  - `blueprints.ts:195`
+  - `practices.ts:612, 684, 868`
+  - `sessions.ts:476, 672`
+- None of them sets a timeout or a retry policy. The OpenAI SDK defaults to a **10-minute
+  timeout with 2 retries**, so one hung call can hold an action until Convex's own 10-minute
+  limit kills it.
+- Model choice is two env vars, and `resolveModel` (`src/lib/openai.ts:10-14`) is the only
+  shared piece.
+- Runway session creation is in `avatars.mint` (`avatars.ts:220`). The READY poll, consume,
+  and cancel calls are in `/api/avatar/connect`.
+- The AssemblyAI token is minted in `/api/transcribe/token` with no limit and no metering
+  (§10.4).
+
+**Proposal.** One Convex module, `convex/ai/gateway.ts`, is the only code that calls OpenAI,
+creates a Runway session, or mints an AssemblyAI token. Each call goes through
+`callModel(ctx, { kind, userId, practiceId?, sessionId?, consent, messages, schema? })`, or
+its Runway and AssemblyAI siblings. That one call owns all of the following:
+
+| Concern | Design |
+|---|---|
+| Timeouts | Per `kind`, from one table in `src/lib/ai/policy.ts`:<br>- live calls (`orchestrate`, `sign_off`): about 8 s<br>- fast background calls (`analyze`, `extract_scope`): about 30 s<br>- quality calls (`audit`, `blueprint`, `debrief`, `assessment`): about 120 s<br>The SDK's own retries are turned off (`maxRetries: 0`), so the gateway's policy is the only one. |
+| Retries | Exponential backoff with full jitter, only on 408, 409, 429, 5xx, and network errors. A `Retry-After` header is honored when present. Live calls get **0 retries**: a stale live note is worthless, and the next turn tries again. Background calls get 2. |
+| Fallback | A per-kind model chain from config, e.g. `quality: ["gpt-5-mini", "gpt-4o-mini"]`. On a retryable failure that exhausts its retries, or on a timeout, the next model is tried once. Every fallback is recorded on the aiCall (`fallbackFrom`) and reported (§10.9). **A second provider is Later**: it adds a processor and needs the prompts re-evaluated (§10.6). The trigger is a sustained OpenAI outage, or an availability target that OpenAI alone can't meet. |
+| Model by config | One Convex env var, `AI_MODELS`, a JSON map of kind to model chain. It is parsed with zod at call time and **falls back to the code defaults** when missing or invalid, so a bad edit degrades rather than breaks. A Convex env change applies without a code deploy. It replaces `OPENAI_MODEL_FAST` and `OPENAI_MODEL_QUALITY`; those two stay readable during the switch, then are removed. Reasoning-effort settings stay in `modelSettings`. |
+| Logging | Every call writes one `aiCalls` row through `recordAiCall` (§3), including failed and fallen-back calls. Logging fails soft, like `recordUsage` (`usage.ts:41-60`). |
+| Cost | The cost is computed in the gateway from the response's token usage and `OPENAI_RATES`, and stored on the linked `usageEvents` row, the one source of cost (decision 12). **An unknown model now logs an error** instead of silently recording $0 (`usage.ts:11-17`), because the spend cap (§10.4) would otherwise undercount. |
+| Spend and limits | Before calling a provider, the gateway asks `authorizeSpend(ctx, { userId, kind })` (§10.4). This is the single plug-in point for rate limits, the global cap, and, once billing exists, quota. |
+| Concurrency | **Later**: a `@convex-dev/workpool` per kind, so background quality calls can't use up OpenAI's org rate limit and starve live calls. The trigger is any 429 rate from OpenAI above about 1% (§10.9). |
+
+**Where the vendor calls end up.**
+- The Runway READY poll and consume stay in the Next route. They need the route's patience,
+  not model logic, and `connectMs` already measures them.
+- **AssemblyAI token minting moves into a Convex action** (`transcribe.token`). The browser
+  calls it instead of `/api/transcribe/token`, and the route is deleted.
+  - That puts the claim (§10.4), the log, and the key in one runtime.
+  - `ASSEMBLYAI_API_KEY` moves to the Convex env and leaves Vercel.
+  - **Approved (decision VIII).** A token is issued only for a live room the caller owns,
+    and counts against the safety limits (§10.4 item 3).
+
+**Confidence.** One gateway instead of seven hand-rolled call sites: 90%. Explicit timeouts
+and zero retries on live calls: 90%. Config-driven model chains with fallback: 85%.
+
+### 10.2 Retention of raw AI input and output (Now; folded into 0.2)
+
+**Rule (approved, decision IV).**
+- **Kept long-term:** the raw payload (`input`, `rawOutput`) of an aiCall that is
+  **training-eligible at capture**, judged by `trainingEligible(snapshot)` on the practice
+  or session it belongs to (§1).
+- **Deleted after 30 days:** the raw payload of every other aiCall.
+- **Kept until the account or practice is deleted:** the metadata row, with no payload. It
+  holds kind, model, promptVersion, promptHash, latency, token and cost linkage, parsedOk,
+  dropped reasons, error code, and payload sizes.
+- Thirty days matches the debugging window. It also matches OpenAI's own standard
+  abuse-monitoring window (to be confirmed, §5).
+
+**Schema changes to `aiCalls` (§3).**
+- `payloadExpiresAt?: number`: set at insert to `now + 30 days` unless the call is
+  training-eligible. Unset means kept.
+- `payloadDeletedAt?: number`.
+- `inputBytes`, `outputBytes`, `fallbackFrom?: string`, and `attempts: number`.
+- Index `by_payload_expiry ["payloadExpiresAt"]`.
+- `trainingEligible` is decided once, at insert, from the snapshot. It never changes later,
+  consistent with "past snapshots are never touched" (§1).
+- Until 0.3a ships there are no snapshots, so **every payload gets the 30-day expiry**.
+  This fails closed.
+- Calls with no practice (`extract_scope` before the practice exists) are never eligible.
+
+**Cleanup cron.**
+- `aiCalls.expirePayloads` runs hourly.
+- It reads `by_payload_expiry` up to `now`, 100 rows per mutation.
+- For each row it deletes the storage blob, or clears the inline payload, and stamps
+  `payloadDeletedAt`.
+- It reschedules itself until the backlog is drained (the cron rule in §10.7).
+- Volume, assuming 100k sessions a day and roughly 100 calls each: about 10M expiries a day.
+  That is about 1.2 mutations a second at 100 per batch, well within Convex limits.
+  Confidence 85%.
+
+**Payload storage (decision X).**
+- aiCalls payloads always go to file storage, never inline database fields, regardless of
+  the 32 KB `blobRef` rule.
+- Each payload is **gzip-compressed** before it is stored. Prompt text and JSON usually
+  compress severalfold; 0.2 measures the real ratio. Compression runs in the gateway, with
+  the Web `CompressionStream` if the default Convex runtime provides it, otherwise Node's
+  `zlib` in a `"use node"` helper. 0.2 settles which.
+- **Material text is stored by reference, not copied** (§3 item 3).
+- Expiry is then a storage delete plus a small patch, not a rewrite of a large document.
+- Document storage stays small, and database storage is the costlier tier on Convex.
+
+**Training eligibility of the payload is narrower than the record's.** A kept payload is
+still subject to de-identification at export (§12). Keeping it does not make it exportable.
+
+The data map and D7 are updated to match (§4 D7; `docs/data-map.md`).
+
+### 10.3 Access audit log (Now; new step 0.1b, before 0.2)
+
+**Why.** D9 says "access is logged". Today nothing is logged. The operator commands added in
+0.1 run with no record of who ran them.
+
+**Schema.** `accessLog` (append-only):
+
+```
+{
+  actor: string,          // "operator:<name>" | "cron:<name>" | "admin:<clerkId>" | "system:<fn>"
+  action: string,         // "deletion.requestForUser", "deletion.status", "enforcement.suspend", ...
+  targetType: "user" | "practice" | "session" | "deletionJob" | "export" | "privacyRequest" | "config",
+  targetHash?: string,    // HMAC of a Clerk id (CONSENT_PROOF_SALT), never the raw id
+  targetId?: string,      // a non-person doc id (job id, practice id)
+  reason: string,         // required; ≤200 chars; e.g. a privacy request id or ticket
+  at: number,
+}
+```
+
+- Index `by_target ["targetHash","at"]`, so a privacy request can list every action taken on
+  that person.
+- Index `by_at ["at"]`, for review and retention.
+- **No content, ever.** Only the action name, target, and reason.
+- **Raw Clerk ids are never stored.** A log that kept them would undo deletion. Ids are
+  hashed exactly as in `consentProofs`.
+- **Exempt in `deletionRegistry.ts`**, with the reason "holds hashed targets; outlives
+  deletion as the access record". It has no `userId` field, so the coverage test passes.
+- Retention is `[COUNSEL: e.g. 2 years]`. A purge cron is added once counsel sets it.
+
+**Writes.**
+- One internal helper, `logAccess(ctx, entry)`, is the only writer.
+- There is no update or delete function. Append-only is enforced by having no other path.
+  The Convex dashboard can still edit rows; that is covered below.
+- **Logging fails closed for operator actions:** if the log write fails, the operator
+  action fails too, because they run in the same mutation. Ordinary user traffic never
+  writes here.
+
+**Coverage required in 0.1b.**
+
+| Entry | Change |
+|---|---|
+| `deletion:requestForUser`, `deletion:resume`, `deletion:retryClerk` | Gain required args `operator` and `reason`, and log in the same mutation |
+| `deletion:status` | **Becomes an internal mutation**, because a query cannot write. It gains `operator` and `reason` |
+| `deletion.resumeStalled` (cron) | Logs `actor: "cron:resumeStalled"` per job resumed or failed |
+| `usage:summary` | Logs one `config`-target row per run (it reads every user's spend) |
+| `materials:purgeStoredFiles`, `practices:backfillRollups`, `migrations:*` | Retired, or logged as `system:<fn>` when run |
+| Every later operator, admin, or privacy entry (`exports.requestForUser`, `privacyRequests.*`, `admin.*`, enforcement in §10.5, `AI_MODELS` changes via a logged CLI wrapper) | Logs from the step that adds it. This becomes a convention line in §3 |
+
+**What code cannot make true.** The Convex dashboard data browser, `npx convex data`, and the
+Clerk dashboard all read user data without going through our functions. D9's "access is
+logged" can only be claimed once:
+1. Staff read user content only through logged internal functions, written as an internal
+   policy.
+2. Convex dashboard access is limited to named people (least privilege).
+3. Convex confirms whether team-member dashboard access is audit-logged on our plan (§5).
+4. Clerk confirms the same for its dashboard.
+
+Until then, D9 keeps its bracket. Confidence 90% that the table plus the policy makes the
+claim defensible. Confidence 90% that the dashboard caveat is real.
+
+**"Who" is self-declared.** The Convex CLI carries no identity, so `operator` is
+self-declared. The real control is who holds a Convex deploy key or dashboard seat. That
+should be one or two people, listed in the Go-live checklist.
+
+### 10.4 Cost and abuse controls (Now; new step 0.2c; launch blocker)
+
+**Safety ceilings, not entitlements (decision VI).** The limits below protect against abuse
+and runaway cost. They are the same for every user, paid or not. Per-tier plan limits come
+later with billing, as a separate design that sits on top of them (item 6).
+
+**Inventory of user-triggered paid actions.**
+
+| Action | Provider and rough cost | Guard today | Gap |
+|---|---|---|---|
+| `sessions.create` → `/api/avatar/connect` → `avatars.mint` | Runway, about $1.02–1.10 per room | 5 connects per session (`usage.ts:72`); one live session **per practice** (`sessions.ts:121-127`); the 5-minute server clock | **No per-user limit.** A user can create unlimited practices and run one live room on each, **in parallel** |
+| `/api/transcribe/token` | AssemblyAI, $0.0025 per streamed minute | Clerk sign-in only | **Not tied to a session.** Any signed-in user can mint unlimited tokens and stream outside any room |
+| `practices.extractScope` (public action) | OpenAI fast | Input clamped to 12k chars in the prompt (`founder/prompts.ts:40`) | No rate limit, no claim; callable in a loop |
+| `ingest.scopeFromUpload` | OpenAI fast, plus file parsing in the action | none | Same |
+| `practices.create`, then `analyze`, `runAudit`, `blueprints.run` | OpenAI fast and quality, up to 60k chars of input | Claims collapse duplicates per practice (`practices.ts:248, 716`; `blueprints.ts:50`) | Unlimited practices per user |
+| `blueprints.requestRefinement` | OpenAI quality | Once per blueprint (`canRequestRefinement`) | OK |
+| `orchestrator.decide` | OpenAI fast | 8 s window per live session (`sessions.ts:369`) | Bounded per room; rooms are unbounded |
+| `sessions.checkSignOff` | OpenAI fast | 1 s window per live session (`sessions.ts:393`) | Same |
+| `sessions.generateDebrief` | OpenAI quality | Claim per session (`sessions.ts:553`) | Same |
+| `materials.generateUploadUrl` | Convex storage | Sweep after 24 h (`materials.ts:81`) | No count or size limit per user |
+| Later steps: `assessments` (0.7), exports (0.13), outcome email (1.1) | OpenAI, storage, Resend | Designed per step | Must go through `authorizeSpend` |
+
+**Proposal.**
+
+1. **Per-user rate limits.**
+   - Use `@convex-dev/rate-limiter`, an official Convex component. It is not a new
+     processor, and it is transactional with the mutation that checks it.
+   - Token buckets per user and kind, defined in one config table:
+     - live rooms: **1** at a time per user (item 2)
+     - room-minutes: **60** per user per day, above a realistic same-day cram before a real
+       pitch. A room reserves its full server clock (5 minutes) when it starts, and the
+       minutes it didn't use are returned when it ends.
+     - practices created: **20** per user per day
+     - `extract_scope` and `scopeFromUpload`: a per-hour bucket, value proposed in 0.2c
+     - transcription tokens: only for a live, owned session (item 3)
+     - uploads: a per-day bucket and a per-file size cap on `generateUploadUrl`, values
+       proposed in 0.2c
+   - **Every value is a Convex env var whose code default is the same value**
+     (`src/lib/limits.ts`): `LIMIT_LIVE_ROOMS` (1), `LIMIT_ROOM_MINUTES_PER_DAY` (60),
+     `LIMIT_PRACTICES_PER_DAY` (20), and `DAILY_SPEND_CAP_USD` (50). Adjusting one needs no
+     code change or deploy. A missing or invalid value falls back to the code default and
+     logs an error; it never means "no limit".
+   - Confidence 90%.
+2. **One live room per user**, not per practice.
+   - `sessions.create` refuses a second live session across practices. It reuses the
+     indexed live lookup, adding a `by_user_status` index.
+   - This stops one account from holding several Runway slots at once (§10.8).
+   - Confidence 90%.
+3. **Transcription tokens tied to a room.**
+   - `transcribe.token` (§10.1) mints only for a live session the caller owns, and at most
+     a few per session (value proposed in 0.2c), mirroring `claimAvatarConnect`.
+   - It counts against the safety limits (decision VIII): its streaming time falls inside
+     the room's reserved minutes, and its cost goes into the daily spend counter.
+   - Intake pitch recording gets its own small hourly bucket.
+   - Confidence 90%.
+4. **A global daily spend cap with safe degradation.**
+   - `DAILY_SPEND_CAP_USD` lives in the Convex env, starting at **$50** (decision VI).
+     At about $1.02 a room, that is under 50 full rooms a day across all users, fewer once
+     OpenAI costs count. Raise it in the env as invite-only usage grows.
+   - Spend is counted in a **sharded counter** (`@convex-dev/sharded-counter`) keyed by UTC
+     day. It is incremented by the gateway after each call (actual cost), and by
+     `claimAvatarConnect` at claim (the room's full $1.02 reserved up front).
+   - A single counter document would be a global hot spot that every AI call writes, and
+     sharding removes that. Confidence 90%.
+   - **Degradation order**, each step tripping at a higher share of the cap:
+     1. At 80%: report it (§10.9).
+     2. At 100%: **refuse new rooms**, with the copy "Prestage is at capacity today; your
+        practice is saved." New practices still get their read and audit, which are cheap.
+        Rooms already live finish their clock.
+     3. At 120%: also refuse new practices and refinements.
+   - **Never shed:**
+     - debriefs for rooms that ran: the user already spent the time, and it's one call
+     - deletion and export
+     - the outcome card
+   - Confidence 85%.
+5. **Free-tier abuse.**
+   - Clerk's built-in controls (confirm the exact toggles in the dashboard):
+     - bot sign-up protection (Cloudflare Turnstile)
+     - blocking disposable email domains
+     - blocking email subaddresses (`+tag`)
+     - verified email required
+     - Google sign-in, which already carries Google's own abuse checks
+   - **The custom sign-in flow (`SignInFlow.tsx`) uses Clerk hooks, not Clerk's
+     components.** Bot protection in a custom sign-up flow needs Clerk's captcha mount
+     element rendered in the form, or it does nothing. Whatever sign-up form ships at public
+     launch must include it. Confidence 85%.
+   - Multiple accounts per person: per-user limits plus disposable-email blocking cover
+     casual abuse. Device fingerprinting is **Later**. It adds a vendor and a disclosure.
+     The trigger is a measured rate of rooms per new account above the expected baseline.
+   - IP-level limits: Convex functions don't see the client IP. Vercel's firewall rate rules
+     on `/api/avatar/*` are **Later**, with the same trigger.
+6. **Plan entitlements when billing exists (a separate design).**
+   - `authorizeSpend` is the plug-in point. A plan's monthly room allowance is checked
+     there, keyed on the same counters, in addition to the safety ceilings above.
+   - `claimAvatarConnect` and `sessions.create` already call it, so billing adds a lookup,
+     not a new path.
+
+**Launch blockers:** items 1–5, minus device fingerprinting and IP limits.
+
+### 10.5 Trust and safety minimum (Now for the hooks; new step 0.14; launch blocker)
+
+**Moderation provider.**
+- OpenAI's moderation endpoint (`omni-moderation-latest`).
+- It is free, takes text and images, and sends data to a processor we already disclose.
+- The data map gains a purpose on the OpenAI processor, not a new vendor.
+- Confidence 85%.
+
+**What gets checked, and when.**
+
+| Input | When | On a clear-abuse result |
+|---|---|---|
+| Brief (`practices.create`; `extractScope` input) | Before the write or the call, synchronously (about 100–300 ms) | Refuse with neutral copy. Write an `enforcement.flag` row to accessLog |
+| Upload text | In `ingest.extract`, after text extraction | Mark the material `failed` with neutral copy. Flag |
+| Speech (user turns) | **Once per session, at debrief time**, as one batched moderation call over the user's turns. Live per-turn checks would add latency and cost to every turn | Flag only. The debrief is not withheld |
+
+- "Clear abuse" means a short list of categories at high scores: sexual content involving
+  minors, credible threats of violence, and instructions for serious harm.
+  - Self-harm signals route to a resources message, not enforcement.
+  - Thresholds live in `src/lib/moderation.ts` and are reviewed by counsel.
+- Moderation calls go through the gateway as `kind: "moderation"`, so they are logged,
+  timed, and rate-limited like every other call.
+- **Confirm with Runway (§5)** what moderation it applies to the briefing and live
+  conversation, so the two layers aren't duplicated.
+
+**Suspension.**
+- Enforcement uses **Clerk's ban** (Backend API, `POST /v1/users/{id}/ban`). It revokes the
+  user's sessions and blocks sign-in.
+- Every Convex function already requires a Clerk identity, so a ban fails closed everywhere,
+  with no new check in `requireIdentity` and no per-request database read.
+- Existing Convex tokens expire within about a minute.
+- Unban uses the matching Clerk call.
+- Confidence 85%.
+
+**Record of enforcement.**
+- Enforcement is written to `accessLog` (§10.3), not a second table:
+  - `action: "enforcement.flag" | "enforcement.suspend" | "enforcement.unsuspend" | "enforcement.terminate"`
+  - `reason` holds the policy clause and the moderation category, e.g. "D12: threats"
+- One append-only record holds both "who did what" and "what was enforced".
+- The current state is Clerk's ban flag, so there is one source of truth for "is this user
+  suspended".
+- Operator entries: `enforcement:suspend {clerkId, operator, reason}` and
+  `enforcement:unsuspend`.
+- **Counsel question:** whether a terminated account's hashed record may be kept to refuse
+  re-registration (§4).
+
+**Now vs Later.**
+- The gateway's `moderation` kind (0.2) and the accessLog enforcement actions (0.1b) are
+  **Now**: they shape those steps' schemas.
+- The checks, the thresholds, and the suspend commands are step **0.14**, the last Tier 0
+  step, after 0.11 publishes D12.
+- An in-app appeal flow is **Later**. Appeals go to support@ until volume warrants one.
+
+### 10.6 Prompt quality gates (Now; folded into 0.2b)
+
+**Today.**
+- `scripts/eval-signoff.ts` is the only offline evaluation. It uses labeled fixtures
+  (`scripts/fixtures/signoff.json`) and a written bar: false sign-offs at or below 1%,
+  caught at 95% or better.
+- It prints to stdout and is run by hand.
+
+**Proposal.**
+1. A shared harness, `scripts/eval/run.ts`, with one suite per prompt module:
+   - `signoff` (moved from today's script)
+   - `extract-scope`, with the honesty rule that a thin pitch produces mostly nulls
+   - `audit`, checking grounding: every claim cites real text (`groundAudit` drop rate at
+     or below a bar)
+   - `blueprint`, checking parse success and that sealed fields stay in their fields
+   - `debrief`, checking parse success, verbatim quotes that are really in the transcript,
+     and no numeric score
+   - `orchestrate`, checking the note's length and topic contract
+   - Each suite has fixtures and a pass bar written in its file.
+2. A run writes `evals/results/<module>@<PROMPT_VERSION>.json`, holding the bar, the scores,
+   the model, the date, and pass or fail. The file is committed with the prompt change.
+3. **The gate is a unit test.** `prompts.test.ts` already fails when a prompt's pinned hash
+   changes until `PROMPT_VERSION` is bumped (§3). A second assertion fails unless a
+   **passing** result file exists for the current `PROMPT_VERSION` and model chain. So no
+   prompt version can merge without a recorded passing evaluation, and the unit suite itself
+   never spends money.
+4. Changing the model chain in `AI_MODELS` (§10.1) is gated the same way. The operator
+   wrapper refuses a chain that has no passing result file for the current version.
+5. Confidence 85%.
+
+**Feedback and outcome data become the evaluation set later.** This is Later, after 0.9,
+0.12, and 0.3b.
+- Only **training-eligible** records may be used: building an evaluation set is "improving
+  Prestage" under D1.
+- Each is de-identified per §12 before it becomes a fixture.
+- The candidates:
+  - turns rated off-base or fair (0.9) become orchestration and persona cases
+  - debrief items the user disputed, or that were graded `real_world_wrong` (0.12), become
+    debrief cases
+  - audit gaps rated "not a gap" become audit cases
+- The trigger is a few hundred eligible labeled items per suite.
+
+### 10.7 Scale review
+
+**Conventions added to §3** (each 85% or higher):
+- **Every cron drains.** A cron processes a bounded batch and reschedules itself while rows
+  remain. It never runs a single `take(N)` and stops. This applies to `sweepOrphans`,
+  `resumeStalled`, the outcome sweep (0.12), the export-expiry sweep (0.13), the
+  source-orphan sweep (0.4), the abandoned-session sweep (0.10), and `expirePayloads`
+  (§10.2).
+- **No full-table `collect()` in a deployed function.** Developer one-offs that do this are
+  deleted once run: `materials:purgeStoredFiles` (`materials.ts:103`) and
+  `practices:backfillRollups` (`practices.ts:372`).
+- **No global hot documents.** Global counters are sharded (§10.4).
+
+**Table, job, and cron review.**
+
+| Item | Hot document or contention | Unbounded growth | Full scans | Verdict |
+|---|---|---|---|---|
+| `sessions` (live room) | **The live room re-sends the whole session document on every transcript write.** RoomShell subscribes to `getLive` (`RoomShell.tsx:1173`), which returns the full document, transcript included. **The room page also subscribes to `listByPractice`** (`room/page.tsx:15`), which `collect()`s every session of the practice with its full transcript (`sessions.ts:176-189`). Each turn therefore re-reads every past transcript of that practice. Bandwidth per room grows with the square of its length. | Transcript capped at 240 turns today | — | **Now**: 0.6 already moves the transcript to `turns` and adds `userTurnCount`. Add to 0.6: `getLive` returns only room fields, and `listByPractice` reads only rollups. Confidence 90% |
+| `sessions` writes per turn | The session document is patched by `addTranscriptEntry`, `claimOrchestrate`, and `claimSignOffCheck` within about a second of each other. Optimistic-concurrency retries stay within one user's session | — | — | Later. The trigger is visible mutation retries per room |
+| `turns` (0.6) | `turnCount` is patched on the session per turn, by one writer per session | Bounded at 2,000 per session | — | OK as designed |
+| `usageEvents` | — | About 50–100 rows per room; billions at scale | `usage:summary` pages 30 days of events **and sessions**. After 0.6 the session documents it reads are small | Later. The trigger is `summary` running over 2 minutes. Then use aggregates (below) |
+| `aiCalls` (0.2) | — | The largest table by bytes | — | **Now**: payloads go to storage with a 30-day expiry (§10.2) |
+| `materials` | — | Text inline up to 80k chars per row | — | Already moving to blobs in 0.4 |
+| `practices.list` | — | One query per practice for its live session (`practices.ts:324-330`) | per user | Later. The trigger is users with 100 or more practices. Then paginate |
+| `events` (0.10) | — | High volume | Dashboard range reads | Later, with the dashboard trigger |
+| `outcomes` cron (0.12) | — | — | Indexed | **Now**: drain by rescheduling (convention) |
+| `dataExports` build (0.13) | — | — | Per user, indexed | **Now (design)**: build the export **in sections**, one storage file per table packaged into the existing `jszip` dependency, never one in-memory JSON. A heavy user's turns and materials can reach tens of MB, near action memory limits. Confidence 80% |
+| `deletionJobs` | — | Small | `resumeStalled` is bounded at 50 and indexed | OK |
+| `accessLog` (0.1b) | — | Grows with operator actions only | — | OK |
+| Spend counter (0.2c) | Global; would be hot | — | — | **Now**: sharded |
+| `monthlySnapshots` (1.2) | — | — | `computeMonth` pages a month of 7 tables in one action | **Later**, with a set trigger (below) |
+
+**When to move the dashboard off month scans.** Do it when any single table adds more than
+about **1M rows in a month**, or `computeMonth` or `usage:summary` takes more than about
+5 minutes. Then:
+1. Maintain counters at write time with `@convex-dev/aggregate` for the headline metrics.
+2. Use **Convex streaming export** to a warehouse (on Convex Pro; confirm) for cohort and
+   calibration analysis. That keeps analytical scans off the production database.
+
+Confidence 85% that monthly page-through is fine until then and wasteful after.
+
+**Blob storage per active user.**
+- Materials: about 20–300 KB of extracted text per practice.
+- aiCalls payloads: roughly 0.3–1 MB per room. This is an estimate, dominated by the
+  audit, blueprint, and debrief inputs of up to 60k chars each, and the per-turn live calls.
+  0.2 measures it.
+- With the 30-day expiry, steady state is about one month of payloads per active user, plus
+  the eligible ones kept.
+- Exports are transient (7 days).
+- **Order of magnitude: a few MB per active user**, before compression and material
+  references (§10.2) shrink it. That is cents per user per year at Convex's file-storage
+  rates (confirm rates), against $1.02 per room. **Storage is not the cost risk; room
+  minutes are.**
+- Confidence 85%. The payload size is the uncertain input.
+- **Later:** orchestration calls each resend up to the last 12 turns
+  (`orchestrator.ts:52-59`), and every call of a kind repeats its fixed instructions. Once
+  turns are immutable rows (0.6), excerpts can be stored as turn references, and fixed
+  instructions by `promptVersion`. The trigger is a measured compressed payload above about
+  1 MB per room (0.2 measures it).
+
+**Cost model (decision X).** Storage grows linearly with active users, and it is minor: at
+1,000 active users, a few MB each is a few GB in all. The cost that grows faster than users
+is **database read bandwidth**. Today each live turn re-sends the session and re-reads every
+past transcript of the practice, which grows with the square of the room's length. The 0.6
+fixes (`getLive` returns only room fields; `listByPractice` reads only rollups) are the real
+Convex cost lever, ahead of any storage work. The 1.2 dashboard tracks storage per active
+user so a change in the trend is visible.
+
+**What a 1,000x traffic day breaks first, in order.**
+1. **Runway concurrency.** The code assumes **one concurrent realtime session for the whole
+   org** (`connect/route.ts:77`, `session/route.ts:15`, `avatars.ts:163`, `sessions.ts:321`).
+   A second simultaneous user waits up to 60 s, then sees "queued". At 1,000x, nearly every
+   room fails. This is a **launch blocker** (§10.8). Confidence 95%.
+2. **OpenAI org rate limits** (tokens and requests per minute, by usage tier). Live calls
+   would start returning 429s. Today the SDK's two silent retries multiply the load. The
+   gateway's jittered backoff, zero live retries, and the Later workpool fix this.
+   Confidence 85%.
+3. **The spend cap trips, by design.** Without it, the day's bill is unbounded.
+4. **Bandwidth from the live room's subscriptions** (above), until 0.6 ships.
+5. **AssemblyAI concurrent streams.** The limit is unknown (§10.8).
+6. Convex's concurrent-action limit, from quality calls holding actions for 30–120 s. This
+   is a plan question (§5). The workpool bounds it.
+
+### 10.8 Vendor capacity
+
+**What the code and docs say.**
+- **Runway.** Comments in four places describe "the org's **single** concurrency slot".
+  - The connect route polls up to 60 s for READY, and treats `NOT_READY` with `queued` as
+    capacity (`connect/route.ts:121-148`).
+  - Ghost sessions are cancelled on every failure path, so they don't hold the slot.
+  - The productionalization roadmap lists "Runway tier/concurrency/cost review at expected
+    usage" as open (`docs/plans/2026-08-03-productionalization-roadmap.md:300-301`).
+  - No configured limit exists in code.
+- **AssemblyAI.** The code says nothing about limits.
+  - The client reconnects twice per stream, then reports `error`
+    (`founderTranscription.ts:6, 186-240`).
+  - Tokens are minted per stream with a 60 s expiry (`transcribe/token/route.ts:25`).
+
+**To confirm with Runway** (adds to §5):
+1. Concurrent realtime sessions by plan tier, and how to raise them.
+2. The rate limit on session creation.
+3. The maximum session duration.
+4. Whether `queued` means a real FIFO queue with an expected wait.
+5. Regional capacity.
+6. A status page or webhook for incidents.
+7. Whether an abandoned session releases at its duration or sooner.
+8. An enterprise or volume tier with an SLA.
+9. How moving up a usage tier works, what each tier costs, and what the Builders Program's
+   Tier 5 grants for realtime sessions (decision XI; full list in §5).
+
+**To confirm with AssemblyAI:**
+1. Concurrent Universal-Streaming sessions per account, and the rate of new sessions per
+   minute.
+2. Token-mint rate limits.
+3. The maximum stream duration.
+4. The behavior when a limit is hit (close code or HTTP status), so the client can tell
+   capacity apart from a network drop.
+
+**Proposed user-facing behavior when capacity is hit.** The Runway tier itself is a
+go-live blocker that no code fixes. **Step 0.2d is conditional (decision VII):** its full
+design waits for Runway's answer on concurrency (§5). If the tier Prestage gets covers
+expected peak rooms, items 1 and 4 are not built; item 2 ships now in 0.1b either way.
+
+1. **Admission before the room, not a 60-second wait inside it** (conditional).
+   - `sessions.create` checks live room slots before creating the session. The count is
+     read from a sharded counter of live Runway sessions, maintained at claim and release,
+     against `RUNWAY_MAX_CONCURRENT` in the Convex env.
+   - When full, the Counterpart stage shows "All counterparts are in session. We'll keep
+     your place," with a live position from a `roomQueue` table (FIFO by `by_created`).
+     It opens automatically when a slot frees, through the reactive query. Nothing is
+     billed while waiting.
+   - Confidence 85%.
+2. **Fix today's copy (decision VII: now, in 0.1b).** "You're next"
+   (`RoomShell.tsx:585-586`) is not true when more than one person is waiting, because
+   nothing queues today. "{Name} is finishing another session" isn't true either: the slot
+   is shared by the whole org, not held by one counterpart. The fix is an honest busy state
+   with no queue position, for example "Prestage is busy right now. Try again shortly, or
+   head back to your practice." When something is on the record, the second option stays
+   "or end now and get your debrief from what's on the record." Confidence 90%.
+3. **Start transcription before the avatar.**
+   - Mint the transcription token and open the stream, then mint the Runway session.
+   - A transcription capacity failure then costs nothing and says so: "Live transcription
+     is unavailable right now; your practice is saved."
+   - Confidence 80%. Verify the current order in `RoomShell.tsx` during 0.2d.
+   - This item doesn't depend on the waiting line. If 0.2d is not built, it moves into
+     0.2c.
+4. **Report every capacity refusal** (§10.9), so the tier can be raised before users feel
+   it.
+
+### 10.9 Observability (Sentry chosen, decision V; step 0.11b, shipped with 0.11)
+
+**Today.**
+- Errors go to `console.error` in Convex and Vercel logs.
+- Nothing alerts.
+- A deletion job that ends `failed` or `clerk_failed` is found only when someone runs
+  `deletion:status`.
+
+**Proposal.**
+1. **Error tracking: Sentry** (decision V), on the free Developer plan, in both runtimes.
+   - Next.js, server and client, through `@sentry/nextjs`.
+   - Convex, through Convex's built-in exception reporting to Sentry. That is a Convex Pro
+     feature; confirm the plan.
+   - Settings, so that no brief, transcript, or material text can reach it:
+     - `sendDefaultPii: false`
+     - **no session replay** (it would capture confidential decks and transcripts, as the
+       product-events comparison in §3 item 10 notes)
+     - request and response bodies not attached
+     - Sentry's server-side data scrubbing on, with its default scrubbers
+     - `beforeBreadcrumb` drops console breadcrumbs, which carry whatever was logged
+     - `beforeSend` drops event `extra` and request data, and **replaces the exception
+       message with the error's type unless the error is one Prestage throws itself**.
+       Library messages can echo input: a JSON parse error quotes the model output it
+       failed on, and an SDK error can quote the request. Prestage's own errors carry fixed
+       text. Confidence 85%.
+     - `includeLocalVariables` left off (the Node default)
+     - user identified only by the HMAC subject hash
+   - Convex's built-in integration runs outside our `beforeSend`. 0.11b confirms what it
+     sends and that it sends no function arguments (§5). If it does send them, Convex
+     errors are reported from our own code instead.
+   - **Sentry is a new processor**, disclosed in D6. It starts only when the 0.11 pages go
+     live: the DSN is set at the flag flip (§9 row 25), and with no DSN the SDK sends
+     nothing.
+   - Confidence 85%.
+2. **State-based alerts from one hourly cron, `ops.health`.** It reads indexed counts and
+   reports each condition as a Sentry event with a stable fingerprint, so one condition
+   makes one alert rather than a flood:
+   - deletion jobs `failed` or `clerk_failed` (index `by_status_progress`): **in 0.11b**
+   - exports `failed` (0.13)
+   - gateway fallbacks and 429 rate over the last hour (0.2), from aiCalls `fallbackFrom`
+     and `attempts`
+   - spend at 80% and 100% of the cap, and any refusal by cap (0.2c)
+   - room capacity refusals and queue length (0.2d)
+   - moderation flags (0.14)
+3. **Alert routing.** Sentry alert rules go to email, Slack later. A deletion or export
+   failure pages the same day, because they carry legal deadlines (§18).
+4. **Later: a log stream** (Convex to Axiom or Datadog) for search across Convex logs. The
+   trigger is the first incident that needed log search beyond the Convex dashboard's
+   retention. Confirm Convex log retention (§5).
+
+Confidence 85% that error tracking plus a state-based health cron is the minimum a
+consumer launch needs.
+
+### 10.10 Placement in the sequence
+
+The "now" items enter Tier 0 (§6) as follows:
+- **0.1b** access log, plus the honest room-busy copy (decision VII)
+- **0.2**, amended: gateway, aiCalls with 30-day payload retention, compressed payloads
+  and material references, AssemblyAI minting in Convex, moderation kind
+- **0.2b** prompt versions and the evaluation gate
+- **0.2c** safety ceilings and the spend cap (decision VI)
+- **0.2d** room admission and waiting line: **conditional** on Runway's answer
+  (decision VII)
+- **0.11b** observability (was 0.1c), right after 0.11 and live with it (decision V)
+- **0.14** trust and safety
+
+Scale conventions fold into 0.6, 0.12, and 0.13. New placeholders are in §9, rows 19–30.

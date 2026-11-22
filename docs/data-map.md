@@ -23,6 +23,10 @@ data is pre-consent and excluded (plan §1, §14).
 - **AA** AssemblyAI (speech-to-text)
 - **Vc** Vercel (hosting, Next route handlers, function logs)
 
+No product-analytics vendor: product events stay in Convex (plan decision IX). Every vendor
+account moves to a Prestage-owned account under development@prestageprep.ai before go-live
+(plan decision XIII, §9).
+
 **Deletion paths (batched cascade, `convex/deletion.ts`, from step 0.1):**
 - **DA** = account deletion: `users.deleteAccount`, or `deletion:requestForUser` from the CLI
 - **DP** = practice deletion: `practices.remove`
@@ -90,11 +94,23 @@ data is pre-consent and excluded (plan §1, §14).
 
 | Data item | Source | Where it goes | Purpose | Retention | Training | Notes |
 |---|---|---|---|---|---|---|
-| Microphone audio (intake pitch and room) | user | AA streaming, browser-direct (`src/lib/founderTranscription.ts:210-221`); Rw over LiveKit in the room | transcription; the live conversation | per vendor (plan §5) | per vendor (unconfirmed) | no notice on the intake pitch (plan D10) |
+| Microphone audio (intake pitch and room) | user | AA streaming, browser-direct (`src/lib/founderTranscription.ts:210-221`); Rw over LiveKit in the room | transcription; the live conversation | per vendor (plan §5); AA set to its shortest retention on the paid Prestage account before go-live (plan decision XII) | Rw: per vendor (unconfirmed). AA: model-training opt-out on the paid Prestage account before go-live (decision XII) | no notice on the intake pitch (plan D10). The AA token is minted by `/api/transcribe/token` today; from step 0.2, by a Convex action, only for a live room the caller owns (decision VIII) |
 | Camera video | user | **nowhere**: a local self-view only (`UserTile.tsx:33`); `AvatarProvider video={false}` (`RoomShell.tsx:904`) | self-view | not retained | n/a | |
 | Spoken intake pitch transcript | user | OA (`practices.extractScope`) | brief autofill | held in React state, then dropped (`new/page.tsx:123-137`); kept from step 0.4 | not eligible | |
 | Deck text for autofill | derived from upload | OA (`ingest.scopeFromUpload`) | brief autofill | dropped (`ingest.ts:84-99`) | not eligible | re-extracted into `materials.text` if submitted |
 | Composed avatar briefing (brief, gap titles, sealed blueprint, continuity, transcript digest) | automatic | Rw (`convex/avatars.ts:181-245`) | run the counterpart | per Runway | per Runway (unconfirmed) | logged from step 0.2 |
-| Prompts and raw model output | automatic | OA | every model call | per OpenAI | OpenAI API data, per its terms (unconfirmed, plan §5) | stored from step 0.2 |
+| Prompts and raw model output | automatic | OA | every model call | per OpenAI | OpenAI API data, per its terms (unconfirmed, plan §5) | stored from step 0.2 in `aiCalls`: the full payload for 30 days, then deleted unless the call was training-eligible at capture; the metadata row (kind, model, prompt version, sizes, latency, cost link, success) until DP/DA (plan §10.2, decision IV). Payloads live in Convex file storage, gzip-compressed, and hold material text by reference (material id and hash), never a second copy (decision X) |
 | Server logs | automatic | Cx logs, Vc logs | debugging | per vendor (unknown) | never | the one content-bearing log (`src/lib/debrief.ts`, unparseable action items) logs a count only from step 0.1 |
 | Export PDFs | automatic | Vc route `src/app/api/export/route.ts` | user download | generated on demand, not stored | never | |
+
+## Planned (proposed in plan §10, not yet built)
+
+Each row moves into the tables above in the step that builds it.
+
+| Data item or processor | Step | What is collected or sent | Retention | Training | Deletion |
+|---|---|---|---|---|---|
+| `accessLog`: operator, admin, cron, and enforcement actions | 0.1b | actor, action, target (a keyed hash for people, never the raw Clerk id), reason, time; no content | `[COUNSEL]` | never | outlives DA by design; exempt in the registry |
+| **Sentry** (new processor; decision V) | 0.11b, turned on at the flag flip with the 0.11 pages that disclose it | error events: error type, stack traces, route or function name, the HMAC subject hash as user id. Free Developer plan; no session replay, no request or response bodies, no console breadcrumbs, PII scrubbing on, and third-party exception messages replaced by the error type, so no brief, transcript, or material text is sent | per Sentry plan (plan §5) | never | per Sentry; nothing identifies the person without the salt |
+| OpenAI moderation (`omni-moderation-latest`), a new purpose on the existing OA processor | 0.14 | brief text, extracted upload text, and the user's turns once per session | per OpenAI (§5) | never | n/a; results kept only as `accessLog` enforcement rows |
+| Rate-limit and spend counters (`@convex-dev/rate-limiter`, `@convex-dev/sharded-counter`) | 0.2c | per-user safety counters keyed by Clerk id (live rooms, room-minutes per day, practices per day; decision VI); global daily spend, no user data | the counter's window | never | user-keyed rows registered in the deletion cascade in 0.2c |
+| `roomQueue` | 0.2d, **conditional** on Runway's concurrency answer (decision VII) | Clerk id and practice id while waiting for a room | until admitted or abandoned | never | DA; swept when stale |
