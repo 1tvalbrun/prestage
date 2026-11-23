@@ -11,7 +11,7 @@ const RUNWAY_API = "https://api.dev.runwayml.com"
 // This handler legitimately holds the request open: mint plus a READY poll
 // of up to 60s. On hosts with a shorter serverless default the platform
 // kills it mid-poll and the client sees an opaque gateway error instead of
-// the route's honest queued/timeout codes.
+// the route's honest timeout code.
 export const maxDuration = 120
 
 const BodySchema = z.object({ avatarId: z.string().min(1) })
@@ -29,8 +29,10 @@ type Outcome =
   | "unknown_avatar"
   | "unavailable"
 
-// A waiting session Runway flags as queued for capacity: counted apart in
-// the outcome line, and the one status that turns a timeout into "queued".
+// Runway's queued flag, counted apart in the outcome line. It is not a
+// capacity signal: Runway sets it during normal warm-up and not when the
+// slot is full (plan §10.8), so it never decides the response. "queued"
+// is kept for the planned live-room count (§10.8 items 5 and 6).
 const QUEUED_STATUS = "NOT_READY:queued"
 
 // Runway's consume response is an external boundary like any other: a
@@ -52,10 +54,16 @@ const ConsumeSchema = z.object({
 // and the best-effort cancel on every path that strands a minted session.
 export const POST = async (req: NextRequest) => {
   const routeStartedAt = Date.now()
+  // The body is read before anything else awaits. After the middleware runs,
+  // Next (16.2 through 16.4, server/body-streams.js) swaps the request's
+  // stream internals and drops its error listeners, so a browser disconnect
+  // before the body is consumed throws an uncaught "Error: aborted"
+  // (ECONNRESET). Once it is read, a disconnect is harmless.
+  const rawBody = await req.json().catch(() => null)
   const { userId, getToken } = await auth()
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 
-  const body = BodySchema.safeParse(await req.json().catch(() => null))
+  const body = BodySchema.safeParse(rawBody)
   if (!body.success) return NextResponse.json({ error: "avatarId required" }, { status: 400 })
   const { avatarId } = body.data
 
@@ -75,7 +83,7 @@ export const POST = async (req: NextRequest) => {
     return NextResponse.json({ error: "Missing client id", code: "unavailable" }, { status: 400 })
   }
 
-  // One line per connect that reaches the mint, so what Runway actually
+  // One line per connect that gets this far, so what Runway actually
   // returned is on record (plan §10.8): the outcome, how many status checks
   // ran, and each status seen, with queued counted apart. No ids, no content.
   let polls = 0
@@ -85,6 +93,10 @@ export const POST = async (req: NextRequest) => {
     console.info(`[/api/avatar/connect] outcome ${JSON.stringify({ outcome, polls, statuses, ms })}`)
     return response
   }
+
+  // Abandoned before the mint: no Runway session exists yet, so nothing is
+  // created, billed, or released.
+  if (req.signal.aborted) return finish("aborted", new NextResponse(null, { status: 499 }))
 
   // A thrown action covers both a malformed session id and a Runway create
   // failure; neither authorizes anything, and the client treats every
@@ -201,12 +213,6 @@ export const POST = async (req: NextRequest) => {
 
   if (!sessionKey) {
     await release("timeout")
-    if (statuses[QUEUED_STATUS]) {
-      return finish(
-        "queued",
-        NextResponse.json({ error: "Prestage is busy right now.", code: "queued" }, { status: 503 })
-      )
-    }
     return finish("timeout", NextResponse.json({ error: "Session timed out", code: "timeout" }, { status: 504 }))
   }
 

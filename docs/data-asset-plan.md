@@ -1677,7 +1677,7 @@ counsel, a vendor answer, or billing is behind `LEGAL_V2_ENABLED` or a tracked p
 | 1 | 0.0 | Docs: plan updated for the addendum, `docs/data-map.md`, `docs/privacy-requests.md`, CLAUDE.md data-map rule | 17, 18 | S | — |
 | 2 | 0.1 | Deletion framework: `by_user` and `by_practice` on usageEvents, `deletionJobs` and the batched cascade, registry and coverage test, `consentProofs` (terms acceptance), Clerk user deletion as the final step, `deletion.requestForUser` and `deletion.status` (CLI), Runway release; stop content logging; `closeDeliveredAt` unset migration (field removal follows in 0.2); dev orphan sweep; CLAUDE.md stale table names | 11, 15 | M | — |
 | 2a | 0.1b | **§10.3** `accessLog` and `logAccess`; the 0.1 operator commands gain `operator` and `reason`; `deletion:status` becomes a mutation; `resumeStalled` logs; retire `purgeStoredFiles` and `backfillRollups`. **Decision VII:** the room's busy copy stops claiming a queue position ("You're next") and shows an honest "busy, try again shortly" state | 10.3, 10.7, 10.8 | S | 0.1 |
-| 2b | 0.1c | **§10.8, found in testing.** The avatar connect route logs one outcome line per attempt: the outcome, the number of Runway status checks, and each status seen, with `queued` counted apart; no ids, no content. A connect the browser aborts stops polling and releases its Runway session at once, and doesn't start the room clock. (The name is reused: the earlier 0.1c is now 0.11b.) | 10.8 | S | 0.1b |
+| 2b | 0.1c | **§10.8, found in testing.** The avatar connect route logs one outcome line per attempt: the outcome, the number of Runway status checks, and each status seen, with `queued` counted apart; no ids, no content. A connect the browser aborts stops polling and releases its Runway session at once, and doesn't start the room clock; one aborted before the mint creates no session. The route reads its body before anything else awaits, because Next (16.2 through 16.4) drops the request's error listeners after the middleware, and a disconnect before the body is read throws an uncaught `Error: aborted`. (The name is reused: the earlier 0.1c is now 0.11b.) | 10.8 | S | 0.1b |
 | 3 | 0.2 | **Amended by §10.1–10.2.** AI gateway (`convex/ai/gateway.ts`: timeouts, retries, fallback, `AI_MODELS` config, cost, `authorizeSpend` stub); `aiCalls` plus `recordAiCall` with 30-day payload expiry and the draining `expirePayloads` cron; payloads gzip-compressed in file storage, with material text by reference (decision X); AssemblyAI token mint moves into a Convex action, only for a live owned room (decision VIII); `moderation` kind; PROMPT_VERSION constants and hash-pinned tests; parsers return `dropped[]`; Runway briefing logged; remove `closeDeliveredAt` | 3, 10.1, 10.2 | M–L | 0.1b |
 | 3a | 0.2b | **§10.6** Evaluation harness (`scripts/eval/`), one suite per prompt module, committed result files, unit test gating each `PROMPT_VERSION` and model chain on a passing result | 10.6 | M | 0.2 |
 | 3b | 0.2c | **§10.4** `@convex-dev/rate-limiter` per-user safety ceilings (decision VI: 1 live room, 60 room-minutes a day, 20 practices a day, Convex env with code defaults); one live room per user; transcription tokens only for a live owned session; upload count and size caps; sharded daily spend counter, `DAILY_SPEND_CAP_USD` ($50), and the degradation order; `authorizeSpend` made real; Clerk restrictions checklist | 10.4 | M | 0.2 |
@@ -2306,8 +2306,9 @@ user so a change in the trend is visible.
 
 **What the code and docs say.**
 - **Runway.** Comments in four places describe "the org's **single** concurrency slot".
-  - The connect route polls up to 60 s for READY, and treats `NOT_READY` with `queued` as
-    capacity (`connect/route.ts:121-148`).
+  - The connect route polls up to 60 s for READY, and treated `NOT_READY` with `queued` as
+    capacity (`connect/route.ts:121-148`) until the 0.1c follow-up. Testing showed that
+    flag is not a capacity signal (below).
   - Ghost sessions are cancelled on every failure path, so they don't hold the slot.
   - The productionalization roadmap lists "Runway tier/concurrency/cost review at expected
     usage" as open (`docs/plans/2026-08-03-productionalization-roadmap.md:300-301`).
@@ -2321,7 +2322,8 @@ user so a change in the trend is visible.
 1. Concurrent realtime sessions by plan tier, and how to raise them.
 2. The rate limit on session creation.
 3. The maximum session duration.
-4. Whether `queued` means a real FIFO queue with an expected wait.
+4. Whether `queued` means a real FIFO queue with an expected wait. Partly answered by
+   testing (below): it is set during normal warm-up and not when the slot is full.
 5. Regional capacity.
 6. A status page or webhook for incidents.
 7. Whether an abandoned session releases at its duration or sooner.
@@ -2373,8 +2375,24 @@ account B waited about a minute, then showed the generic "couldn't join the room
 The busy copy from 0.1b never appeared.
 - Runway did not flag B's waiting session `queued` while A held the slot, so the route
   returned `timeout`. The busy copy is shown only for `queued`, so today it is effectively
-  unreachable. This is inferred from the timing, because the route logged no outcome then;
-  0.1c's outcome line confirms it on the next run.
+  unreachable.
+- **`queued` is not a capacity signal** (0.1c outcome lines, 2026-11-23). A normal
+  connect saw `NOT_READY` with `queued: true` on 5 of its 6 status checks before `READY`,
+  and a connect after a refresh saw it too. A connect made while the slot was taken saw
+  plain `NOT_READY` on all 169 checks, then timed out. Runway sets the flag during normal
+  warm-up and not when our concurrency slot is full.
+- Because of that, the route could show the busy screen wrongly: a slow but normal connect
+  that saw `queued` during warm-up and then missed the 60-second deadline returned
+  `queued`, not `timeout`. The 0.1c follow-up removed that mapping: every timeout is now
+  `timeout`, whatever statuses were seen, and nothing returns `queued` until item 5. The
+  `queued` code and the busy copy stay in place for it.
+- **No silent retry after a timeout** (0.1c follow-up). The 0.1c outcome lines show normal
+  connects reaching `READY` in 2 to 5 seconds (4.9 s, 2.0 s, 2.1 s), against 65 s for the
+  connect that timed out while the slot was taken. A 60-second timeout therefore almost
+  always means the slot is taken, and the room's one silent retry only doubled the wait to
+  about two minutes. The room now shows the failure view at once after a timeout, from the
+  route or from its own 70-second deadline; the Retry connection button stays. Other
+  retryable failures (`unavailable`, `failed`) keep the one silent retry.
 - Each room start in dev minted two Runway sessions. React's dev double mount aborted the
   first connect in the browser, but the route kept polling and held that session for up to
   60 s. A refresh or navigation during connect does the same in production. 0.1c releases
@@ -2393,13 +2411,16 @@ concurrency limit stays low.**
    - When full, it refuses at once with `queued`: no Runway session, no 60-second wait, no
      connect used. The count needs a small index on live sessions and returns only a
      number, never another user's data.
-   - The route keeps mapping Runway's own `queued` flag to `queued`, for slot holders the
-     count can't see (ghost sessions, the other deployment).
+   - **Our own live-room count is the only reliable busy signal.** Runway's `queued` flag
+     is not used for it: it is set during normal warm-up and not when the slot is full.
+     Slot holders the count can't see (ghost sessions, the other deployment until §9 row
+     31) still end as `timeout`.
    - This is 0.2d's admission without the waiting line. Confidence 85%.
-6. **Busy shows the busy copy; every other failure keeps today's.** `timeout`, `failed`,
-   `unavailable`, `cap`, and `complete` keep the current copy. The client's one silent
-   retry is skipped for `queued`, so a busy user isn't held through a second wait.
-   Confidence 85%.
+6. **Busy shows the busy copy; every other failure keeps today's.** `queued` comes only
+   from item 5's count (every timeout is already `timeout`, since the 0.1c follow-up). `timeout`, `failed`, `unavailable`, `cap`, and
+   `complete` keep the current copy. The client's one silent retry is skipped for
+   `queued`, as it already is for `timeout`, so a busy user isn't held through a second
+   wait. Confidence 85%.
 
 ### 10.9 Observability (Sentry chosen, decision V; step 0.11b, shipped with 0.11)
 

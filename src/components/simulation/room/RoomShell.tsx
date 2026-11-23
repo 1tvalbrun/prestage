@@ -57,7 +57,7 @@ type RoomShellProps = {
 
 // How long a connect attempt may sit without a live avatar before the room
 // stops waiting and offers retry/exit. The connect route polls Runway for up
-// to 60s and answers its deadline with a distinct code (queued/timeout), so
+// to 60s and answers its deadline with `timeout`, so
 // the client has to outwait the route — give up sooner and those answers
 // arrive to nobody, and the room shows a generic stall instead of the truth.
 const AVATAR_CONNECT_TIMEOUT_MS = 70_000
@@ -110,6 +110,16 @@ const CONNECT_CODES: ReadonlySet<string> = new Set(CONNECT_CODE_VALUES)
 const TERMINAL_CONNECT_CODES: ReadonlySet<string> = new Set([
   "cap",
   "complete",
+] satisfies ConnectCode[])
+
+// Codes that skip the silent retry but keep the Retry button. A normal
+// connect is READY in 2 to 5 seconds, so a 60-second timeout almost always
+// means the Runway slot is taken, and a silent retry only doubles the wait
+// to about two minutes (plan §10.8).
+const NO_SILENT_RETRY_CODES: ReadonlySet<string> = new Set([
+  "cap",
+  "complete",
+  "timeout",
 ] satisfies ConnectCode[])
 
 // Elapsed on the room clock, anchored where the server anchors it (the
@@ -450,7 +460,7 @@ const RoomShellBody = ({
   // failure view — observed live: first mints fail against a cold or
   // still-held Runway slot, while a fresh attempt reliably lands (retry
   // abandons the stuck session, mint sweeps the rest). A second failure is
-  // shown honestly.
+  // shown honestly. Timeouts are shown at once (NO_SILENT_RETRY_CODES).
   const trySilentRetry = useCallback(() => {
     if (connectAttempt !== 0 || hasConnected || sessionOver) return false
     handleRetryConnect()
@@ -469,7 +479,7 @@ const RoomShellBody = ({
         if (mountedRef.current) handleRetryConnect()
         return
       }
-      if (!TERMINAL_CONNECT_CODES.has(err.message) && trySilentRetry()) return
+      if (!NO_SILENT_RETRY_CODES.has(err.message) && trySilentRetry()) return
       setAvatarError(err)
     },
     [trySilentRetry, handleRetryConnect]
@@ -478,14 +488,12 @@ const RoomShellBody = ({
   // The session can hang without ever erroring (observed live: LiveKit
   // connects but the avatar worker never joins, so onError never fires).
   // A user must not be trapped staring at an empty room — after the
-  // deadline the failure view offers retry or a graceful exit.
+  // deadline the failure view offers retry or a graceful exit, at once:
+  // like the route's timeout, it gets no silent retry.
   useEffect(() => {
-    const timer = setTimeout(() => {
-      if (trySilentRetry()) return
-      setTimedOutAttempt(connectAttempt)
-    }, AVATAR_CONNECT_TIMEOUT_MS)
+    const timer = setTimeout(() => setTimedOutAttempt(connectAttempt), AVATAR_CONNECT_TIMEOUT_MS)
     return () => clearTimeout(timer)
-  }, [connectAttempt, trySilentRetry])
+  }, [connectAttempt])
 
   const handleEndSession = () => {
     if (endedRef.current) return
