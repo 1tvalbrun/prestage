@@ -16,6 +16,23 @@ export const maxDuration = 120
 
 const BodySchema = z.object({ avatarId: z.string().min(1) })
 
+// What the route's outcome line records: the code the client received,
+// "connected" on success, or "aborted" when the browser gave up first.
+type Outcome =
+  | "connected"
+  | "aborted"
+  | "queued"
+  | "timeout"
+  | "failed"
+  | "cap"
+  | "complete"
+  | "unknown_avatar"
+  | "unavailable"
+
+// A waiting session Runway flags as queued for capacity: counted apart in
+// the outcome line, and the one status that turns a timeout into "queued".
+const QUEUED_STATUS = "NOT_READY:queued"
+
 // Runway's consume response is an external boundary like any other: a
 // malformed payload should fail loudly here, not as an opaque client-side
 // connect error holding once-consumable credentials.
@@ -58,6 +75,17 @@ export const POST = async (req: NextRequest) => {
     return NextResponse.json({ error: "Missing client id", code: "unavailable" }, { status: 400 })
   }
 
+  // One line per connect that reaches the mint, so what Runway actually
+  // returned is on record (plan §10.8): the outcome, how many status checks
+  // ran, and each status seen, with queued counted apart. No ids, no content.
+  let polls = 0
+  const statuses: Record<string, number> = {}
+  const finish = (outcome: Outcome, response: NextResponse) => {
+    const ms = Date.now() - routeStartedAt
+    console.info(`[/api/avatar/connect] outcome ${JSON.stringify({ outcome, polls, statuses, ms })}`)
+    return response
+  }
+
   // A thrown action covers both a malformed session id and a Runway create
   // failure; neither authorizes anything, and the client treats every
   // refusal without a distinct code as "unavailable".
@@ -88,65 +116,98 @@ export const POST = async (req: NextRequest) => {
           console.warn("[/api/avatar/connect] ghost sweep after lost mint failed:", err)
         })
     }
-    return NextResponse.json(
-      { error: "Couldn't verify the session. Try again.", code: "unavailable" },
-      { status: 503 }
+    return finish(
+      "unavailable",
+      NextResponse.json(
+        { error: "Couldn't verify the session. Try again.", code: "unavailable" },
+        { status: 503 }
+      )
     )
   }
   if (!mint.ok) {
     if (mint.code === "complete") {
-      return NextResponse.json(
-        { error: "This session's time is up.", code: "complete" },
-        { status: 409 }
+      return finish(
+        "complete",
+        NextResponse.json({ error: "This session's time is up.", code: "complete" }, { status: 409 })
       )
     }
     if (mint.code === "cap") {
-      return NextResponse.json(
-        { error: "Connection limit reached for this session", code: "cap" },
-        { status: 429 }
+      return finish(
+        "cap",
+        NextResponse.json(
+          { error: "Connection limit reached for this session", code: "cap" },
+          { status: 429 }
+        )
       )
     }
     if (mint.code === "unknown_avatar") {
-      return NextResponse.json({ error: "Unknown avatar" }, { status: 403 })
+      return finish("unknown_avatar", NextResponse.json({ error: "Unknown avatar" }, { status: 403 }))
     }
-    return NextResponse.json(
-      { error: "Couldn't verify the session. Try again.", code: "unavailable" },
-      { status: 503 }
+    return finish(
+      "unavailable",
+      NextResponse.json(
+        { error: "Couldn't verify the session. Try again.", code: "unavailable" },
+        { status: 503 }
+      )
     )
   }
   const { runwaySessionId } = mint
 
   const client = new RunwayML({ apiKey: process.env.RUNWAYML_API_SECRET })
 
+  // Every path that strands a minted session cancels it: it would otherwise
+  // bill and hold the org's concurrency slot. Best-effort; the refusal is not.
+  const release = async (after: string) => {
+    await client.realtimeSessions.delete(runwaySessionId).catch((err) => {
+      console.warn(`[/api/avatar/connect] cancel after ${after} failed:`, err)
+    })
+  }
+
+  // The browser gave up (a retry, a refresh, a navigation, or dev's double
+  // mount): nobody will read the answer, so stop and free the session now
+  // instead of polling for the full minute.
+  const abandoned = async () => {
+    await release("abort")
+    return finish("aborted", new NextResponse(null, { status: 499 }))
+  }
+  if (req.signal.aborted) return abandoned()
+
   const deadline = Date.now() + 60_000
   let sessionKey = ""
-  let sawQueued = false
-  while (Date.now() < deadline) {
-    const status = await client.realtimeSessions.retrieve(runwaySessionId)
+  while (Date.now() < deadline && !req.signal.aborted) {
+    const status = await client.realtimeSessions.retrieve(runwaySessionId).catch((err) => {
+      console.warn("[/api/avatar/connect] status check failed:", err)
+      return null
+    })
+    if (!status) {
+      await release("status check failure")
+      return finish("failed", NextResponse.json({ error: "Session failed", code: "failed" }, { status: 500 }))
+    }
+    polls += 1
+    const seen = status.status === "NOT_READY" && status.queued ? QUEUED_STATUS : status.status
+    statuses[seen] = (statuses[seen] ?? 0) + 1
     if (status.status === "READY") {
       sessionKey = status.sessionKey
       break
     }
     if (status.status === "FAILED") {
-      return NextResponse.json({ error: "Session failed", code: "failed" }, { status: 500 })
+      return finish("failed", NextResponse.json({ error: "Session failed", code: "failed" }, { status: 500 }))
     }
-    if (status.status === "NOT_READY" && status.queued) sawQueued = true
     await new Promise((r) => setTimeout(r, 250))
   }
 
+  // Also before the room clock below: an abandoned attempt must not start it.
+  if (req.signal.aborted) return abandoned()
+
   if (!sessionKey) {
-    // An abandoned session must not hold the org's concurrency slot or run
-    // for nobody — cancel is best-effort, the refusal is not.
-    await client.realtimeSessions.delete(runwaySessionId).catch((err) => {
-      console.warn("[/api/avatar/connect] cancel after timeout failed:", err)
-    })
-    if (sawQueued) {
-      return NextResponse.json(
-        { error: "Prestage is busy right now.", code: "queued" },
-        { status: 503 }
+    await release("timeout")
+    if (statuses[QUEUED_STATUS]) {
+      return finish(
+        "queued",
+        NextResponse.json({ error: "Prestage is busy right now.", code: "queued" }, { status: 503 })
       )
     }
-    return NextResponse.json({ error: "Session timed out", code: "timeout" }, { status: 504 })
+    return finish("timeout", NextResponse.json({ error: "Session timed out", code: "timeout" }, { status: 504 }))
   }
 
   // The avatar is READY: start the server-owned room clock now, not at the
@@ -170,29 +231,25 @@ export const POST = async (req: NextRequest) => {
 
   if (!consumeRes.ok) {
     // The client never learns this session's id (handleConnect throws on the
-    // refusal), so nobody else can release it — same best-effort cancel the
-    // timeout path does, for the same reason: it would keep billing and hold
-    // the org's concurrency slot.
-    await client.realtimeSessions.delete(runwaySessionId).catch((err) => {
-      console.warn("[/api/avatar/connect] cancel after consume failure failed:", err)
-    })
-    return NextResponse.json({ error: "Consume failed", code: "failed" }, { status: 500 })
+    // refusal), so nobody else can release it.
+    await release("consume failure")
+    return finish("failed", NextResponse.json({ error: "Consume failed", code: "failed" }, { status: 500 }))
   }
 
   const consumed = ConsumeSchema.safeParse(await consumeRes.json().catch(() => null))
   if (!consumed.success) {
     console.error("[/api/avatar/connect] malformed consume response:", consumed.error)
-    // Credentials were minted but can't be handed over: the session would
-    // run for nobody — same best-effort release as the branches above.
-    await client.realtimeSessions.delete(runwaySessionId).catch((err) => {
-      console.warn("[/api/avatar/connect] cancel after malformed consume failed:", err)
-    })
-    return NextResponse.json({ error: "Consume failed", code: "failed" }, { status: 500 })
+    // Credentials were minted but can't be handed over.
+    await release("malformed consume")
+    return finish("failed", NextResponse.json({ error: "Consume failed", code: "failed" }, { status: 500 }))
   }
-  return NextResponse.json({
-    sessionId: runwaySessionId,
-    serverUrl: consumed.data.url,
-    token: consumed.data.token,
-    roomName: consumed.data.roomName,
-  })
+  return finish(
+    "connected",
+    NextResponse.json({
+      sessionId: runwaySessionId,
+      serverUrl: consumed.data.url,
+      token: consumed.data.token,
+      roomName: consumed.data.roomName,
+    })
+  )
 }

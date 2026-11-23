@@ -65,7 +65,7 @@ in place.
 | IV | Raw AI payloads of records that are not training-eligible are kept 30 days. Then the payload text is deleted and the metadata row stays (model, latency, cost, success). Training-eligible records keep the full payload. | §10.2, §3 item 3, D7, data map |
 | V | Error tracking is **Sentry**, on the free Developer plan, with content capture fully off: no session replay, no request or response bodies, PII scrubbing on, so no brief, transcript, or material text can reach it. It is **not built yet**. Step 0.1c moves later as **0.11b**, shipping with the 0.11 pages that disclose it, before public launch. | §10.9, §6, §9, D6, data map |
 | VI | **Safety limits**, the same for every user, each adjustable in the Convex env with no code change: 1 live room per user at a time, 60 room-minutes per user per day, 20 new practices per user per day, and a $50 global daily spend cap. When the cap trips, new rooms are refused first; debriefs, deletion, and export never are. These are **safety ceilings** against abuse and runaway cost, **not plan entitlements**. Per-tier entitlements are a separate design in the billing step and sit on top of them. | §3 conventions, §10.4, step 0.2c, §9 |
-| VII | The waiting line (0.2d) is deferred until Runway answers on concurrency, and stays in the plan as conditional. Now, 0.1b fixes the room copy so it never claims a queue position that doesn't exist, and shows an honest "busy, try again shortly" state. | §10.8, steps 0.1b and 0.2d |
+| VII | The waiting line (0.2d) is deferred until Runway answers on concurrency, and stays in the plan as conditional. Now, 0.1b fixes the room copy so it never claims a queue position that doesn't exist, and shows an honest "busy, try again shortly" state. Testing (2026-11-23) found that state unreachable, because Runway does not flag a waiting session `queued` when the slot is taken; the capacity check and the no-retry rule that would make it reachable (§10.8 items 5 and 6) are conditional with 0.2d. | §10.8, steps 0.1b, 0.1c and 0.2d |
 | VIII | AssemblyAI token minting moves into Convex. A token is issued only for a live room the caller owns, and counts against the safety limits. | §10.1, §10.4, step 0.2 |
 | IX | No third-party product analytics (e.g. Mixpanel) for now. The in-house `events` table (0.10) and the dashboard (1.2) cover it. | §3 item 10 |
 | X | Storage efficiency, from 0.2 on: raw AI payloads go to file storage, never inline database fields, compressed before storing. Stored prompts hold references to material text (id and hash) plus the call-specific parts, never a copy of the material, so a prompt can be rebuilt without storing the same document on every call. The 1.2 dashboard reports storage per active user (database and file storage). | §3 conventions and items 3 and 13, §10.2, §10.7 |
@@ -1253,6 +1253,11 @@ separate, explicit, unchecked opt-in that counsel has reviewed.
 - Implement the re-accept gate that the `schema.ts:123` comment promises.
 - Update CLAUDE.md's stale table names.
 - Delete the five empty legacy tables on dev from the dashboard.
+- **Later: keep `users.displayName` in sync with Clerk.** It is copied from the token's
+  `name` claim only when the users row is created (`convex/users.ts`), so a name added or
+  changed in Clerk afterwards never appears; email-code accounts created without a name
+  stay unnamed. Sync it on sign-in. The trigger is sign-up starting to collect a name, or
+  any screen beyond the home greeting showing it.
 
 ### 16. Download my data (Missing, M)
 
@@ -1672,10 +1677,11 @@ counsel, a vendor answer, or billing is behind `LEGAL_V2_ENABLED` or a tracked p
 | 1 | 0.0 | Docs: plan updated for the addendum, `docs/data-map.md`, `docs/privacy-requests.md`, CLAUDE.md data-map rule | 17, 18 | S | — |
 | 2 | 0.1 | Deletion framework: `by_user` and `by_practice` on usageEvents, `deletionJobs` and the batched cascade, registry and coverage test, `consentProofs` (terms acceptance), Clerk user deletion as the final step, `deletion.requestForUser` and `deletion.status` (CLI), Runway release; stop content logging; `closeDeliveredAt` unset migration (field removal follows in 0.2); dev orphan sweep; CLAUDE.md stale table names | 11, 15 | M | — |
 | 2a | 0.1b | **§10.3** `accessLog` and `logAccess`; the 0.1 operator commands gain `operator` and `reason`; `deletion:status` becomes a mutation; `resumeStalled` logs; retire `purgeStoredFiles` and `backfillRollups`. **Decision VII:** the room's busy copy stops claiming a queue position ("You're next") and shows an honest "busy, try again shortly" state | 10.3, 10.7, 10.8 | S | 0.1 |
+| 2b | 0.1c | **§10.8, found in testing.** The avatar connect route logs one outcome line per attempt: the outcome, the number of Runway status checks, and each status seen, with `queued` counted apart; no ids, no content. A connect the browser aborts stops polling and releases its Runway session at once, and doesn't start the room clock. (The name is reused: the earlier 0.1c is now 0.11b.) | 10.8 | S | 0.1b |
 | 3 | 0.2 | **Amended by §10.1–10.2.** AI gateway (`convex/ai/gateway.ts`: timeouts, retries, fallback, `AI_MODELS` config, cost, `authorizeSpend` stub); `aiCalls` plus `recordAiCall` with 30-day payload expiry and the draining `expirePayloads` cron; payloads gzip-compressed in file storage, with material text by reference (decision X); AssemblyAI token mint moves into a Convex action, only for a live owned room (decision VIII); `moderation` kind; PROMPT_VERSION constants and hash-pinned tests; parsers return `dropped[]`; Runway briefing logged; remove `closeDeliveredAt` | 3, 10.1, 10.2 | M–L | 0.1b |
 | 3a | 0.2b | **§10.6** Evaluation harness (`scripts/eval/`), one suite per prompt module, committed result files, unit test gating each `PROMPT_VERSION` and model chain on a passing result | 10.6 | M | 0.2 |
 | 3b | 0.2c | **§10.4** `@convex-dev/rate-limiter` per-user safety ceilings (decision VI: 1 live room, 60 room-minutes a day, 20 practices a day, Convex env with code defaults); one live room per user; transcription tokens only for a live owned session; upload count and size caps; sharded daily spend counter, `DAILY_SPEND_CAP_USD` ($50), and the degradation order; `authorizeSpend` made real; Clerk restrictions checklist | 10.4 | M | 0.2 |
-| 3c | 0.2d | **Conditional (decision VII): built only if Runway's answer leaves concurrency short of expected peak rooms.** §10.8 room admission: sharded live-slot counter against `RUNWAY_MAX_CONCURRENT`, `roomQueue` with live position, honest capacity copy (replaces "You're next"), transcription started before the avatar | 10.8 | M | 0.2c |
+| 3c | 0.2d | **Conditional (decision VII): built only if Runway's answer leaves concurrency short of expected peak rooms.** §10.8 room admission: sharded live-slot counter against `RUNWAY_MAX_CONCURRENT`, `roomQueue` with live position, honest capacity copy (replaces "You're next"), transcription started before the avatar. Also carries §10.8 items 5 and 6 (a capacity check in `avatars.mint` before Runway is called; no silent retry on `queued`), under the same condition: built before launch only if the concurrency limit stays low | 10.8 | M | 0.2c |
 | 4 | 0.3a | Consent backend: `consentEvents`, snapshots, `PRE_CONSENT`, `orgPolicies`, pack `training` setting, `practices.trainingOptIn`, `trainingEligible`, `isLegalV2` and split versions, `ageConfirmedAt`, pre-consent backfill | 1, 14 | M | 0.1 |
 | 5 | 0.3b | Consent UI behind the flag: training yes/no (neither preselected), follow-ups toggle, 18+ checkbox, `/settings` "Your data", excluded-lane opt-in at intake. Draft copy as placeholder | 1 | S–M | 0.3a |
 | 6 | 0.11 | New Terms and Privacy behind the flag (D1–D17 as placeholder copy), `LEGAL_ENTITY` and contacts from config, "Last updated", version archive, legal links in the rail and flow shell, re-consent gate (flag-gated) | 11, 15 | M | 0.3a |
@@ -1811,7 +1817,7 @@ locations filled in.
 | 16 | Resend account and the prestageprep.ai sending domain verified | Resend (Prestage-owned), Convex env key (1.1) | Prestage Resend account |
 | 17 | Billing clauses (D17) and checkout clickwrap | new Terms; future checkout | billing |
 | 18 | Vendor DPAs and no-train confirmations | §5 | vendor answers |
-| 19 | **Runway concurrency tier** raised to expected peak rooms; `RUNWAY_MAX_CONCURRENT` set to it if 0.2d is built | Runway plan; Convex env (0.2d) | Runway Builders Program (Tier 5) application, then enterprise sales if needed; answers in §5; **go-live blocker** (decision XI) |
+| 19 | **Runway concurrency tier** raised to expected peak rooms; `RUNWAY_MAX_CONCURRENT` set to it if 0.2d is built | Runway plan; Convex env (0.2d) | Runway Builders Program (Tier 5) application, then enterprise sales if needed; answers in §5; **go-live blocker** (decision XI). If the limit stays low, §10.8 items 5 and 6 are built with 0.2d before launch |
 | 20 | Safety ceilings (decision VI): `DAILY_SPEND_CAP_USD` 50, 1 live room per user, 60 room-minutes per user per day, 20 practices per user per day. The remaining buckets (intake extractions per hour, uploads per day and max size, transcription tokens per room) are proposed in 0.2c | Convex env, with the same values as code defaults in `src/lib/limits.ts` (0.2c) | nothing; starting values decided 2026-11-10, adjusted in the Convex env |
 | 21 | Clerk restrictions on: bot sign-up protection, block disposable emails, block subaddresses, verified email; the captcha element in any custom sign-up form | Clerk dashboard; sign-up form | public sign-up opening; **launch blocker** |
 | 22 | `AI_MODELS` model chains, each with a passing evaluation result | Convex env (0.2, 0.2b) | evaluation results |
@@ -1823,6 +1829,7 @@ locations filled in.
 | 28 | Moderation thresholds and the self-harm resources copy | `src/lib/moderation.ts` (0.14) | counsel |
 | 29 | AssemblyAI on a paid, Prestage-owned account (development@prestageprep.ai): model-training opt-out on, shortest retention set, and `ASSEMBLYAI_API_KEY` swapped to that account's key (Convex env from 0.2; Vercel env before it) | AssemblyAI account; Convex env | paid AssemblyAI plan (decision XII) |
 | 30 | Vendor account ownership: Runway, AssemblyAI, Convex, Clerk, Vercel, Resend, and OpenAI move from Mayday addresses to development@prestageprep.ai, and Sentry is opened there. Any API key that changes in a move is updated in the Convex and Vercel envs | each vendor's account settings; Convex and Vercel envs | the development@ mailbox (row 3) (decision XIII) |
+| 31 | A separate Runway organization for development, with its own API key and concurrency, so dev testing never takes prod's slot. Today dev and prod share one key and one slot (§10.8, found in testing). Done during row 30's Runway move: prod's organization moves to development@prestageprep.ai, the dev organization is opened beside it, and `RUNWAYML_API_SECRET` is set per deployment (Convex dev and `.env.local` get the dev key; Convex prod and Vercel prod keep the prod key). The dev avatars are re-registered in the dev organization (`avatars:register`) | Runway accounts; Convex dev and prod env, Vercel env, `.env.local` | row 30's Runway move |
 
 ---
 
@@ -2361,6 +2368,39 @@ expected peak rooms, items 1 and 4 are not built; item 2 ships now in 0.1b eithe
 4. **Report every capacity refusal** (§10.9), so the tier can be raised before users feel
    it.
 
+**Found in testing (2026-11-23).** With one room live on account A, a cold-call room on
+account B waited about a minute, then showed the generic "couldn't join the room" screen.
+The busy copy from 0.1b never appeared.
+- Runway did not flag B's waiting session `queued` while A held the slot, so the route
+  returned `timeout`. The busy copy is shown only for `queued`, so today it is effectively
+  unreachable. This is inferred from the timing, because the route logged no outcome then;
+  0.1c's outcome line confirms it on the next run.
+- Each room start in dev minted two Runway sessions. React's dev double mount aborted the
+  first connect in the browser, but the route kept polling and held that session for up to
+  60 s. A refresh or navigation during connect does the same in production. 0.1c releases
+  the abandoned session at once; the extra session, its connect fee, and the connect it
+  uses remain.
+- Dev and prod use the same Runway API key (compared by hash, 2026-11-23), so they share
+  the org's concurrency slot. A room on one deployment makes the other busy, and neither
+  deployment's Convex can see the other's rooms.
+
+**Conditional, with 0.2d (decision VII, §9 row 19): built before launch only if Runway's
+concurrency limit stays low.**
+
+5. **Check capacity before calling Runway.**
+   - Before the connect claim, `avatars.mint` counts the deployment's live rooms that hold
+     a Runway session against `RUNWAY_MAX_CONCURRENT` (default 1).
+   - When full, it refuses at once with `queued`: no Runway session, no 60-second wait, no
+     connect used. The count needs a small index on live sessions and returns only a
+     number, never another user's data.
+   - The route keeps mapping Runway's own `queued` flag to `queued`, for slot holders the
+     count can't see (ghost sessions, the other deployment).
+   - This is 0.2d's admission without the waiting line. Confidence 85%.
+6. **Busy shows the busy copy; every other failure keeps today's.** `timeout`, `failed`,
+   `unavailable`, `cap`, and `complete` keep the current copy. The client's one silent
+   retry is skipped for `queued`, so a busy user isn't held through a second wait.
+   Confidence 85%.
+
 ### 10.9 Observability (Sentry chosen, decision V; step 0.11b, shipped with 0.11)
 
 **Today.**
@@ -2418,6 +2458,7 @@ consumer launch needs.
 
 The "now" items enter Tier 0 (§6) as follows:
 - **0.1b** access log, plus the honest room-busy copy (decision VII)
+- **0.1c** connect outcome logging, and release of aborted connects (found in testing)
 - **0.2**, amended: gateway, aiCalls with 30-day payload retention, compressed payloads
   and material references, AssemblyAI minting in Convex, moderation kind
 - **0.2b** prompt versions and the evaluation gate
