@@ -2,6 +2,7 @@ import { v } from "convex/values"
 import { action, internalAction, internalMutation, query } from "./_generated/server"
 import { api, internal } from "./_generated/api"
 import { requireIdentity } from "./guard"
+import { logOperator, operatorArgs } from "./accessLog"
 import { getPack, isPackId, variantOf } from "../src/domains/registry"
 import { firstNameOf } from "../src/domains/types"
 import { endingContract, withTimeContract } from "../src/lib/ending"
@@ -9,14 +10,19 @@ import { CONNECT_GRACE_SEC } from "../src/lib/roomClock"
 
 // Adopts a Runway Character for a pack persona (upsert). Internal on
 // purpose: only the developer registers avatars, via
-//   npx convex run avatars:register '{"packId":"founder","personaId":"vc-01","runwayAvatarId":"..."}'
+//   npx convex run avatars:register '{"packId":"founder","personaId":"vc-01","runwayAvatarId":"...","operator":"<you>","reason":"<why>"}'
 export const register = internalMutation({
   args: {
     packId: v.string(),
     personaId: v.string(),
     runwayAvatarId: v.string(),
+    ...operatorArgs,
   },
-  handler: async (ctx, args) => {
+  handler: async (ctx, { operator, reason, ...args }) => {
+    await logOperator(ctx, { operator, reason }, "avatars.register", {
+      targetType: "config",
+      targetId: `${args.packId}/${args.personaId}`,
+    })
     if (!isPackId(args.packId)) throw new Error(`Unknown pack: ${args.packId}`)
     const pack = getPack(args.packId)
     if (!pack.personas.some((persona) => persona.id === args.personaId)) {

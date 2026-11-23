@@ -142,7 +142,7 @@ export const POST = async (req: NextRequest) => {
     })
     if (sawQueued) {
       return NextResponse.json(
-        { error: "All counterparts are in session.", code: "queued" },
+        { error: "Prestage is busy right now.", code: "queued" },
         { status: 503 }
       )
     }

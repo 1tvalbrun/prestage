@@ -4,6 +4,7 @@ import type { ActionCtx } from "./_generated/server"
 import { internal } from "./_generated/api"
 import type { Id } from "./_generated/dataModel"
 import { requireIdentity, ownedOrNull } from "./guard"
+import { operatorArgs } from "./accessLog"
 import { usageKindValidator, type UsageKind } from "./schema"
 import {
   openAiCostUsd,
@@ -12,6 +13,7 @@ import {
   addEvent,
   addSession,
   finalizeTotals,
+  namePair,
   type UsageTotals,
 } from "../src/lib/usage"
 import { lastActivityAt } from "../src/lib/session"
@@ -110,7 +112,9 @@ export const claimAvatarConnect = mutation({
   },
 })
 
-/* ---------- Admin rollup (npx convex run usage:summary '{}') ---------- */
+/* ---------- Admin rollup ---------- */
+//   npx convex run usage:summary '{"operator":"<you>","reason":"<why>"}'
+// Reads every user's spend and display name, so the run is logged first.
 
 // Page queries return only the fields the fold needs, bounded per call so
 // the rollup never trips Convex's per-query read limits. Sessions page
@@ -161,13 +165,13 @@ export const sessionsPage = internalQuery({
 export const displayNames = internalQuery({
   args: { clerkIds: v.array(v.string()) },
   handler: async (ctx, args) => {
-    const pairs: [string, string | undefined][] = []
+    const pairs: [string, string | null][] = []
     for (const clerkId of args.clerkIds) {
       const user = await ctx.db
         .query("users")
         .withIndex("by_clerk", (q) => q.eq("clerkId", clerkId))
         .unique()
-      pairs.push([clerkId, user?.displayName])
+      pairs.push(namePair(clerkId, user))
     }
     return pairs
   },
@@ -175,7 +179,7 @@ export const displayNames = internalQuery({
 
 type SummaryRow = ReturnType<typeof finalizeTotals> & {
   userId: string
-  displayName: string | undefined
+  displayName: string | null
 }
 
 // Explicit page shapes break Convex's self-referential inference cycle
@@ -194,8 +198,15 @@ type SessionRow = { userId: string; createdAt: number; endedAt?: number; lastAct
 // sinceDays for history. Avatar minutes and STT are estimated from session
 // durations (addSession carries the staleness cap for abandoned rooms).
 export const summary = internalAction({
-  args: { sinceDays: v.optional(v.number()) },
+  args: { sinceDays: v.optional(v.number()), ...operatorArgs },
   handler: async (ctx, args): Promise<SummaryRow[]> => {
+    await ctx.runMutation(internal.accessLog.recordOperator, {
+      operator: args.operator,
+      reason: args.reason,
+      action: "usage.summary",
+      targetType: "dataset",
+      targetId: "usageEvents,sessions,users",
+    })
     const now = Date.now()
     const cutoff = now - (args.sinceDays ?? 30) * 24 * 60 * 60_000
 
@@ -227,13 +238,13 @@ export const summary = internalAction({
       cursor = result.isDone ? null : result.continueCursor
     } while (cursor)
 
-    const names = new Map<string, string | undefined>(
+    const names = new Map<string, string | null>(
       await ctx.runQuery(internal.usage.displayNames, { clerkIds: [...totalsByUser.keys()] })
     )
     return [...totalsByUser.entries()]
       .map(([userId, totals]) => ({
         userId,
-        displayName: names.get(userId),
+        displayName: names.get(userId) ?? null,
         ...finalizeTotals(totals),
       }))
       .sort((a, b) => b.totalUsd - a.totalUsd)

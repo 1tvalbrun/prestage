@@ -572,7 +572,7 @@ const RoomShellBody = ({
 
   const failureHeadline =
     connectCode === "queued"
-      ? "All counterparts are in session"
+      ? "Prestage is busy right now"
       : neverJoined && connectCode !== "cap" && connectCode !== "complete"
         ? `${persona.name} couldn't join the room`
         : `${persona.name} isn't responding`
@@ -582,8 +582,8 @@ const RoomShellBody = ({
   const failureBody =
     connectCode === "queued"
       ? nothingOnRecord
-        ? `${firstNameOf(persona.name)} is finishing another session. You're next: retry in a moment, or head back to your practice.`
-        : `${firstNameOf(persona.name)} is finishing another session. You're next: retry in a moment, or end now and get your debrief from what's on the record.`
+        ? "Try again shortly, or head back to your practice."
+        : "Everything said so far is safe. Try again shortly, or end now and get your debrief from what's on the record."
       : connectCode === "cap"
         ? nothingOnRecord
           ? `This session has reached its connection limit. ${nothingCounts}`

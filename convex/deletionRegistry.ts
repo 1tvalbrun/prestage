@@ -23,4 +23,5 @@ export const EXEMPT_TABLES: Record<string, string> = {
   avatars: "persona to Runway Character mapping; no user data",
   deletionJobs: "the cascade's own bookkeeping; userId is cleared when the job finishes",
   consentProofs: "outlives deletion by design (plan §11); salted hash, no userId",
+  accessLog: "holds hashed targets; outlives deletion as the access record (plan §10.3)",
 }

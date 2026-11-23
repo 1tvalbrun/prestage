@@ -11,6 +11,7 @@ import { internal } from "./_generated/api"
 import type { Doc, Id } from "./_generated/dataModel"
 import { releaseFile } from "./materials"
 import { PRACTICE_TABLES, USER_TABLES } from "./deletionRegistry"
+import { logAccess, logOperator, operatorArgs, personHash } from "./accessLog"
 import { subjectHash } from "../src/lib/subjectHash"
 
 // The deletion cascade the privacy policy promises. A request deletes the
@@ -100,6 +101,13 @@ const clearUser = async (ctx: MutationCtx, userId: string): Promise<number> => {
 const hashFor = async (clerkId: string): Promise<string | undefined> => {
   const salt = process.env.CONSENT_PROOF_SALT
   return salt ? await subjectHash(salt, clerkId) : undefined
+}
+
+// An account job's person, for its access-log entries; a practice job has
+// none.
+const jobSubject = async (job: Doc<"deletionJobs"> | null) => {
+  const hash = job?.subjectHash ?? (job?.userId ? await hashFor(job.userId) : undefined)
+  return hash ? { targetHash: hash } : {}
 }
 
 // Every step is scheduled here, so progressAt always marks the job's last
@@ -308,10 +316,19 @@ export const settleClerk = internalMutation({
 
 /* ---------- Operator entries (CLI only; docs/privacy-requests.md) ---------- */
 
-//   npx convex run deletion:requestForUser '{"clerkId":"user_..."}'
+// Each takes operator (who is running it) and reason (the privacy request
+// or ticket), and writes its access-log entry in the same transaction.
+
+//   npx convex run deletion:requestForUser '{"clerkId":"user_...","operator":"<you>","reason":"<request id>"}'
 export const requestForUser = internalMutation({
-  args: { clerkId: v.string() },
-  handler: async (ctx, args) => requestAccountDeletion(ctx, args.clerkId),
+  args: { clerkId: v.string(), ...operatorArgs },
+  handler: async (ctx, { clerkId, ...operator }) => {
+    await logOperator(ctx, operator, "deletion.requestForUser", {
+      targetType: "user",
+      targetHash: await personHash(clerkId),
+    })
+    return requestAccountDeletion(ctx, clerkId)
+  },
 })
 
 // A scheduled step that throws is not retried, so a job can stall in
@@ -325,11 +342,16 @@ const resumeJob = async (ctx: MutationCtx, jobId: Id<"deletionJobs">, resumes: n
 
 // For a stalled job, or a failed one once its cause is fixed (which also
 // restarts its automatic-resume budget).
-//   npx convex run deletion:resume '{"jobId":"..."}'
+//   npx convex run deletion:resume '{"jobId":"...","operator":"<you>","reason":"<request id>"}'
 export const resume = internalMutation({
-  args: { jobId: v.id("deletionJobs") },
-  handler: async (ctx, args) => {
-    const job = await ctx.db.get(args.jobId)
+  args: { jobId: v.id("deletionJobs"), ...operatorArgs },
+  handler: async (ctx, { jobId, ...operator }) => {
+    const job = await ctx.db.get(jobId)
+    await logOperator(ctx, operator, "deletion.resume", {
+      targetType: "deletionJob",
+      targetId: jobId,
+      ...(await jobSubject(job)),
+    })
     if (!job || (job.status !== "running" && job.status !== "failed")) return job?.status ?? null
     await resumeJob(ctx, job._id, job.status === "failed" ? 0 : job.resumes)
     return "running"
@@ -353,8 +375,19 @@ export const resumeStalled = internalMutation({
       )
       .take(STALLED_BATCH)
     for (const job of stalled) {
+      const entry = {
+        actor: "cron:resumeStalled",
+        targetType: "deletionJob" as const,
+        targetId: job._id,
+        ...(await jobSubject(job)),
+      }
       if (job.resumes < MAX_RESUMES) {
         await resumeJob(ctx, job._id, job.resumes + 1)
+        await logAccess(ctx, {
+          ...entry,
+          action: "deletion.autoResume",
+          reason: `no progress for over an hour; automatic resume ${job.resumes + 1} of ${MAX_RESUMES}`,
+        })
         continue
       }
       const step = job.stepId ? await ctx.db.system.get(job.stepId) : null
@@ -364,15 +397,24 @@ export const resumeStalled = internalMutation({
           : `No progress for over an hour after ${MAX_RESUMES} resumes`
       console.error(`[deletion.resumeStalled] job ${job._id} failed: ${error}`)
       await ctx.db.patch(job._id, { status: "failed", error })
+      await logAccess(ctx, {
+        ...entry,
+        action: "deletion.autoFail",
+        reason: `no progress after ${MAX_RESUMES} automatic resumes`,
+      })
     }
   },
 })
 
-//   npx convex run deletion:retryClerk '{"clerkId":"user_..."}'
+//   npx convex run deletion:retryClerk '{"clerkId":"user_...","operator":"<you>","reason":"<request id>"}'
 export const retryClerk = internalMutation({
-  args: { clerkId: v.string() },
-  handler: async (ctx, args) => {
-    const job = await accountJobFor(ctx, args.clerkId)
+  args: { clerkId: v.string(), ...operatorArgs },
+  handler: async (ctx, { clerkId, ...operator }) => {
+    await logOperator(ctx, operator, "deletion.retryClerk", {
+      targetType: "user",
+      targetHash: await personHash(clerkId),
+    })
+    const job = await accountJobFor(ctx, clerkId)
     if (!job || job.status !== "clerk_failed") return job?.status ?? null
     await ctx.db.patch(job._id, { status: "clerk", error: undefined })
     await ctx.scheduler.runAfter(0, internal.deletion.deleteClerkUser, { jobId: job._id })
@@ -380,21 +422,21 @@ export const retryClerk = internalMutation({
   },
 })
 
-//   npx convex run deletion:status '{"clerkId":"user_..."}'
-// A finished job no longer holds the id, so it is found by its hash.
-export const status = internalQuery({
-  args: { clerkId: v.string() },
-  handler: async (ctx, args) => {
-    const hash = await hashFor(args.clerkId)
+//   npx convex run deletion:status '{"clerkId":"user_...","operator":"<you>","reason":"<request id>"}'
+// A mutation, not a query, so the lookup itself is logged. A finished job
+// no longer holds the id, so it is found by its hash.
+export const status = internalMutation({
+  args: { clerkId: v.string(), ...operatorArgs },
+  handler: async (ctx, { clerkId, ...operator }) => {
+    const hash = await personHash(clerkId)
+    await logOperator(ctx, operator, "deletion.status", { targetType: "user", targetHash: hash })
     const job =
-      (await accountJobFor(ctx, args.clerkId)) ??
-      (hash
-        ? await ctx.db
-            .query("deletionJobs")
-            .withIndex("by_subject", (q) => q.eq("subjectHash", hash))
-            .order("desc")
-            .first()
-        : null)
+      (await accountJobFor(ctx, clerkId)) ??
+      (await ctx.db
+        .query("deletionJobs")
+        .withIndex("by_subject", (q) => q.eq("subjectHash", hash))
+        .order("desc")
+        .first())
     if (!job) return null
     return {
       jobId: job._id,

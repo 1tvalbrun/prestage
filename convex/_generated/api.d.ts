@@ -8,6 +8,7 @@
  * @module
  */
 
+import type * as accessLog from "../accessLog.js";
 import type * as avatars from "../avatars.js";
 import type * as blueprints from "../blueprints.js";
 import type * as crons from "../crons.js";
@@ -30,6 +31,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  accessLog: typeof accessLog;
   avatars: typeof avatars;
   blueprints: typeof blueprints;
   crons: typeof crons;

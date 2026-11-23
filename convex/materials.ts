@@ -93,25 +93,6 @@ export const sweepOrphans = internalMutation({
   },
 })
 
-// One-time, CLI-only: release the files of every settled material, from
-// before extraction deleted them, and clear the references. Materials
-// still extracting keep theirs. Idempotent: run it before the sweep.
-//   npx convex run materials:purgeStoredFiles
-export const purgeStoredFiles = internalMutation({
-  args: {},
-  handler: async (ctx) => {
-    const materials = await ctx.db.query("materials").collect()
-    let released = 0
-    for (const material of materials) {
-      if (!material.storageId || material.status === "extracting") continue
-      await releaseFile(ctx, material.storageId)
-      await ctx.db.patch(material._id, { storageId: undefined })
-      released += 1
-    }
-    return { released }
-  },
-})
-
 export const allSettled = internalQuery({
   args: { practiceId: v.id("practices") },
   handler: async (ctx, args) => {

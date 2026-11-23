@@ -362,37 +362,6 @@ export const list = query({
   },
 })
 
-// One-time backfill for the rollup fields on pre-existing practices; new
-// rows are kept in sync at the writer sites. Developer-run, once, after
-// deploy:
-//   npx convex run practices:backfillRollups '{}'
-export const backfillRollups = internalMutation({
-  args: {},
-  handler: async (ctx) => {
-    const practices = await ctx.db.query("practices").collect()
-    for (const practice of practices) {
-      const sessions = await ctx.db
-        .query("sessions")
-        .withIndex("by_practice", (q) => q.eq("practiceId", practice._id))
-        .collect()
-      sessions.sort((a, b) => b._creationTime - a._creationTime)
-      const latest = sessions[0]
-      const latestDebriefed = sessions.find((session) => session.debrief)
-      await ctx.db.patch(practice._id, {
-        sessionCount: sessions.length,
-        ...(latest ? { lastSessionAt: latest._creationTime } : {}),
-        ...(latestDebriefed?.debrief
-          ? {
-              lastVerdict: latestDebriefed.debrief.verdict,
-              lastQuote: latestDebriefed.debrief.spokenVerdict.text,
-              lastVerdictSessionAt: latestDebriefed._creationTime,
-            }
-          : {}),
-      })
-    }
-  },
-})
-
 // The archived page's rows: slim on purpose, and every archived practice
 // at once. The count is bounded by one user's own activity.
 export const listArchived = query({

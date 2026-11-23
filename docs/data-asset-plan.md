@@ -1956,20 +1956,25 @@ The data map and D7 are updated to match (§4 D7; `docs/data-map.md`).
 **Schema.** `accessLog` (append-only):
 
 ```
-{
-  actor: string,          // "operator:<name>" | "cron:<name>" | "admin:<clerkId>" | "system:<fn>"
-  action: string,         // "deletion.requestForUser", "deletion.status", "enforcement.suspend", ...
-  targetType: "user" | "practice" | "session" | "deletionJob" | "export" | "privacyRequest" | "config",
-  targetHash?: string,    // HMAC of a Clerk id (CONSENT_PROOF_SALT), never the raw id
-  targetId?: string,      // a non-person doc id (job id, practice id)
-  reason: string,         // required; ≤200 chars; e.g. a privacy request id or ticket
-  at: number,
-}
+// every row:
+actor: string,      // "operator:<name>" | "cron:<name>" | "admin:<clerkId>"
+action: union,      // "deletion.requestForUser", "deletion.status", "enforcement.suspend", ...
+reason: string,     // required; ≤200 chars; e.g. a privacy request id or ticket
+
+// plus exactly one target shape (a union in the schema, so a row can't
+// name a target without the identifier it needs):
+{ targetType: "user", targetHash: string }                          // HMAC of a Clerk id, never the raw id
+{ targetType: "deletionJob", targetId: string, targetHash?: string } // the person's hash on account jobs
+{ targetType: "dataset" | "config", targetId: string }               // tables a rollup or migration read; a config key
 ```
 
-- Index `by_target ["targetHash","at"]`, so a privacy request can list every action taken on
-  that person.
-- Index `by_at ["at"]`, for review and retention.
+- The time is the row's `_creationTime`; there is no separate time field.
+- **No index in 0.1b**, because nothing reads the log yet. Review and a future retention
+  purge read through the built-in `by_creation_time`. The first step that looks entries up
+  by person (a privacy request listing every action on someone) adds
+  `by_target ["targetHash"]`, which sorts by creation time within a person.
+- Later steps widen the union with their own target shapes (practice, session, export,
+  privacy request) and actions.
 - **No content, ever.** Only the action name, target, and reason.
 - **Raw Clerk ids are never stored.** A log that kept them would undo deletion. Ids are
   hashed exactly as in `consentProofs`.
@@ -1992,8 +1997,9 @@ The data map and D7 are updated to match (§4 D7; `docs/data-map.md`).
 | `deletion:requestForUser`, `deletion:resume`, `deletion:retryClerk` | Gain required args `operator` and `reason`, and log in the same mutation |
 | `deletion:status` | **Becomes an internal mutation**, because a query cannot write. It gains `operator` and `reason` |
 | `deletion.resumeStalled` (cron) | Logs `actor: "cron:resumeStalled"` per job resumed or failed |
-| `usage:summary` | Logs one `config`-target row per run (it reads every user's spend) |
-| `materials:purgeStoredFiles`, `practices:backfillRollups`, `migrations:*` | Retired, or logged as `system:<fn>` when run |
+| `usage:summary` | Logs one `dataset`-target row per run, naming the tables it reads (it reads every user's spend) |
+| `materials:purgeStoredFiles`, `practices:backfillRollups` | Retired |
+| `migrations:*` | Gain `operator` and `reason`, and log `operator:<name>` on the first call; the pages they schedule are not logged again |
 | Every later operator, admin, or privacy entry (`exports.requestForUser`, `privacyRequests.*`, `admin.*`, enforcement in §10.5, `AI_MODELS` changes via a logged CLI wrapper) | Logs from the step that adds it. This becomes a convention line in §3 |
 
 **What code cannot make true.** The Convex dashboard data browser, `npx convex data`, and the

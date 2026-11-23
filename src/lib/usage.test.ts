@@ -1,5 +1,6 @@
 import test from "node:test"
 import assert from "node:assert/strict"
+import { convexToJson } from "convex/values"
 import {
   openAiCostUsd,
   runwayCostUsd,
@@ -9,6 +10,7 @@ import {
   addEvent,
   addSession,
   finalizeTotals,
+  namePair,
 } from "./usage.ts"
 import { STALE_SESSION_MS } from "./session.ts"
 
@@ -91,4 +93,20 @@ test("finalize prices avatar minutes, stt, and the total on top of the fold", ()
   assert.equal(row.estRunwayUsd, runwayCostUsd(1, 5))
   assert.equal(row.estSttUsd, 5 * ASSEMBLYAI_PER_MINUTE_USD)
   assert.ok(Math.abs(row.totalUsd - (0.01 + 1.02 + 0.0125)) < 1e-9)
+})
+
+// A user created in Clerk without a name has no displayName; the pair
+// must still be a valid Convex value, which undefined in an array is not.
+test("a user with no display name is a null name, which Convex accepts", () => {
+  const pairs = [
+    namePair("user_named", { displayName: "Ana Ruiz" }),
+    namePair("user_unnamed", {}),
+    namePair("user_no_row", null),
+  ]
+  assert.deepEqual(pairs, [
+    ["user_named", "Ana Ruiz"],
+    ["user_unnamed", null],
+    ["user_no_row", null],
+  ])
+  assert.doesNotThrow(() => convexToJson(pairs))
 })

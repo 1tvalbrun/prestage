@@ -87,3 +87,10 @@ export const finalizeTotals = (
   const estSttUsd = totals.sessionMinutes * ASSEMBLYAI_PER_MINUTE_USD
   return { ...totals, estRunwayUsd, estSttUsd, totalUsd: totals.openAiUsd + estRunwayUsd + estSttUsd }
 }
+
+// One row of the summary's name lookup. Convex refuses undefined inside an
+// array, so a user without a display name (or without a users row) is null.
+export const namePair = (
+  clerkId: string,
+  user: { displayName?: string } | null
+): [string, string | null] => [clerkId, user?.displayName ?? null]

@@ -45,6 +45,47 @@ export const usageKindValidator = v.union(
 )
 export type UsageKind = Infer<typeof usageKindValidator>
 
+// What an accessLog row records (plan §10.3). Each later operator or admin
+// entry adds its action here in the step that adds it.
+export const accessActionValidator = v.union(
+  v.literal("deletion.requestForUser"),
+  v.literal("deletion.status"),
+  v.literal("deletion.resume"),
+  v.literal("deletion.retryClerk"),
+  v.literal("deletion.autoResume"),
+  v.literal("deletion.autoFail"),
+  v.literal("usage.summary"),
+  v.literal("avatars.register"),
+  v.literal("migrations.sweepOrphanUsage"),
+  v.literal("migrations.unsetCloseDeliveredAt")
+)
+export type AccessAction = Infer<typeof accessActionValidator>
+
+// Whom an accessLog row is about, each shape carrying the identifier it
+// needs: a person by salted hash, a deletion job by id (with its person's
+// hash when it is an account job), or many users' rows at once (a rollup
+// or migration, targetId naming the tables) or app configuration.
+const userTarget = { targetType: v.literal("user"), targetHash: v.string() }
+const deletionJobTarget = {
+  targetType: v.literal("deletionJob"),
+  targetId: v.string(),
+  targetHash: v.optional(v.string()),
+}
+const datasetTarget = {
+  targetType: v.union(v.literal("dataset"), v.literal("config")),
+  targetId: v.string(),
+}
+export const accessTargetValidator = v.union(
+  v.object(userTarget),
+  v.object(deletionJobTarget),
+  v.object(datasetTarget)
+)
+export type AccessTarget = Infer<typeof accessTargetValidator>
+
+// "operator:<name>" (self-declared at the CLI) or "cron:<name>". The time
+// is the row's _creationTime.
+const accessEntry = { actor: v.string(), action: accessActionValidator, reason: v.string() }
+
 // The pre-room mic check's numbers, carried into the session so thresholds
 // can be calibrated against how the room actually went. Levels are dBFS
 // after the room's own processing; no device names.
@@ -192,7 +233,7 @@ export default defineSchema({
     // Home-list rollups, denormalized at the single writer sites — session
     // insert (sessions.insertSessionForPersona) and the debrief write
     // (sessions.setDebrief) — so practices.list never collects transcripts.
-    // Optional: pre-backfill rows lack them (practices.backfillRollups).
+    // Optional: rows from before the one-time rollup backfill lack them.
     sessionCount: v.optional(v.number()),
     lastSessionAt: v.optional(v.number()),
     lastVerdict: v.optional(v.string()),
@@ -380,4 +421,18 @@ export default defineSchema({
     version: v.string(),
     at: v.number(),
   }),
+
+  // Append-only record of every operator and cron action on user data
+  // (plan §10.3). No content and no raw Clerk id: a person is targetHash,
+  // the same salted hash as consentProofs. Written only by logAccess
+  // (convex/accessLog.ts), which has no update or delete counterpart.
+  // Outlives deletion by design. No index yet: the first step that looks
+  // entries up by person adds by_target ["targetHash"].
+  accessLog: defineTable(
+    v.union(
+      v.object({ ...accessEntry, ...userTarget }),
+      v.object({ ...accessEntry, ...deletionJobTarget }),
+      v.object({ ...accessEntry, ...datasetTarget })
+    )
+  ),
 })

@@ -49,7 +49,19 @@ Never act on a request you cannot tie to the account.
 
 ### 3b. Operator-run (the person can't sign in)
 
-Use the same code paths, run from the CLI against **prod**:
+Use the same code paths, run from the CLI against **prod**.
+
+Every operator command takes two more fields, and refuses to run without them:
+- `operator`: who is running it, e.g. your first name. It is self-declared; the real
+  control is who holds a Convex deploy key or dashboard seat.
+- `reason`: why, as the request's log id or a ticket number, up to 200 characters. It must
+  not contain an email address or a Clerk id (`user_...`): the access log outlives the
+  account, and either would undo the deletion.
+
+The command and its entry in `accessLog` commit together, so a command that ran is always
+logged. The entry holds the action, the person as a salted hash (never the Clerk id), the
+reason, and the time. Commands on a person need `CONSENT_PROOF_SALT` set and refuse to
+run without it.
 
 - **Access** *(after step 0.13)*:
   `npx convex run --prod exports:requestForUser '{"clerkId":"<id>"}'`
@@ -57,25 +69,27 @@ Use the same code paths, run from the CLI against **prod**:
   - Send the file only to the verified account email, as an expiring link. Never paste the
     contents into an email.
 - **Deletion** *(after step 0.1)*:
-  `npx convex run --prod deletion:requestForUser '{"clerkId":"<id>"}'`
+  `npx convex run --prod deletion:requestForUser '{"clerkId":"<id>","operator":"<you>","reason":"<request id>"}'`
   - This runs the same batched cascade as the Settings button. Its final step deletes the
     Clerk user too.
-  - Check completion with `npx convex run --prod deletion:status '{"clerkId":"<id>"}'`.
+  - Check completion with
+    `npx convex run --prod deletion:status '{"clerkId":"<id>","operator":"<you>","reason":"<request id>"}'`.
+    Each check is logged too.
     A finished job no longer stores the Clerk id, only its salted hash, so the status
     lookup hashes the id you give it to find the job.
     The result includes the job id and, when it failed, the error.
     - `running`: still deleting. Usually seconds. If a step throws, the hourly check resumes
-      the job automatically, up to 3 times.
+      the job automatically, up to 3 times, and logs each resume as `cron:resumeStalled`.
     - `failed`: the automatic resumes ran out. Some Convex data may remain. Read `error`
       (also in the Convex logs as `[deletion.resumeStalled]`), fix the cause, then run
-      `npx convex run --prod deletion:resume '{"jobId":"<jobId>"}'`. This restarts its
+      `npx convex run --prod deletion:resume '{"jobId":"<jobId>","operator":"<you>","reason":"<request id>"}'`. This restarts its
       automatic-resume budget too. You can also run `resume` on a `running` job that looks
       stuck, without waiting for the hourly check.
     - `clerk`: the Convex data is gone, and the Clerk deletion is in flight.
     - `clerk_failed`: the Convex data is gone but the Clerk user is not. Read `error`
       (also in the Convex logs as `[deletion.deleteClerkUser]`), fix the cause (usually a
       missing or wrong `CLERK_SECRET_KEY`), then run
-      `npx convex run --prod deletion:retryClerk '{"clerkId":"<id>"}'`.
+      `npx convex run --prod deletion:retryClerk '{"clerkId":"<id>","operator":"<you>","reason":"<request id>"}'`.
     - `done`: everything is gone, including the Clerk user.
     - Last resort for the Clerk user: `clerk users delete <id>`.
   - Do not report completion to the requester until status is `done`.

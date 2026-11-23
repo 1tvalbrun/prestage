@@ -1,5 +1,6 @@
 import test from "node:test"
 import assert from "node:assert/strict"
+import type { GenericValidator } from "convex/values"
 import schema from "../../convex/schema.ts"
 import {
   EXEMPT_TABLES,
@@ -13,9 +14,17 @@ import {
 // table or field needs a place in convex/deletionRegistry.ts (and a reader
 // in convex/deletion.ts) before it ships.
 
+// A table whose rows come in several shapes (accessLog) has a union
+// validator; its fields are every member's.
+const fieldsOf = (validator: GenericValidator): string[] => {
+  if (validator.kind === "object") return Object.keys(validator.fields)
+  if (validator.kind === "union") return validator.members.flatMap(fieldsOf)
+  return []
+}
+
 const tables = Object.entries(schema.tables).map(([name, table]) => ({
   name,
-  fields: Object.keys(table.validator.fields),
+  fields: fieldsOf(table.validator),
 }))
 
 const userReached: ReadonlySet<string> = new Set([...USER_TABLES, ...PARENT_TABLES])
