@@ -1,0 +1,236 @@
+/* The scroll-driven shot. Everything from "Ported verbatim" to "Production additions" is
+   copied unchanged from docs/marketing-handoff/reference/index.html (rules for classes no
+   element uses are left out), with one exception: worldBg is dark (#0D0F13) during the lanes and
+   turns light over 86.5% → 88.5%, the same as the letterbox, where the reference made it light at
+   56.45%. During the lanes it is only ever seen through the anti-aliased edge of the Audit card
+   (which exactly fills the canvas at 4×), and there the light colour drew a 1px line at the
+   canvas edges whenever they fell on a fractional pixel. Nothing else changes: at the picker it
+   is the same colour as before.
+
+   The sharp zoom overlays (ZoomOverlays.tsx) are driven by the generated block at the end of this
+   file. They follow roomDive and resumeIn exactly, so if either changes, rerun
+   scripts/zoom-overlays/generate.mjs.
+
+   Do not retime: the percentages are tuned against each other. */
+
+/* ---- Ported verbatim ---- */
+.track{view-timeline:--story block}
+
+/* ---- scroll-driven shot ---- */
+.bg{animation:bg linear both;animation-timeline:--story}
+.hero-left{animation:heroOut linear both;animation-timeline:--story}
+.frame{animation:frameMove linear both;animation-timeline:--story}
+.hero-cap{animation:fadeEarly linear both;animation-timeline:--story}
+.room-cap,.room-name,.rec{animation:roomIn linear both;animation-timeline:--story}
+.chrome{animation:chromeIn linear both;animation-timeline:--story}
+.t1{animation:t1 linear both;animation-timeline:--story}
+.t2{animation:t2 linear both;animation-timeline:--story}
+.t3{animation:t3 linear both;animation-timeline:--story}
+.n1{animation:n1 linear both;animation-timeline:--story}
+.n2{animation:n2 linear both;animation-timeline:--story}
+.reveal{animation:reveal linear both;animation-timeline:--story}
+.cite{animation:cite linear both;animation-timeline:--story}
+.cap-chip{animation:capChip linear both;animation-timeline:--story}
+.room{animation:roomDive linear both;animation-timeline:--story}
+.resume{animation:resumeIn linear both;animation-timeline:--story}
+.r-chip{animation:rChip linear both;animation-timeline:--story}
+.paper{animation:paperMove linear both,paperShadow linear both;animation-timeline:--story,--story}
+.brief-card{animation:cardIn linear both;animation-timeline:--story}
+.e-left{animation:eIn linear both;animation-timeline:--story}
+.e-cta{animation:ctaIn linear both;animation-timeline:--story}
+.bg,.hero-left,.frame,.hero-cap,.room-cap,.room-name,.rec,.chrome,.t1,.t2,.t3,.n1,.n2,.reveal,.cite,.cap-chip,.room,.resume,.r-chip,.paper,.brief-card,.e-left,.e-cta{animation-range:contain 0% contain 46.3636%}
+
+/* ---- beat 4: every room ---- */
+.escene{animation:escene linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.lanes{animation:lanesIn linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.lframe{animation:lframe linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.ln1{animation:ln1 linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.ln2{animation:ln2 linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.ln3{animation:ln3 linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.ln4{animation:ln4 linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.li1{animation:li1 linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.li2{animation:li2 linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.li3{animation:li3 linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.li4{animation:li4 linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.lane-col{animation:laneCol linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.ftag{animation:ftag linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+
+@keyframes escene{0%,48.18%{transform:translate(0px,0px) scale(1);opacity:1;animation-timing-function:cubic-bezier(.55,0,.85,.35)}56.36%{transform:translate(-80px,298px) scale(53.125);opacity:1}56.55%,100%{transform:translate(-80px,298px) scale(53.125);opacity:0}}
+@keyframes lanesIn{0%,48.1%{opacity:0}48.18%,100%{opacity:1}}
+@keyframes lframe{
+ 0%,48.18%{left:784px;top:136px;width:32px;height:32px;border-radius:16px;animation-timing-function:cubic-bezier(.55,0,.85,.35)}
+ 56.36%{left:-130px;top:-400px;width:1700px;height:1700px;border-radius:850px;animation-timing-function:cubic-bezier(.2,.7,.3,1)}
+ 59.09%,100%{left:96px;top:104px;width:600px;height:692px;border-radius:20px}}
+@keyframes ln1{0%,65.45%{opacity:1}66.82%,100%{opacity:0}}
+@keyframes ln2{0%,65.45%{opacity:0}66.82%,72.73%{opacity:1}74.09%,100%{opacity:0}}
+@keyframes ln3{0%,72.73%{opacity:0}74.09%,80%{opacity:1}81.36%,100%{opacity:0}}
+@keyframes ln4{0%,80%{opacity:0}81.36%,100%{opacity:1}}
+@keyframes li1{0%,65.45%{color:#FFFFFF;border-bottom-color:#FFFFFF}66.82%,100%{color:#5B6470;border-bottom-color:rgba(255,255,255,0)}}
+@keyframes li2{0%,65.45%{color:#5B6470;border-bottom-color:rgba(255,255,255,0)}66.82%,72.73%{color:#FFFFFF;border-bottom-color:#FFFFFF}74.09%,100%{color:#5B6470;border-bottom-color:rgba(255,255,255,0)}}
+@keyframes li3{0%,72.73%{color:#5B6470;border-bottom-color:rgba(255,255,255,0)}74.09%,80%{color:#FFFFFF;border-bottom-color:#FFFFFF}81.36%,100%{color:#5B6470;border-bottom-color:rgba(255,255,255,0)}}
+@keyframes li4{0%,80%{color:#5B6470;border-bottom-color:rgba(255,255,255,0)}81.36%,100%{color:#FFFFFF;border-bottom-color:#FFFFFF}}
+@keyframes laneCol{0%,58.18%{opacity:0;transform:translateY(12px)}60%,100%{opacity:1;transform:translateY(0px)}}
+@keyframes ftag{0%,59.09%{opacity:0}60%,100%{opacity:1}}
+
+
+/* the lane screen lives inside the Audit card; the camera pulls back onto the page */
+.world{animation:worldCam linear both,worldBg linear both;animation-timeline:--story,--story;animation-range:contain 0% contain 100%}
+.lstage{animation:lstageBg linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.c4{animation:c4r linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+@keyframes worldCam{0%,86.5%{transform:translate(-3984px,-1860px) scale(4);animation-timing-function:cubic-bezier(.65,0,.35,1)}98%,100%{transform:translate(0px,0px) scale(1)}}
+@keyframes worldBg{0%,56.36%{background-color:rgba(245,244,240,0)}56.45%,86.5%{background-color:#0D0F13}88.5%,100%{background-color:#F5F4F0}}
+@keyframes lstageBg{0%,56.36%{background-color:rgba(13,15,19,0)}56.45%,100%{background-color:#0D0F13}}
+@keyframes c4r{0%,86.5%{border-radius:0px}98%,100%{border-radius:14px}}
+
+/* ---- after the shot: plain sections with a light entrance ---- */
+.rv{animation:rvUp linear both;animation-timeline:view();animation-range:entry 0% entry 45%}
+@keyframes rvUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0px)}}
+
+@keyframes bg{0%,4%{background-color:#F5F4F0}14%{background-color:#0D0F13}55.9%{background-color:#0D0F13}56.1%{background-color:#FFFFFF}74%{background-color:#FFFFFF}84%,100%{background-color:#F5F4F0}}
+@keyframes heroOut{0%,3%{opacity:1;transform:translateY(0);visibility:visible}11%{opacity:0;transform:translateY(-48px);visibility:visible}11.1%,100%{opacity:0;transform:translateY(-48px);visibility:hidden}}
+@keyframes frameMove{
+ 0%,3%{left:776px;top:120px;width:584px;height:700px;border-radius:24px;animation-timing-function:cubic-bezier(.65,0,.35,1)}
+ 16%{left:0px;top:0px;width:1440px;height:900px;border-radius:0px;animation-timing-function:cubic-bezier(.65,0,.35,1)}
+ 30%,100%{left:248px;top:68px;width:856px;height:712px;border-radius:16px}}
+@keyframes fadeEarly{0%,5%{opacity:1}12%,100%{opacity:0}}
+@keyframes roomIn{0%,24%{opacity:0;transform:translateY(8px)}30%,100%{opacity:1;transform:translateY(0)}}
+@keyframes chromeIn{0%,18%{opacity:0;transform:scale(1.06)}30%,100%{opacity:1;transform:scale(1)}}
+@keyframes t1{0%,30%{opacity:0;transform:translateY(8px)}32%,100%{opacity:1;transform:translateY(0)}}
+@keyframes t2{0%,32%{opacity:0;transform:translateY(8px)}34%,100%{opacity:1;transform:translateY(0)}}
+@keyframes t3{0%,34%{opacity:0;transform:translateY(8px)}36%,100%{opacity:1;transform:translateY(0)}}
+@keyframes n1{0%,36%{opacity:0;transform:translateY(8px)}38%,100%{opacity:1;transform:translateY(0)}}
+@keyframes n2{0%,37.5%{opacity:0;transform:translateY(8px)}39.5%,100%{opacity:1;transform:translateY(0)}}
+@keyframes reveal{0%,28%{opacity:0}33%,100%{opacity:1}}
+@keyframes cite{0%,40%{border-color:#2A303A;color:#8A919C;background-color:rgba(255,255,255,0)}44%,100%{border-color:#FFFFFF;color:#0D0F13;background-color:#FFFFFF}}
+@keyframes capChip{
+ 0%,40%{background-color:rgba(255,255,255,0);color:#FFFFFF;box-shadow:0 0 0 0 #FFFFFF}
+ 44%,50%{background-color:#FFFFFF;color:#0D0F13;box-shadow:0 0 0 0 #FFFFFF}
+ 56%,100%{background-color:#FFFFFF;color:#0D0F13;box-shadow:0 0 0 90px #FFFFFF}}
+@keyframes roomDive{
+ 0%,44%{transform:translate(0px,0px) scale(1);opacity:1;animation-timing-function:cubic-bezier(.55,0,.85,.35)}
+ 56%{transform:translate(-8.02px,-199px) scale(14);opacity:1}
+ 56.2%,100%{transform:translate(-8.02px,-199px) scale(14);opacity:0}}
+@keyframes resumeIn{
+ 0%,56%{opacity:0;transform:translate(-8.02px,-199px) scale(21.41)}
+ 56.2%{opacity:1;transform:translate(-8.02px,-199px) scale(21.41);animation-timing-function:cubic-bezier(.15,.65,.35,1)}
+ 70%,100%{opacity:1;transform:translate(0px,0px) scale(1)}}
+@keyframes rChip{0%,66%{background-color:rgba(252,231,168,0)}70%,100%{background-color:#FCE7A8}}
+@keyframes paperShadow{0%,66%{box-shadow:0 0 0 0 rgba(17,19,24,0)}72%,100%{box-shadow:0 1px 2px rgba(17,19,24,.06),0 16px 48px rgba(17,19,24,.10)}}
+@keyframes paperMove{0%,74%{transform:translate(0px,0px) scale(1);animation-timing-function:cubic-bezier(.65,0,.35,1)}86%,100%{transform:translate(183.48px,-55px) scale(.6)}}
+@keyframes cardIn{0%,80%{opacity:0;transform:translateY(12px)}88%,100%{opacity:1;transform:translateY(0)}}
+@keyframes eIn{0%,82%{opacity:0;transform:translateY(16px)}90%,100%{opacity:1;transform:translateY(0)}}
+@keyframes ctaIn{0%,90%{opacity:0;transform:translateY(12px)}95%,100%{opacity:1;transform:translateY(0)}}
+
+/* ---- Production additions ---- */
+
+/* The fixed 1440×900 canvas, scaled to fit and centred in its container (the sticky stage,
+   or a still frame). tan(atan2(a, b)) is a/b as a plain number, so the scale is pure CSS and
+   right from the first paint. Clipped so nothing outside the frame (the zoomed world, the
+   scaled resume) shows in the letterbox. */
+.shot-canvas{position:absolute;left:50%;top:50%;width:1440px;height:900px;margin:-450px 0 0 -720px;overflow:clip;transform:scale(min(tan(atan2(100cqw,1440px)),tan(atan2(100cqh,900px))))}
+
+/* Behind the lanes, .bg would stay light (its keyframes end at the brief card). It is never seen
+   there except through the canvas clip's anti-aliased edge pixel, where it drew a light 1px line
+   whenever the canvas edge fell on a fractional pixel. This child of .bg (so it is painted in the
+   same layer, with the same edge) is transparent until the lanes start, then follows the
+   letterbox colours. */
+.bg-lanes{animation:lanesBackdrop linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+@keyframes lanesBackdrop{
+ 0%,56.36%{background-color:rgba(13,15,19,0)}
+ 56.45%,86.5%{background-color:#0D0F13}
+ 88.5%,100%{background-color:#F5F4F0}}
+
+/* Letterbox: the stage behind the canvas tracks the scene background so the bars always match
+   it. Beats 1–3 follow the .bg keyframes (mapped onto the full range: ×.463636), with the room
+   chrome’s #0F1217 while its rails sit at the edges; dark from the moment the lane stage
+   appears (.lstage, 56.45%); light as the camera pulls back onto the picker (.world, 86.5%). */
+.stage{container-type:size;animation:letterbox linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+@keyframes letterbox{
+ 0%,1.8545%{background-color:#F5F4F0}
+ 6.4909%,8.3455%{background-color:#0D0F13}
+ 13.9091%,20.4%{background-color:#0F1217}
+ 23.1818%,25.9173%{background-color:#0D0F13}
+ 26.01%,34.3091%{background-color:#FFFFFF}
+ 38.9455%,56.36%{background-color:#F5F4F0}
+ 56.45%,86.5%{background-color:#0D0F13}
+ 88.5%,100%{background-color:#F5F4F0}}
+
+/* Picker cards. The selected card is at full strength, lifted 4px with a soft shadow, its title
+   blue with a dot; the others' thumbnails are dimmed and slightly desaturated until hovered (the
+   title and caption stay at full strength, for contrast). Switching transitions over 300ms.
+   --card-dim and --card-lift carry the selection and are multiplied by --picker, which the scroll
+   ramps from 0 to 1 as the camera pulls back onto the page (86.5% → 98%). So during the lanes,
+   when the Audit card *is* the screen, no card is dimmed or lifted. */
+@property --card-dim{syntax:'<number>';inherits:true;initial-value:0}
+@property --card-lift{syntax:'<number>';inherits:true;initial-value:0}
+@property --picker{syntax:'<number>';inherits:true;initial-value:0}
+.room-card{
+ --card-dim:1;--card-lift:0;
+ transform:translateY(calc(-4px * var(--card-lift) * var(--picker)));
+ transition:--card-dim .3s ease-in-out,--card-lift .3s ease-in-out;
+ animation:pickerIn linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.room-card[aria-pressed=true]{--card-dim:0;--card-lift:1}
+.room-card:hover{--card-dim:0}
+@keyframes pickerIn{0%,86.5%{--picker:0}98%,100%{--picker:1}}
+.room-thumb{
+ opacity:calc(1 - .25 * var(--card-dim) * var(--picker));
+ filter:saturate(calc(1 - .35 * var(--card-dim) * var(--picker)));
+ box-shadow:0 calc(14px * var(--card-lift) * var(--picker)) calc(34px * var(--card-lift) * var(--picker)) rgba(17,19,24,calc(.16 * var(--card-lift) * var(--picker)))}
+.room-card-title{color:#111318;transition:color .3s ease-in-out}
+.room-card[aria-pressed=true] .room-card-title{color:#2459E0}
+.room-card-dot{width:6px;height:6px;border-radius:50%;background:#2459E0;opacity:0;transition:opacity .3s ease-in-out}
+.room-card[aria-pressed=true] .room-card-dot{opacity:1}
+@media (prefers-reduced-motion: reduce){
+ .room-card{transform:none}
+ .room-card,.room-card-title,.room-card-dot{transition:none}
+}
+/* Keyboard focus only (never on click), round like the card. */
+.room-card:focus-visible{outline:none}
+.room-card:focus-visible::after{content:"";position:absolute;left:-5px;top:-5px;width:366px;height:231px;border:2px solid #2459E0;border-radius:19px;pointer-events:none}
+
+/* The zoom overlays are off unless layout.tsx's gate allowed them (wide viewport, enough memory).
+   display:none also keeps their animations from being created, so the Firefox fallback skips them. */
+:root:not([data-zoom-overlays]) .zoom-overlays{display:none}
+
+/* ---- zoom-out overlays (generated) ---- */
+/* Written by scripts/zoom-overlays/generate.mjs (see ZoomOverlays.tsx); don't edit by hand. */
+@keyframes zoomRes1{0%,56.2%{transform:translate(-8.02px,-199px) scale(1);animation-timing-function:cubic-bezier(0.27915,0.39142,0.58771,0.72576)}58.5432%,100%{transform:translate(-3.8116px,-94.5762px) scale(0.499766)}}
+@keyframes zoomResFade1{0%,56%{opacity:0}56.2%,58.2907%{opacity:1}58.5432%,100%{opacity:0}}
+@keyframes zoomResShow1{0%,55.2%{visibility:hidden}55.201%,58.5432%{visibility:visible}58.5442%,100%{visibility:hidden}}
+.zoom-res-1{animation:zoomRes1 linear both,zoomResFade1 linear both,zoomResShow1 linear both;animation-timeline:--story,--story,--story;animation-range:contain 0% contain 46.3636%,contain 0% contain 46.3636%,contain 0% contain 46.3636%}
+@keyframes zoomRes2{0%,58.2907%{transform:translate(-4.1259px,-102.3763px) scale(1);animation-timing-function:cubic-bezier(0.26403,0.40939,0.58475,0.74382)}61.343%,100%{transform:translate(-1.5718px,-39.0005px) scale(0.434783)}}
+@keyframes zoomResFade2{0%,58.2897%{opacity:0}58.2907%,61.0509%{opacity:1}61.343%,100%{opacity:0}}
+@keyframes zoomResShow2{0%,57.4907%{visibility:hidden}57.4917%,61.343%{visibility:visible}61.344%,100%{visibility:hidden}}
+.zoom-res-2{animation:zoomRes2 linear both,zoomResFade2 linear both,zoomResShow2 linear both;animation-timeline:--story,--story,--story;animation-range:contain 0% contain 46.3636%,contain 0% contain 46.3636%,contain 0% contain 46.3636%}
+@keyframes zoomRes3{0%,61.0509%{transform:translate(-1.729px,-42.9005px) scale(1);animation-timing-function:cubic-bezier(0.28383,0.41892,0.61283,0.75309)}64.0516%,100%{transform:translate(-0.5894px,-14.6252px) scale(0.462963)}}
+@keyframes zoomResFade3{0%,61.0499%{opacity:0}61.0509%,63.7413%{opacity:1}64.0516%,100%{opacity:0}}
+@keyframes zoomResShow3{0%,60.2509%{visibility:hidden}60.2519%,64.0516%{visibility:visible}64.0526%,100%{visibility:hidden}}
+.zoom-res-3{animation:zoomRes3 linear both,zoomResFade3 linear both,zoomResShow3 linear both;animation-timeline:--story,--story,--story;animation-range:contain 0% contain 46.3636%,contain 0% contain 46.3636%,contain 0% contain 46.3636%}
+@keyframes zoomRoom{0%,54.5394%{transform:translate(-4.9354px,-122.4615px) scale(0.642857);animation-timing-function:cubic-bezier(0.39869,0.29473,0.72912,0.62852)}56%,100%{transform:translate(2.955px,-199px) scale(1)}}
+@keyframes zoomRoomFade{0%,54.5394%{opacity:0}54.839%,56.2%{opacity:1}56.21%,100%{opacity:0}}
+@keyframes zoomRoomShow{0%,53.7394%{visibility:hidden}53.7404%,56.2%{visibility:visible}56.201%,100%{visibility:hidden}}
+.zoom-room{animation:zoomRoom linear both,zoomRoomFade linear both,zoomRoomShow linear both;animation-timeline:--story,--story,--story;animation-range:contain 0% contain 46.3636%,contain 0% contain 46.3636%,contain 0% contain 46.3636%}
+/* ---- end zoom-out overlays ---- */
+
+/* ---- Keep these last: the still frames and the no-scroll-timeline fallback override the
+   animation settings of everything above, including the picker cards and the zoom overlays. ---- */
+
+/* Reduced motion: the track is replaced by still frames (ReducedMotionFrames.tsx). Each frame
+   is the same canvas with its animations moved to the document timeline and paused at --p
+   (a fraction of the track). */
+@media (prefers-reduced-motion: reduce){.track{display:none}.rv{animation:none}}
+.rm-frame{position:relative;width:100%;aspect-ratio:1440/900;max-height:100vh;container-type:size;overflow:clip;animation:letterbox linear both}
+.rm-frame,.rm-frame *{animation-timeline:auto;animation-duration:1s;animation-play-state:paused;animation-delay:calc(var(--p) * -1s)}
+
+/* Firefox and other browsers without scroll timelines: the same animations, paused, seeked
+   from the scroll position by ScrollFallback.tsx. */
+@supports not (animation-timeline: view()){
+ .track *,.rv{animation-duration:1s;animation-play-state:paused}
+}
+
+/* Without a scroll timeline, time stands in for track progress (1s = the whole track). Beats
+   1–3 end at 46.3636% of it, so they run for .463636s and hold their last frame after that. */
+:is(.bg,.hero-left,.frame,.hero-cap,.room-cap,.room-name,.rec,.chrome,.t1,.t2,.t3,.n1,.n2,.reveal,.cite,.cap-chip,.room,.resume,.r-chip,.paper,.brief-card,.e-left,.e-cta,[class^=zoom-res-],.zoom-room){
+ .rm-frame &{animation-duration:.463636s}
+ @supports not (animation-timeline: view()){.track &{animation-duration:.463636s}}
+}

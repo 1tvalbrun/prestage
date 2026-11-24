@@ -1,0 +1,145 @@
+/* Layout for the plain page sections (everything after the shot, and /faq). At 1440 wide these
+   reproduce the reference exactly; below that they reflow. Colours and type stay inline in the
+   components, as in the reference; only what has to change with the width lives here. */
+
+/* Horizontal padding: 84px at 1440 wide, shrinking to 20px on phones; wider screens keep the
+   1272px content width of the 1440 layout. */
+:root{--px:max(clamp(20px,5.834vw,84px),calc((100% - 1272px) / 2))}
+
+/* Sticky header */
+.site-nav{position:sticky;top:0;z-index:5;height:64px;box-sizing:border-box;padding:0 var(--px);display:flex;align-items:center;justify-content:space-between;background:#FFFFFF;border-bottom:1px solid #E4E2DC;box-shadow:0 6px 20px rgba(17,19,24,.05)}
+.site-nav-links{display:flex;align-items:center;gap:28px;font-size:14px}
+@media (max-width:767px){.site-nav-links{gap:18px}.nav-secondary{display:none}}
+/* Small phones: FAQ, Sign in and the CTA stay; everything gets a little tighter so they fit to 320px. */
+.nav-cta{padding:0 16px;font-size:14px;white-space:nowrap}
+@media (max-width:419px){.site-nav svg{height:20px;width:auto}.site-nav-links{gap:12px;font-size:13px}.nav-cta{padding:0 12px;font-size:13px}}
+@media (max-width:374px){.site-nav svg{height:17px}.site-nav-links{gap:10px;font-size:12px}.nav-cta{padding:0 10px;font-size:12px}}
+
+/* Landing page: the header fades in as it rises after the shot. Invisible until its top is
+   --nav-fade-from below the viewport top, fully visible from --nav-fade-to, so it is solid for
+   its last 100px of travel before it sticks. The timeline is the block it sticks in, whose top is
+   the header's top until then (the header's own view timeline would stop once it sticks).
+   It can't be clicked while it's mostly transparent, and keyboard focus shows it at once.
+   ScrollFallback.tsx seeks it in browsers without scroll timelines. */
+.after-shot{view-timeline:--after-shot block}
+.site-nav-rise{
+ --nav-fade-from:360px;--nav-fade-to:100px;
+ animation:navIn linear both;animation-timeline:--after-shot;
+ animation-range:entry calc(100% - var(--nav-fade-from)) entry calc(100% - var(--nav-fade-to))}
+@keyframes navIn{from{opacity:0;pointer-events:none}to{opacity:1;pointer-events:auto}}
+.site-nav-rise:focus-within{animation:none}
+@supports not (animation-timeline: view()){.site-nav-rise{animation-duration:1s;animation-play-state:paused}}
+
+/* Section heads: title column left, lede right, bottom-aligned */
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:48px}
+.sec-title{flex:0 1 720px;display:flex;flex-direction:column;gap:14px}
+.sec-lede{flex:0 1 420px}
+.h-section{font-size:clamp(34px,3.612vw,52px)}
+@media (max-width:1023px){
+ .sec-head{flex-direction:column;align-items:flex-start;gap:20px}
+ .sec-title,.sec-lede{flex:none;max-width:640px}
+}
+
+.sec-debrief{padding:120px var(--px) 96px}
+.sec-pad{padding:112px var(--px)}
+.sec-closing{padding:0 var(--px) 96px}
+@media (max-width:639px){
+ .sec-debrief{padding:72px var(--px) 56px}
+ .sec-pad{padding:72px var(--px)}
+ .sec-closing{padding:0 var(--px) 56px}
+}
+
+/* Debrief */
+.debrief-card{padding:48px 56px}
+.debrief-quote{font-size:clamp(24px,2.2222vw,32px);max-width:900px}
+.debrief-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px}
+@media (max-width:899px){
+ .debrief-card{padding:32px 24px}
+ .debrief-grid{grid-template-columns:minmax(0,1fr);gap:40px}
+}
+
+/* How it works */
+.steps{display:flex;align-items:center;gap:14px}
+.steps-line{flex:1;height:1px;background:#D9D7D1}
+.how-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:20px}
+.span-3{grid-column:span 3}
+.span-2{grid-column:span 2}
+@media (max-width:1023px){
+ .how-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .how-grid>*{grid-column:span 1}
+ .how-grid>:last-child{grid-column:span 2}
+}
+@media (max-width:639px){
+ .steps{flex-wrap:wrap;row-gap:10px}
+ .steps-line{display:none}
+ .how-grid{grid-template-columns:minmax(0,1fr)}
+ .how-grid>:last-child{grid-column:span 1}
+}
+
+/* Trust */
+.trust-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;align-items:start}
+.trust-list{grid-column:span 5}
+.trust-card{grid-column:7 / span 6;padding:36px}
+@media (max-width:1023px){
+ .trust-grid{grid-template-columns:minmax(0,1fr);row-gap:48px}
+ .trust-list,.trust-card{grid-column:auto}
+}
+@media (max-width:639px){.trust-card{padding:24px}}
+
+/* Closing */
+.closing{display:flex;align-items:stretch}
+.closing-media{position:relative;width:520px;height:560px;flex:none;overflow:hidden}
+.closing-copy{flex:1;padding:64px}
+.h-closing{font-size:clamp(38px,4.1667vw,60px)}
+@media (max-width:1023px){
+ .closing{flex-direction:column}
+ .closing-media{width:auto;height:440px}
+ .closing-copy{padding:40px}
+}
+@media (max-width:639px){
+ .closing-media{height:360px}
+ .closing-copy{padding:28px 24px 32px}
+}
+
+/* Footer */
+.site-footer{padding:40px var(--px) 56px}
+.footer-top{display:flex;justify-content:space-between;align-items:center}
+.footer-links{display:flex;gap:28px;font-size:14px}
+.footer-bottom{display:flex;justify-content:space-between;font-size:12px;color:#6B7079}
+@media (max-width:767px){
+ .footer-top,.footer-bottom{flex-direction:column;align-items:flex-start;gap:16px}
+ .footer-links{flex-wrap:wrap;gap:12px 24px}
+}
+
+/* FAQ */
+.faq-main{padding:112px var(--px) 96px}
+.faq-head{display:flex;justify-content:space-between;align-items:flex-end;gap:48px;padding-bottom:56px}
+.faq-lede{width:360px;flex:none}
+.h-faq{font-size:clamp(44px,5vw,72px)}
+.faq-group{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;padding:40px 0;border-top:1px solid #E4E2DC}
+.faq-label{grid-column:span 3;padding-top:6px}
+.faq-list{grid-column:4 / span 9;display:flex;flex-direction:column;gap:12px}
+.faq-q{box-sizing:border-box;min-height:64px;padding:14px 0;display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer;font-size:18px;font-weight:600;color:#111318}
+.faq-cta{display:flex;align-items:center;justify-content:space-between;padding:48px 56px}
+/* Answers open and close over 280ms (height and opacity). Natively via ::details-content and
+   interpolate-size where both exist; elsewhere FaqAccordion.tsx animates .faq-a's grid rows. */
+.faq-a{display:grid;grid-template-rows:1fr}
+.faq-a>div{min-height:0;overflow:hidden}
+@supports (interpolate-size: allow-keywords) and selector(::details-content){
+ .faq-item{interpolate-size:allow-keywords}
+ .faq-item::details-content{block-size:0;opacity:0;overflow-y:clip;transition:block-size .28s ease-in-out,opacity .28s ease-in-out,content-visibility .28s ease-in-out allow-discrete}
+ .faq-item[open]::details-content{block-size:auto;opacity:1}
+}
+.faq-item[data-anim] .faq-a{transition:grid-template-rows .28s ease-in-out,opacity .28s ease-in-out}
+.faq-item[data-anim=closed] .faq-a{grid-template-rows:0fr;opacity:0}
+@media (prefers-reduced-motion: reduce){.faq-item::details-content,.faq-item .faq-a{transition:none}}
+@media (max-width:1023px){
+ .faq-head{flex-direction:column;align-items:flex-start;gap:20px}
+ .faq-lede{width:auto;max-width:480px}
+}
+@media (max-width:767px){
+ .faq-main{padding:64px var(--px) 56px}
+ .faq-group{grid-template-columns:minmax(0,1fr);row-gap:16px}
+ .faq-label,.faq-list{grid-column:auto}
+ .faq-cta{flex-direction:column;align-items:flex-start;gap:24px;padding:32px 24px}
+}

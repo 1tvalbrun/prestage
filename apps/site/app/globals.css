@@ -1,0 +1,32 @@
+/* Base, from the reference's <style> (the prototype's dark page and centring frame are dropped:
+   here the window is the scroller). No reset: the mock is built on browser defaults (content-box
+   sizing, inline images and SVGs), and the shot's pixel geometry depends on them. */
+body{margin:0;overflow-x:clip;background:#F5F4F0;color:#111318;font-family:var(--font-inter),system-ui,sans-serif}
+a{color:#2459E0}a:hover{color:#1A44B0}
+.mono{font-family:var(--font-mono),ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em}
+section,#how,#trust{scroll-margin-top:72px}
+.serif{font-family:var(--font-newsreader),Georgia,serif}
+.btn-primary{display:inline-flex;align-items:center;gap:8px;height:52px;padding:0 24px;border-radius:12px;background:#2459E0;color:#fff;font-weight:600;font-size:16px;text-decoration:none}
+.btn-primary:hover{background:#1A44B0;color:#fff}
+.btn-ghost{display:inline-flex;align-items:center;gap:8px;height:52px;padding:0 22px;border-radius:12px;border:1px solid #D9D7D1;background:#fff;color:#111318;font-weight:500;font-size:16px;text-decoration:none}
+.btn-ghost:hover{border-color:#B9B6AE;color:#111318}
+
+/* FAQ disclosure, from reference/faq.html */
+summary{list-style:none}summary::-webkit-details-marker{display:none}
+/* The + turns into × as an answer opens (not while a fallback close is still animating; FaqAccordion.tsx) */
+.pm{transition:transform .28s ease-in-out}details[open]:not([data-anim=closed]) .pm{transform:rotate(45deg)}
+
+/* Keyboard focus */
+:focus-visible{outline:2px solid #2459E0;outline-offset:3px}
+summary:focus-visible{outline:2px solid #2459E0;outline-offset:4px;border-radius:8px}
+
+@media (prefers-reduced-motion: reduce){.pm{transition:none}}
+
+/* "Request access for …": the room names stacked in one cell (sized to the longest); the current
+   one shows, the one being left slides up 4px as it fades, the next fades in from 4px below. */
+.cta-rooms{display:inline-grid;text-align:left}
+.cta-room{grid-area:1/1;white-space:nowrap;opacity:0;transform:translateY(4px);transition:opacity .25s ease-in-out,transform .25s ease-in-out}
+.cta-room[data-state=current]{opacity:1;transform:none}
+.cta-room[data-state=leaving]{transform:translateY(-4px)}
+.cta-room[data-state=idle]{transition:none}
+@media (prefers-reduced-motion: reduce){.cta-room{transition:none}}
