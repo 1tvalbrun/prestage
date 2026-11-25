@@ -1,6 +1,8 @@
 import { CtaLabel } from "@/components/lane-context";
+import { VideoToggle } from "@/components/VideoToggle";
+import { LANES } from "@/lib/lanes";
 import { LiveLaneScreen, LaneScreen } from "./LaneScreen";
-import { RoomCard } from "./RoomCard";
+import { RoomCard, RoomCardOverlay } from "./RoomCard";
 
 const CARD_SCREEN = { position: "absolute", left: "0px", top: "0px", width: "360px", height: "225px", overflow: "hidden", display: "block" } as const;
 
@@ -32,6 +34,11 @@ export function Lanes({ inert }: { inert: boolean }) {
           </span>
         </RoomCard>
       </div>
+      {([0, 1, 2] as const).filter((laneId) => LANES[laneId].counterpart.portrait.video).map((laneId) => (
+        <RoomCardOverlay key={laneId} laneId={laneId}>
+          <VideoToggle placement="picker" />
+        </RoomCardOverlay>
+      ))}
     </div>
   );
 }

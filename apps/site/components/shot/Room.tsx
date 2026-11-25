@@ -1,4 +1,5 @@
-import { PortraitImg } from "@/components/Portrait";
+import { PortraitMedia } from "@/components/Portrait";
+import { VideoToggle } from "@/components/VideoToggle";
 import { Wordmark } from "@/components/Wordmark";
 import { INTERVIEW } from "@/lib/lanes";
 
@@ -61,7 +62,7 @@ export function Room() {
     
      {/* the face frame: hero card → full bleed → room video */}
      <div className="frame" style={{ position: "absolute", left: "776px", top: "120px", width: "584px", height: "700px", borderRadius: "24px", overflow: "hidden", background: "#2A2724" }}>
-      <PortraitImg portrait={INTERVIEW.counterpart.portrait} alt="An AI interviewer looking straight at the camera" fetchPriority="high" />
+      <PortraitMedia portrait={INTERVIEW.counterpart.portrait} alt="An AI interviewer looking straight at the camera" fetchPriority="high" playback={{ role: "room" }} />
       <div style={{ position: "absolute", left: "0px", right: "0px", bottom: "0px", height: "60%", background: "linear-gradient(to top, rgba(10,11,14,.82), rgba(10,11,14,0))" }}></div>
     
       {/* hero caption (wraps, card-sized) */}
@@ -79,6 +80,7 @@ export function Room() {
        <span style={{ fontSize: "20px", fontWeight: "600", color: "#fff" }}>{INTERVIEW.counterpart.name}</span>
        <span className="mono" style={{ fontSize: "10px", color: "#C9CED6" }}>{INTERVIEW.counterpart.role} · Speaking</span>
       </div>
+      {INTERVIEW.counterpart.portrait.video && <VideoToggle placement="room" />}
      </div>
     </div>
   );

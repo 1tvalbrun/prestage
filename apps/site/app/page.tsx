@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { preload } from "react-dom";
 import { LaneProvider } from "@/components/lane-context";
+import { PortraitVideos } from "@/components/PortraitVideos";
 import { Closing } from "@/components/sections/Closing";
 import { Debrief } from "@/components/sections/Debrief";
 import { Footer } from "@/components/sections/Footer";
@@ -28,6 +29,7 @@ export default function Home() {
           <Footer page="home" />
         </div>
       </main>
+      <PortraitVideos />
     </LaneProvider>
   );
 }

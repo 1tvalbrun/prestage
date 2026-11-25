@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "apps/site/components/Portrait.tsx"
+        ],
+        "createdAt": "2026-11-24T23:54:43.078Z",
+        "reason": "Claude: src comes from typed portrait data (portrait.src, source.src), never empty; heuristic misreads JSX expressions"
+      }
+    ]
+  }
+}

@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { PortraitCircle, PortraitImg } from "@/components/Portrait";
+import { PortraitCircle, PortraitMedia } from "@/components/Portrait";
 import { LANES } from "@/lib/lanes";
 
 // One founder session followed through all five steps (the debrief section above is the interview lane).
@@ -80,7 +80,7 @@ export function HowItWorks() {
         </div>
         <div className="span-2" style={{ ...CARD, background: "#0D0F13", border: "1px solid #0D0F13" }}>
           <div style={{ borderRadius: "12px", height: "236px", position: "relative", overflow: "hidden", background: "#1E2127" }}>
-            <PortraitImg portrait={counterpart.portrait} loading="lazy" />
+            <PortraitMedia portrait={counterpart.portrait} loading="lazy" />
             <div style={{ position: "absolute", left: "0px", right: "0px", bottom: "0px", height: "60%", background: "linear-gradient(to top, rgba(10,11,14,.85), rgba(10,11,14,0))" }}></div>
             <span className="mono" style={{ position: "absolute", left: "14px", top: "12px", display: "flex", alignItems: "center", gap: "6px", fontSize: "9px", color: "#fff" }}><span style={{ width: "6px", height: "6px", borderRadius: "50%", background: "#E2614A" }}></span>Recording 01:12</span>
             <span style={{ position: "absolute", left: "16px", right: "16px", bottom: "14px", fontSize: "13px", lineHeight: "1.45", color: "#fff" }}>“Walk me through what gets you there.”</span>

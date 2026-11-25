@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { trackProgress } from "@/lib/track-progress";
 
 // Firefox (and any browser without scroll-driven animations) ignores animation-timeline,
 // so the shot's CSS animations would run as plain 0s animations. There, shot.css pauses the
@@ -18,8 +19,7 @@ export function ScrollFallback() {
     const seek = () => {
       frame = 0;
       const viewport = window.innerHeight;
-      // "contain" range: from the track's top at the viewport top to its bottom at the viewport bottom
-      const progress = clamp(-track.getBoundingClientRect().top / (track.offsetHeight - viewport));
+      const progress = trackProgress(track);
       for (const animation of document.getAnimations()) {
         // only animations on the document timeline can be seeked in milliseconds
         if (!(animation instanceof CSSAnimation) || animation.timeline !== document.timeline) continue;

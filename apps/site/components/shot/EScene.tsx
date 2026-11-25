@@ -12,7 +12,7 @@ export function EScene({ inert }: { inert: boolean }) {
        {/* Nudged 1px up-left: the card's 1px border put the mock's circle at (785, 137), but the live
           frame grows from (784, 136) around the .escene origin (800, 152), so the circle peeked out
           behind the growing frame by up to 53px. */}
-       <PortraitCircle portrait={INTERVIEW.counterpart.portrait} size={32} style={{ left: "-1px", top: "-1px" }} />
+       <PortraitCircle portrait={INTERVIEW.counterpart.portrait} size={32} style={{ left: "-1px", top: "-1px" }} playback={{ role: "brief" }} />
        <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
         <span style={{ fontSize: "14px", fontWeight: "600", color: "#111318" }}>What the interviewer will read</span>
         <span style={{ fontSize: "12px", color: "#6B7079" }}>Assembled from your materials</span>

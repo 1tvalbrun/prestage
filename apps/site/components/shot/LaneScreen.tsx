@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { PortraitImg } from "@/components/Portrait";
+import { PortraitMedia } from "@/components/Portrait";
 import { LANES, type Lane, type LaneId } from "@/lib/lanes";
 import { HERO_PORTRAIT, type Portrait } from "@/lib/portraits";
 
@@ -84,7 +84,7 @@ export function LaneScreen({ index }: { index: LaneId }) {
   return (
     <div style={{ ...SCREEN, background: "#0D0F13" }}>
       <div style={FRAME}>
-        <div style={FILL}><PortraitImg portrait={lane.counterpart.portrait} fetchPriority={priorityFor(lane.counterpart.portrait)} /></div>
+        <div className="lane-photo" style={FILL}><PortraitMedia portrait={lane.counterpart.portrait} fetchPriority={priorityFor(lane.counterpart.portrait)} playback={{ role: "picker", lane: index }} /></div>
         <div style={SHADE}></div>
         <div style={NAMEPLATE_BOX}><Nameplate lane={lane} /></div>
       </div>
@@ -106,8 +106,8 @@ export function LiveLaneScreen() {
     <div className="lstage" style={{ ...SCREEN, background: "transparent" }}>
       <div className="lframe" style={FRAME}>
         {LANES.map((lane, i) => (
-          <div key={lane.title} className={`ln${i + 1}`} style={{ ...FILL, ...hiddenUnlessFirst(i) }}>
-            <PortraitImg portrait={lane.counterpart.portrait} fetchPriority={priorityFor(lane.counterpart.portrait)} />
+          <div key={lane.title} className={`ln${i + 1} lane-photo`} style={{ ...FILL, ...hiddenUnlessFirst(i) }}>
+            <PortraitMedia portrait={lane.counterpart.portrait} fetchPriority={priorityFor(lane.counterpart.portrait)} playback={{ role: "lane", lane: i as LaneId }} />
           </div>
         ))}
         <div className="ftag" style={{ ...SHADE, opacity: "0" }}></div>
