@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Page } from "@/components/NavItems";
 import { Wordmark } from "@/components/Wordmark";
+import { CONTACT_EMAIL } from "@/lib/seo";
 
 const LINK = { color: "#3F444D", textDecoration: "none" } as const;
 
@@ -17,10 +18,9 @@ export function Footer({ page }: { page: Page }) {
         {home && (
           <div className="footer-links">
             <a href="#how" style={LINK}>How it works</a>
-            <a href="#" style={LINK}>Use cases</a>
-            <a href="#" style={LINK}>Privacy</a>
-            <a href="#" style={LINK}>Terms</a>
-            <a href="#" style={LINK}>Contact</a>
+            <a href="/privacy" style={LINK}>Privacy</a>
+            <a href="/terms" style={LINK}>Terms</a>
+            <a href={`mailto:${CONTACT_EMAIL}`} style={LINK}>Contact</a>
           </div>
         )}
       </div>

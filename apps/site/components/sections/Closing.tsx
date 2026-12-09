@@ -19,7 +19,7 @@ export function Closing() {
           {counterpart.portrait.video && <VideoToggle placement="closing" />}
         </div>
         <div className="closing-copy" style={{ display: "flex", flexDirection: "column", justifyContent: "center", gap: "24px" }}>
-          <div className="mono" style={{ fontSize: "11px", color: "#8A919C" }}>Invite-only beta</div>
+          <div className="mono" style={{ fontSize: "11px", color: "#8A919C" }}>Your first room is ready</div>
           <h2 className="serif h-closing" style={{ margin: "0", lineHeight: "1.02", fontWeight: "400", letterSpacing: "-0.02em", color: "#F3F4F6" }}>The interview before the interview.</h2>
           <p style={{ margin: "0", fontSize: "18px", lineHeight: "1.55", color: "#A9AFB8" }}>Walk in having already heard the hard question.</p>
           <div style={{ display: "flex", gap: "12px" }}><a href="#" className="btn-primary"><span><CtaLabel /></span></a></div>

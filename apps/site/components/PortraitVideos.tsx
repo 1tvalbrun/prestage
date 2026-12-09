@@ -16,8 +16,9 @@ const DIVE_START = 0.204; // roomDive starts (44%): the room freezes on its curr
 const BRIEF: Range = [0.37091, 0.4818]; // cardIn starts (80%); once lanesIn ends, the growing lane frame covers the circle exactly
 const LANE: Record<LaneId, Range> = { 0: [0.481, 0.6682], 1: [0.6545, 0.7409], 2: [0.7273, 0.8136], 3: [0.8, 1] }; // lanesIn, .ln1–.ln4
 // When the pull-back (worldCam, 86.5% → 98%) brings each picker card's portrait on screen. The Audit
-// card has no static portrait: it is the live lane screen (lane 3 above).
-const PICKER: Record<LaneId, Range | null> = { 0: [0.9247, 1], 1: [0.9247, 1], 2: [0.9232, 1], 3: null };
+// card is the live lane screen (lane 3 above); from when the other cards are on screen, it is also a
+// card, so on phones it plays only when selected, like them.
+const PICKER: Record<LaneId, Range> = { 0: [0.9247, 1], 1: [0.9247, 1], 2: [0.9232, 1], 3: [0.9232, 1] };
 // How close to its range a hidden video gets ready (loaded, on the right frame, and playing if its
 // face is playing on screen), so it is already in step when it appears.
 const NEAR = 0.04;
@@ -52,10 +53,9 @@ export function PortraitVideos() {
 
   useEffect(() => {
     const track = document.querySelector<HTMLElement>(".track");
-    const stage = document.querySelector<HTMLElement>(".stage");
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-    if (!track || !stage || reducedMotion.matches || saveData) return;
+    if (!track || reducedMotion.matches || saveData) return;
     const desktop = matchMedia("(min-width: 768px)");
     const states = new WeakMap<HTMLVideoElement, State>();
     const lastOnScreen = new Map<string, HTMLVideoElement>(); // per face
@@ -103,18 +103,20 @@ export function PortraitVideos() {
       return box.bottom > -margin && box.top < innerHeight + margin && box.right > 0 && box.left < innerWidth;
     };
 
-    const wantFor = (video: HTMLVideoElement, progress: number, stageOnScreen: boolean): Want => {
+    const wantFor = (video: HTMLVideoElement, progress: number): Want => {
       const role = video.dataset.playback;
-      if (role === "closing") return onViewport(video) ? "play" : onViewport(video, innerHeight) ? "ready" : "off";
-      // At the end of the track the stage stops sticking and scrolls away, so check the box itself.
-      if (!stageOnScreen || (progress === 1 && !onViewport(video))) return "off";
+      // Below the shot: the box on screen plays; within a viewport of it, it gets ready.
+      if (role === "how" || role === "closing") return onViewport(video) ? "play" : onViewport(video, innerHeight) ? "ready" : "off";
       const lane = Number(video.dataset.lane) as LaneId;
       const range = role === "room" ? ROOM : role === "brief" ? BRIEF : role === "lane" ? LANE[lane] : PICKER[lane];
-      if (!range) return "off";
       const [from, to] = range;
+      // At the end of the track the stage stops sticking and scrolls away, so check the box itself:
+      // within a viewport of it (on the way back up from the sections below), it gets ready.
+      if (progress === 1 && !onViewport(video)) return to === 1 && onViewport(video, innerHeight) ? "ready" : "off";
       if (progress >= from && (progress < to || to === 1)) {
         if (role === "room" && progress >= DIVE_START) return "freeze";
-        if (role === "picker" && !desktop.matches && selectedLane.current !== lane) return "freeze";
+        const pickerCard = role === "picker" || (role === "lane" && lane === 3 && progress >= PICKER[3][0]);
+        if (pickerCard && !desktop.matches && selectedLane.current !== lane) return "freeze";
         return "play";
       }
       return progress >= from - NEAR && progress < to + NEAR ? "ready" : "off";
@@ -196,10 +198,8 @@ export function PortraitVideos() {
       frame = 0;
       if (!started || stopped) return;
       const progress = trackProgress(track);
-      const box = stage.getBoundingClientRect();
-      const stageOnScreen = box.bottom > 0 && box.top < innerHeight;
       const all = videos().filter((video) => !state(video).failed);
-      for (const video of all) state(video).want = wantFor(video, progress, stageOnScreen);
+      for (const video of all) state(video).want = wantFor(video, progress);
       for (const video of all) {
         const s = state(video);
         if (s.busy) continue;

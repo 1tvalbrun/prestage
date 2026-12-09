@@ -5,7 +5,7 @@ export type LaneId = 0 | 1 | 2 | 3;
 export type Lane = {
   /** Tab and picker-card title */
   title: string;
-  /** Completes "Request access for …" */
+  /** Completes "Start practicing for …" */
   ctaFor: string;
   counterpart: { name: string; role: string; portrait: Portrait };
   /** Small label above the question, e.g. "Hiring manager · read your resume" */
@@ -24,7 +24,7 @@ export type Lane = {
 export const LANES: readonly [Lane, Lane, Lane, Lane] = [
   {
     title: "Interview",
-    ctaFor: "interview practice",
+    ctaFor: "interviews",
     counterpart: { name: "Valeria Castillo", role: "Hiring manager", portrait: HERO_PORTRAIT },
     readLine: "Hiring manager · read your resume",
     cardCaption: "Hiring manager · reads your resume",
@@ -64,7 +64,7 @@ export const LANES: readonly [Lane, Lane, Lane, Lane] = [
   },
   {
     title: "Sales",
-    ctaFor: "sales pitches",
+    ctaFor: "sales calls",
     counterpart: { name: "Cole Merritt", role: "Buyer", portrait: SALES_PORTRAIT },
     readLine: "Buyer · read your proposal",
     cardCaption: "Buyer · reads your proposal",

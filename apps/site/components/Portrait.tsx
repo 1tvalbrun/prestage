@@ -9,7 +9,7 @@ export type PortraitLoading = { fetchPriority?: "high" | "low"; loading?: "lazy"
 
 /** The moment a placement belongs to. A counterpart with a video plays it there (PortraitVideos.tsx
  *  decides when); without a playback, or without a video, the placement is a still. */
-export type Playback = { role: "room" | "brief" | "closing" } | { role: "lane" | "picker"; lane: LaneId };
+export type Playback = { role: "room" | "brief" | "how" | "closing" } | { role: "lane" | "picker"; lane: LaneId };
 
 /** Fills its positioned, overflow-clipped parent with the portrait's crop: the still, or the
  *  counterpart's idle loop with the still as its poster. The video loads nothing until
@@ -47,7 +47,7 @@ export function PortraitMedia({ portrait, alt = "", fetchPriority, loading, play
 }
 
 /** A round avatar. The crop's zoom needs a clipping wrapper; the mock used a bare round <img>. */
-export function PortraitCircle({ portrait, size, style, ...media }: { portrait: Portrait; size: number; style?: CSSProperties; playback?: Playback } & PortraitLoading) {
+export function PortraitCircle({ portrait, size, style, ...media }: { portrait: Portrait; size: number; style?: CSSProperties; alt?: string; playback?: Playback } & PortraitLoading) {
   return (
     <span
       style={{

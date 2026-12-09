@@ -1,5 +1,6 @@
 import { Fragment } from "react";
 import { PortraitCircle, PortraitMedia } from "@/components/Portrait";
+import { VideoToggle } from "@/components/VideoToggle";
 import { LANES } from "@/lib/lanes";
 
 // One founder session followed through all five steps (the debrief section above is the interview lane).
@@ -11,7 +12,7 @@ const CARD = { borderRadius: "20px", background: "#FFFFFF", border: "1px solid #
 const PANEL = { borderRadius: "12px", background: "#F3F2EE", minHeight: "236px", boxSizing: "border-box", padding: "22px 24px", display: "flex", flexDirection: "column", overflow: "hidden" } as const;
 const CAPTION = { padding: "0 12px", display: "flex", flexDirection: "column", gap: "8px" } as const;
 const STEP = { fontSize: "11px", color: "#6B7079" } as const;
-const HEADING = { fontSize: "22px", fontWeight: "600", letterSpacing: "-0.01em", color: "#111318" } as const;
+const HEADING = { margin: "0", fontSize: "22px", fontWeight: "600", letterSpacing: "-0.01em", color: "#111318" } as const;
 const BODY = { fontSize: "15px", lineHeight: "1.55", color: "#4E545E" } as const;
 const PILL = { height: "28px", padding: "0 11px", borderRadius: "999px", fontSize: "12px", display: "inline-flex", alignItems: "center", background: "#fff", border: "1px solid #DEDCD6", color: "#3F444D" } as const;
 const PILL_ON = { ...PILL, background: "#E6ECFD", border: "1px solid #C9D6FB", color: "#1A44B0" } as const;
@@ -48,7 +49,7 @@ export function HowItWorks() {
           </div>
           <div style={CAPTION}>
             <span className="mono" style={STEP}>01 · Brief</span>
-            <span style={HEADING}>Tell it what&apos;s at stake.</span>
+            <h3 style={HEADING}>Tell it what&apos;s at stake.</h3>
             <span style={BODY}>Upload your resume, deck or policy, pick what you&apos;re asking for, or just talk it through in a minute.</span>
           </div>
         </div>
@@ -62,7 +63,7 @@ export function HowItWorks() {
           </div>
           <div style={CAPTION}>
             <span className="mono" style={STEP}>02 · Pre-read</span>
-            <span style={HEADING}>It reads everything first.</span>
+            <h3 style={HEADING}>It reads everything first.</h3>
             <span style={BODY}>Your counterpart maps what your materials back up and what they leave open. The open parts become its questions.</span>
           </div>
         </div>
@@ -74,20 +75,22 @@ export function HowItWorks() {
           </div>
           <div style={CAPTION}>
             <span className="mono" style={STEP}>03 · Counterpart</span>
-            <span style={HEADING}>Meet who you&apos;re facing.</span>
+            <h3 style={HEADING}>Meet who you&apos;re facing.</h3>
             <span style={BODY}>Their role, what they care about, and what they&apos;ll push on.</span>
           </div>
         </div>
         <div className="span-2" style={{ ...CARD, background: "#0D0F13", border: "1px solid #0D0F13" }}>
           <div style={{ borderRadius: "12px", height: "236px", position: "relative", overflow: "hidden", background: "#1E2127" }}>
-            <PortraitMedia portrait={counterpart.portrait} loading="lazy" />
+            <PortraitMedia portrait={counterpart.portrait} alt={`${counterpart.name}, ${counterpart.role.toLowerCase()}, in a live session`} loading="lazy" playback={{ role: "how" }} />
             <div style={{ position: "absolute", left: "0px", right: "0px", bottom: "0px", height: "60%", background: "linear-gradient(to top, rgba(10,11,14,.85), rgba(10,11,14,0))" }}></div>
             <span className="mono" style={{ position: "absolute", left: "14px", top: "12px", display: "flex", alignItems: "center", gap: "6px", fontSize: "9px", color: "#fff" }}><span style={{ width: "6px", height: "6px", borderRadius: "50%", background: "#E2614A" }}></span>Recording 01:12</span>
-            <span style={{ position: "absolute", left: "16px", right: "16px", bottom: "14px", fontSize: "13px", lineHeight: "1.45", color: "#fff" }}>“Walk me through what gets you there.”</span>
+            {/* right: clear of the pause control */}
+            <span style={{ position: "absolute", left: "16px", right: "56px", bottom: "14px", fontSize: "13px", lineHeight: "1.45", color: "#fff" }}>“Walk me through what gets you there.”</span>
+            {counterpart.portrait.video && <VideoToggle placement="how" />}
           </div>
           <div style={CAPTION}>
             <span className="mono" style={{ ...STEP, color: "#8A919C" }}>04 · Room</span>
-            <span style={{ ...HEADING, color: "#F3F4F6" }}>Face to face, live.</span>
+            <h3 style={{ ...HEADING, color: "#F3F4F6" }}>Face to face, live.</h3>
             <span style={{ ...BODY, color: "#A9AFB8" }}>A real conversation with captions, a transcript and notes as you go.</span>
           </div>
         </div>
@@ -102,7 +105,7 @@ export function HowItWorks() {
           </div>
           <div style={CAPTION}>
             <span className="mono" style={STEP}>05 · Debrief</span>
-            <span style={HEADING}>Leave with a list.</span>
+            <h3 style={HEADING}>Leave with a list.</h3>
             <span style={BODY}>What held, what didn&apos;t, and to-dos your counterpart follows up on next time.</span>
           </div>
         </div>

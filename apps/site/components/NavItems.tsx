@@ -10,7 +10,7 @@ const CURRENT = { color: "#111318", textDecoration: "underline", textDecorationT
 const CTA = { height: "40px", borderRadius: "10px", background: "#2459E0", color: "#fff", display: "flex", alignItems: "center", fontWeight: "600", textDecoration: "none", whiteSpace: "nowrap" } as const;
 
 /**
- * The one nav: How it works · Trust · FAQ · Sign in · Request access. The hero header in the shot,
+ * The one nav: How it works · Trust · FAQ · Sign in · Start practicing. The hero header in the shot,
  * the sticky header and the FAQ/404 header all render this, so the items, order and style can't
  * drift apart. On the landing page the section links are in-page anchors; elsewhere they go to
  * /#how and /#trust.
@@ -28,7 +28,7 @@ export function NavItems({ page, responsive }: { page: Page; responsive: boolean
       <a href={home ? "#trust" : "/#trust"} className={section} style={LINK}>Trust</a>
       <Link href="/faq" aria-current={page === "faq" ? "page" : undefined} style={page === "faq" ? CURRENT : LINK}>FAQ</Link>
       <a href={SIGN_IN_URL} style={LINK}>Sign in</a>
-      <a href="#" className={responsive ? "nav-cta" : undefined} style={responsive ? CTA : { ...CTA, padding: "0 16px", fontSize: "14px" }}>Request access</a>
+      <a href="#" className={responsive ? "nav-cta" : undefined} style={responsive ? CTA : { ...CTA, padding: "0 16px", fontSize: "14px" }}>Start practicing</a>
     </>
   );
 }

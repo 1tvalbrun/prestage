@@ -12,7 +12,8 @@
    scripts/zoom-overlays/generate.mjs.
 
    PortraitVideos.tsx plays and pauses the counterpart videos from these timings (its ROOM, BRIEF,
-   LANE and PICKER ranges), and the pause control fades with them (ctlRoom, ctlPicker below): if a
+   LANE and PICKER ranges), the pause control fades with them (ctlRoom, ctlPicker below), and
+   SectionNavigation.tsx keeps its glides off the shot from where the hero starts to change: if a
    beat moves, update those too.
 
    Do not retime: the percentages are tuned against each other. */
@@ -213,7 +214,7 @@
    when its overlays come in (roomIn, 24–30%) until the citation lights up before the dive (cite,
    40–44%), and the picker once the camera has settled (98%). Never mid-zoom. */
 .video-toggle-slot{position:absolute;width:44px;height:44px;transform-origin:100% 100%}
-.slot-room,.slot-closing{right:0;bottom:0}
+.slot-room,.slot-how,.slot-closing{right:0;bottom:0}
 .slot-picker{left:130px;top:155px} /* a card's portrait corner (its lane screen frame at 1/4: 174, 199) */
 /* The picker's control sits in .room-overlay, drawn after the camera's world rather than inside it:
    inside, its scroll animation made Chrome promote every later card to a layer rastered at the

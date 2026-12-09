@@ -41,20 +41,29 @@ export const HERO_PORTRAIT: Portrait = {
   video: counterpartVideo("valeria-castillo"),
 };
 
+// The founder face (lane frame, picker card, How it works, closing). Re-fitted the same way to its
+// video's first frame (face 0.5% larger): eyes within 2px of the earlier photo in every placement.
 export const FOUNDER_PORTRAIT: Portrait = {
   src: "/images/counterparts/daniel-osei.jpg",
-  position: "55.3% 0%",
-  zoom: 1.36,
+  position: "55.4% 0%",
+  zoom: 1.358,
+  video: counterpartVideo("daniel-osei"),
 };
 
+// The sales face (lane frame, picker card, closing). Re-fitted the same way to its video's first
+// frame: eyes within 1px of the earlier photo in every placement.
 export const SALES_PORTRAIT: Portrait = {
   src: "/images/counterparts/cole-merritt.jpg",
-  position: "49.8% 6.4%",
-  zoom: 1.58,
+  position: "49.8% 5.9%",
+  zoom: 1.577,
+  video: counterpartVideo("cole-merritt"),
 };
 
+// The audit face (lane frame, which is also the picker's Audit card; closing; Trust avatar). Re-fitted
+// the same way to its video's first frame: eyes within 1px of the earlier photo in every placement.
 export const AUDIT_PORTRAIT: Portrait = {
   src: "/images/counterparts/priya-nair.jpg",
-  position: "50.2% 0.6%",
+  position: "50.3% 0.3%",
   zoom: 1.47,
+  video: counterpartVideo("priya-nair"),
 };

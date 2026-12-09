@@ -32,7 +32,7 @@ export function EScene({ inert }: { inert: boolean }) {
      <h2 className="serif" style={{ margin: "0", fontSize: "56px", lineHeight: "1.05", fontWeight: "400", letterSpacing: "-0.015em", color: "#111318" }}>Your counterpart only asks what your materials can back up.</h2>
      <p style={{ margin: "0", width: "500px", fontSize: "18px", lineHeight: "1.55", color: "#4E545E" }}>Upload your resume and the job description. It reads everything before the first question, and every question traces back to a line you gave it.</p>
      <div className="e-cta" style={{ display: "flex", gap: "12px", marginTop: "8px" }}>
-      <a href="#" className="btn-primary">Request access</a>
+      <a href="#" className="btn-primary">Start practicing</a>
       <a href="#how" className="btn-ghost">See how a session works</a>
      </div>
     </div>

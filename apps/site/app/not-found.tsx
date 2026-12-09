@@ -1,6 +1,10 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Footer } from "@/components/sections/Footer";
 import { SiteNav } from "@/components/sections/SiteNav";
+
+// No robots tag here: Next marks every 404 response noindex itself.
+export const metadata: Metadata = { title: "Page not found | Prestage" };
 
 export default function NotFound() {
   return (

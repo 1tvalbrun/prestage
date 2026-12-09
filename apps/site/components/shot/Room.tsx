@@ -3,9 +3,9 @@ import { VideoToggle } from "@/components/VideoToggle";
 import { Wordmark } from "@/components/Wordmark";
 import { INTERVIEW } from "@/lib/lanes";
 
-export function Room() {
+export function Room({ inert }: { inert: boolean }) {
   return (
-    <div className="room" style={{ position: "absolute", inset: "0px", transformOrigin: "728.02px 649px" }}>
+    <div className="room" inert={inert} style={{ position: "absolute", inset: "0px", transformOrigin: "728.02px 649px" }}>
      <div className="chrome" inert style={{ position: "absolute", inset: "0px", opacity: "0", transformOrigin: "720px 450px" }}>
       {/* top bar */}
       <div style={{ position: "absolute", left: "0px", top: "0px", width: "1440px", height: "56px", boxSizing: "border-box", padding: "0 24px", display: "flex", alignItems: "center", justifyContent: "space-between", borderBottom: "1px solid #1E232B", background: "#0F1217" }}>
@@ -14,7 +14,7 @@ export function Room() {
         <Wordmark variant="dark" height={22} />
        </div>
        <div className="mono" style={{ fontSize: "11px", color: "#8A919C" }}>Session 1 · <span style={{ color: "#D7DBE1" }}>Product Analyst · Kestrel Apps</span> · Interview</div>
-       <a href="#" style={{ height: "34px", padding: "0 14px", border: "1px solid #2A303A", borderRadius: "8px", display: "flex", alignItems: "center", color: "#D7DBE1", fontSize: "13px", textDecoration: "none" }}>Leave room</a>
+       <span style={{ height: "34px", padding: "0 14px", border: "1px solid #2A303A", borderRadius: "8px", display: "flex", alignItems: "center", color: "#D7DBE1", fontSize: "13px" }}>Leave room</span>
       </div>
     
       {/* left rail */}
@@ -56,7 +56,7 @@ export function Room() {
       {/* bottom bar */}
       <div style={{ position: "absolute", left: "248px", top: "792px", width: "856px", height: "52px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
        <span className="reveal mono" style={{ opacity: "0", fontSize: "11px", color: "#C9CED6" }}>She&apos;s AI. <span style={{ color: "#8A919C" }}>The question is real.</span></span>
-       <a href="#" style={{ height: "38px", padding: "0 16px", borderRadius: "8px", background: "#E2614A", color: "#fff", display: "flex", alignItems: "center", gap: "8px", fontSize: "13px", fontWeight: "600", textDecoration: "none" }}>End session →</a>
+       <span style={{ height: "38px", padding: "0 16px", borderRadius: "8px", background: "#E2614A", color: "#fff", display: "flex", alignItems: "center", gap: "8px", fontSize: "13px", fontWeight: "600" }}>End session →</span>
       </div>
      </div>
     
@@ -73,7 +73,8 @@ export function Room() {
     
       {/* room overlays */}
       <div className="rec mono" style={{ opacity: "0", position: "absolute", left: "20px", top: "18px", display: "flex", alignItems: "center", gap: "8px", fontSize: "11px", color: "#fff" }}><span style={{ width: "7px", height: "7px", borderRadius: "50%", background: "#E2614A" }}></span>Recording 00:34</div>
-      <div className="room-cap" style={{ ...ROOM_CAP_STYLE, left: "36px", top: "562px" }}>
+      {/* The hero caption above already reads this question out; this copy is for the eye only. */}
+      <div className="room-cap" aria-hidden="true" style={{ ...ROOM_CAP_STYLE, left: "36px", top: "562px" }}>
        <RoomCaptionLines />
       </div>
       <div className="room-name" style={{ opacity: "0", position: "absolute", left: "36px", top: "652px", display: "flex", alignItems: "baseline", gap: "14px" }}>

@@ -9,7 +9,7 @@ import { areVideosAvailable, isVideoPaused, setVideoPaused, subscribeVideoPause 
  * videos aren't running: before they start, and with reduced motion, Save-Data or refused autoplay.
  * The label stays "Pause video" and aria-pressed carries the state, so the two never contradict.
  */
-export function VideoToggle({ placement }: { placement: "room" | "picker" | "closing" }) {
+export function VideoToggle({ placement }: { placement: "room" | "picker" | "how" | "closing" }) {
   const paused = useSyncExternalStore(subscribeVideoPause, isVideoPaused, () => false);
   const available = useSyncExternalStore(subscribeVideoPause, areVideosAvailable, () => false);
   return (

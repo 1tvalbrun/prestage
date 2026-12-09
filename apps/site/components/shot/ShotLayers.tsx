@@ -13,7 +13,7 @@ export function ShotLayers({ interactive }: { interactive: InteractiveLayer }) {
   return (
     <>
       <div className="bg" style={{ position: "absolute", inset: "0px", background: "#F5F4F0" }}><div className="bg-lanes" style={{ position: "absolute", inset: "0px" }}></div></div>
-      <Room />
+      <Room inert={inert("hero")} />
       <HeroLeft inert={inert("hero")} />
       <EScene inert={inert("brief")} />
       <ZoomOverlays />

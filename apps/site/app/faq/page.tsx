@@ -1,38 +1,17 @@
 import type { Metadata } from "next";
 import { FaqAccordion } from "@/components/FaqAccordion";
+import { JsonLd } from "@/components/JsonLd";
 import { Footer } from "@/components/sections/Footer";
 import { SiteNav } from "@/components/sections/SiteNav";
+import { FAQ_GROUPS, faqStructuredData } from "@/lib/faq";
+import { CONTACT_EMAIL, pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: "/faq",
   title: "FAQ | Prestage",
-  alternates: { canonical: "/faq" },
-};
-
-const GROUPS: { label: string; items: { q: string; a: string }[] }[] = [
-  {
-    label: "The experience",
-    items: [
-      { q: "Is it a real person?", a: "No. Your counterpart is an AI-generated character that talks with you live, face to face. It's built to feel real so the pressure does too." },
-      { q: "What do I need?", a: "A computer with a camera and a microphone, and a recent browser. [Confirm supported browsers and devices before launch.]" },
-      { q: "How long is a session?", a: "[Session length by plan. Confirm before launch.]" },
-      { q: "Which rooms can I practice?", a: "Job interviews, founder pitches, sales pitches and audit prep." },
-    ],
-  },
-  {
-    label: "Your materials",
-    items: [
-      { q: "What happens to my resume or deck?", a: "Your counterpart reads it to prepare and to cite its questions. [How it's stored, who can see it, and how to delete it. Confirm before launch.]" },
-      { q: "Can it be wrong?", a: "Yes. It's a practice simulation, not professional advice. Every point in the debrief shows the words or materials it came from, so you can check it yourself." },
-    ],
-  },
-  {
-    label: "Plans",
-    items: [
-      { q: "What does it cost?", a: "Start free. Paid plans are for when you want more sessions. [Final pricing at launch.]" },
-      { q: "Can my team use it?", a: "Reach out at hello@prestageprep.ai and tell us what your team is preparing for." },
-    ],
-  },
-];
+  description:
+    "How Prestage works: your live AI counterpart, what you need to start, how long a session lasts, what happens to your materials and your privacy, accuracy, and pricing.",
+});
 
 export default function FaqPage() {
   return (
@@ -44,9 +23,9 @@ export default function FaqPage() {
             <div className="mono" style={{ fontSize: "11px", color: "#6B7079" }}>FAQ</div>
             <h1 className="serif h-faq" style={{ margin: "0", lineHeight: "1.02", fontWeight: "400", letterSpacing: "-0.02em", color: "#111318" }}>Questions, answered.</h1>
           </div>
-          <p className="faq-lede" style={{ margin: "0", fontSize: "17px", lineHeight: "1.55", color: "#4E545E" }}>Something we didn&apos;t cover? Write to <a href="mailto:hello@prestageprep.ai">hello@prestageprep.ai</a>.</p>
+          <p className="faq-lede" style={{ margin: "0", fontSize: "17px", lineHeight: "1.55", color: "#4E545E" }}>Something we didn&apos;t cover? Write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
         </div>
-        {GROUPS.map((group) => (
+        {FAQ_GROUPS.map((group) => (
           <div key={group.label} className="faq-group">
             <h2 className="mono faq-label" style={{ margin: "0", fontSize: "11px", fontWeight: "400", color: "#6B7079" }}>{group.label}</h2>
             <div className="faq-list">
@@ -65,15 +44,13 @@ export default function FaqPage() {
           </div>
         ))}
         <div className="faq-cta" style={{ marginTop: "32px", borderRadius: "20px", background: "#0D0F13" }}>
-          <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-            <h2 className="serif" style={{ margin: "0", fontSize: "40px", lineHeight: "1.1", fontWeight: "400", color: "#F3F4F6" }}>The interview before the interview.</h2>
-            <span className="mono" style={{ fontSize: "11px", color: "#8A919C" }}>Invite-only beta</span>
-          </div>
-          <a href="#" style={{ height: "52px", padding: "0 24px", borderRadius: "12px", background: "#2459E0", color: "#fff", display: "flex", alignItems: "center", fontWeight: "600", fontSize: "16px", textDecoration: "none", flex: "none" }}>Request access</a>
+          <h2 className="serif" style={{ margin: "0", fontSize: "40px", lineHeight: "1.1", fontWeight: "400", color: "#F3F4F6" }}>The interview before the interview.</h2>
+          <a href="#" style={{ height: "52px", padding: "0 24px", borderRadius: "12px", background: "#2459E0", color: "#fff", display: "flex", alignItems: "center", fontWeight: "600", fontSize: "16px", textDecoration: "none", flex: "none" }}>Start practicing</a>
         </div>
       </main>
       <Footer page="faq" />
       <FaqAccordion />
+      <JsonLd data={faqStructuredData(FAQ_GROUPS)} />
     </>
   );
 }
