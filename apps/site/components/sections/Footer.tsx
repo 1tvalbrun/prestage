@@ -24,7 +24,7 @@ export function Footer({ page }: { page: Page }) {
           </div>
         )}
       </div>
-      <div className="footer-bottom"><span className="mono">AI-generated practice simulation. It can be wrong. Not professional advice.</span><span>© 2026 Prestage</span></div>
+      <div className="footer-bottom"><span className="mono">AI-generated practice simulation with AI-generated characters. It can be wrong. Not professional advice.</span><span>© 2026 Prestage</span></div>
     </footer>
   );
 }

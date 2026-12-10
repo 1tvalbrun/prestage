@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Wordmark } from "@/components/Wordmark";
 import { NavItems } from "@/components/NavItems";
+import { CTA } from "@/lib/links";
 
 export function HeroLeft({ inert }: { inert: boolean }) {
   return (
@@ -25,7 +26,7 @@ export function HeroLeft({ inert }: { inert: boolean }) {
       <h1 className="serif" style={{ margin: "0", fontSize: "76px", lineHeight: "1.02", fontWeight: "400", letterSpacing: "-0.02em", color: "#111318" }}>What&apos;s the question you haven&apos;t prepared for?</h1>
       <p style={{ margin: "0", width: "520px", fontSize: "20px", lineHeight: "1.5", color: "#4E545E" }}>Rehearse your next interview, pitch, sale or audit with a live AI counterpart who has read your materials. Then get an honest debrief of what held and what didn&apos;t.</p>
       <div style={{ display: "flex", gap: "12px" }}>
-       <a href="#" className="btn-primary">Start practicing</a>
+       <a href={CTA.url()} className="btn-primary">{CTA.label}</a>
        <a href="#how" className="btn-ghost"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.5v10.5M2.5 7.5 7 12l4.5-4.5" fill="none" stroke="#111318" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"></path></svg>See how it works</a>
       </div>
       <div className="mono" style={{ fontSize: "11px", color: "#6B7079", display: "flex", alignItems: "center", gap: "10px" }}><span style={{ width: "18px", height: "1px", background: "#B9B6AE" }}></span>Every question traces back to your materials</div>

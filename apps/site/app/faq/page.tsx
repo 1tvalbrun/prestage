@@ -4,6 +4,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { Footer } from "@/components/sections/Footer";
 import { SiteNav } from "@/components/sections/SiteNav";
 import { FAQ_GROUPS, faqStructuredData } from "@/lib/faq";
+import { CTA } from "@/lib/links";
 import { CONTACT_EMAIL, pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
@@ -45,7 +46,7 @@ export default function FaqPage() {
         ))}
         <div className="faq-cta" style={{ marginTop: "32px", borderRadius: "20px", background: "#0D0F13" }}>
           <h2 className="serif" style={{ margin: "0", fontSize: "40px", lineHeight: "1.1", fontWeight: "400", color: "#F3F4F6" }}>The interview before the interview.</h2>
-          <a href="#" style={{ height: "52px", padding: "0 24px", borderRadius: "12px", background: "#2459E0", color: "#fff", display: "flex", alignItems: "center", fontWeight: "600", fontSize: "16px", textDecoration: "none", flex: "none" }}>Start practicing</a>
+          <a href={CTA.url()} style={{ height: "52px", padding: "0 24px", borderRadius: "12px", background: "#2459E0", color: "#fff", display: "flex", alignItems: "center", fontWeight: "600", fontSize: "16px", textDecoration: "none", flex: "none" }}>{CTA.label}</a>
         </div>
       </main>
       <Footer page="faq" />

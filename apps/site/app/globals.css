@@ -32,15 +32,17 @@ summary:focus-visible{outline:2px solid #2459E0;outline-offset:4px;border-radius
 
 /* "Start practicing for …": the room names stacked in one cell (sized to the longest); the current
    one shows, the one being left slides up 4px as it fades, the next fades in from 4px below. */
-.cta-rooms{display:inline-grid;text-align:left}
-.cta-room{grid-area:1/1;white-space:nowrap;opacity:0;transform:translateY(4px);transition:opacity .25s ease-in-out,transform .25s ease-in-out}
+.cta-rooms{display:inline-grid;grid-template-columns:1fr;overflow-x:clip;text-align:left;transition:grid-template-columns .25s ease-in-out}
+/* Before a pick the cell is closed and the button reads just "Start practicing" (lane-context.tsx). */
+.cta-rooms[data-open=false]{grid-template-columns:0fr}
+.cta-room{grid-area:1/1;min-width:0;white-space:nowrap;opacity:0;transform:translateY(4px);transition:opacity .25s ease-in-out,transform .25s ease-in-out}
 .cta-room::before{content:attr(data-label)}
 /* Read by crawlers and assistive tech, not shown. */
 .visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 .cta-room[data-state=current]{opacity:1;transform:none}
 .cta-room[data-state=leaving]{transform:translateY(-4px)}
 .cta-room[data-state=idle]{transition:none}
-@media (prefers-reduced-motion: reduce){.cta-room{transition:none}}
+@media (prefers-reduced-motion: reduce){.cta-rooms,.cta-room{transition:none}}
 
 /* Counterpart video pause control (VideoToggle.tsx; placement in shot.css). 32px, with a 44px hit
    area; the white inner ring keeps the blue focus ring visible over any part of a photo. */

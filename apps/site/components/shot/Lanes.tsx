@@ -1,4 +1,4 @@
-import { CtaLabel } from "@/components/lane-context";
+import { RoomCta } from "@/components/lane-context";
 import { VideoToggle } from "@/components/VideoToggle";
 import { LANES } from "@/lib/lanes";
 import { LiveLaneScreen, LaneScreen } from "./LaneScreen";
@@ -15,7 +15,7 @@ export function Lanes({ inert }: { inert: boolean }) {
           <div className="mono" style={{ fontSize: "11px", color: "#6B7079" }}>Pick your room</div>
           <h2 className="serif" style={{ margin: "0", fontSize: "52px", lineHeight: "1.05", fontWeight: "400", letterSpacing: "-0.015em", color: "#111318" }}>Interviews were just the first room.</h2>
           <p style={{ margin: "0", fontSize: "17px", lineHeight: "1.55", color: "#4E545E" }}>Pitch investors, win a buyer, face an auditor. Same room, grounded in your materials.</p>
-          <div style={{ display: "flex", marginTop: "12px" }}><a href="#" className="btn-primary"><span><CtaLabel /></span></a></div>
+          <div style={{ display: "flex", marginTop: "12px" }}><RoomCta /></div>
           <span className="mono" style={{ fontSize: "11px", color: "#6B7079" }}>27 counterparts across 9 roles. Never the same room twice.</span>
         </div>
 
@@ -31,6 +31,7 @@ export function Lanes({ inert }: { inert: boolean }) {
             <LiveLaneScreen />
           </span>
         </RoomCard>
+        <span className="mono" style={{ position: "absolute", left: "612px", top: "779px", fontSize: "11px", color: "#6B7079" }}>Counterparts are AI-generated characters, not real people.</span>
       </div>
       {([0, 1, 2, 3] as const).filter((laneId) => LANES[laneId].counterpart.portrait.video).map((laneId) => (
         <RoomCardOverlay key={laneId} laneId={laneId}>

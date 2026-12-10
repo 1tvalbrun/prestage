@@ -14,7 +14,7 @@ const POSITIONS: Record<LaneId, { left: string; top: string }> = {
 /** A "Pick your room" card. `children` is the card's lane screen. The selected card lifts and its
  *  title turns blue; the others dim until hovered (.room-card in shot.css). */
 export function RoomCard({ laneId, children }: { laneId: LaneId; children: ReactNode }) {
-  const { lane, setLane } = useLane();
+  const { lane, pick } = useLane();
   const { title, cardCaption } = LANES[laneId];
   const selected = lane === laneId;
   return (
@@ -23,7 +23,7 @@ export function RoomCard({ laneId, children }: { laneId: LaneId; children: React
       className="room-card"
       aria-label={`${title} room`}
       aria-pressed={selected}
-      onClick={() => setLane(laneId)}
+      onClick={() => pick(laneId)}
       style={{ position: "absolute", ...POSITIONS[laneId], width: "360px", height: "290px", padding: "0px", border: "0px", background: "transparent", textAlign: "left", cursor: "pointer", font: "inherit", color: "inherit" }}
     >
       {children}

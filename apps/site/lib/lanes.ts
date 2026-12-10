@@ -5,6 +5,8 @@ export type LaneId = 0 | 1 | 2 | 3;
 export type Lane = {
   /** Tab and picker-card title */
   title: string;
+  /** The ?room= value the app's sign-up receives once this room is picked */
+  slug: "interview" | "founder" | "sales" | "audit";
   /** Completes "Start practicing for …" */
   ctaFor: string;
   counterpart: { name: string; role: string; portrait: Portrait };
@@ -24,6 +26,7 @@ export type Lane = {
 export const LANES: readonly [Lane, Lane, Lane, Lane] = [
   {
     title: "Interview",
+    slug: "interview",
     ctaFor: "interviews",
     counterpart: { name: "Valeria Castillo", role: "Hiring manager", portrait: HERO_PORTRAIT },
     readLine: "Hiring manager · read your resume",
@@ -44,6 +47,7 @@ export const LANES: readonly [Lane, Lane, Lane, Lane] = [
   },
   {
     title: "Founder",
+    slug: "founder",
     ctaFor: "founder pitches",
     counterpart: { name: "Daniel Osei", role: "Investor", portrait: FOUNDER_PORTRAIT },
     readLine: "Investor · read your deck",
@@ -64,6 +68,7 @@ export const LANES: readonly [Lane, Lane, Lane, Lane] = [
   },
   {
     title: "Sales",
+    slug: "sales",
     ctaFor: "sales calls",
     counterpart: { name: "Cole Merritt", role: "Buyer", portrait: SALES_PORTRAIT },
     readLine: "Buyer · read your proposal",
@@ -84,6 +89,7 @@ export const LANES: readonly [Lane, Lane, Lane, Lane] = [
   },
   {
     title: "Audit",
+    slug: "audit",
     ctaFor: "audit prep",
     counterpart: { name: "Priya Nair", role: "Assessor", portrait: AUDIT_PORTRAIT },
     readLine: "Assessor · read your policy",

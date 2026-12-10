@@ -1,14 +1,18 @@
 "use client";
 
 import { createContext, use, useState, type ReactNode } from "react";
+import { CTA } from "@/lib/links";
 import { LANES, type LaneId } from "@/lib/lanes";
 
-// The selected room, shared by the picker, every "Start practicing for …" label and the closing portrait.
-const LaneContext = createContext<{ lane: LaneId; setLane: (lane: LaneId) => void } | null>(null);
+// The room on show (shared by the picker, the closing portrait and the videos) and the room the
+// visitor picked. Interview is on show until they pick one, but only a pick (a room card clicked
+// or pressed) names a room on the CTAs and sends it to sign-up. In memory only: a reload starts over.
+const DEFAULT_LANE: LaneId = 0;
+const LaneContext = createContext<{ lane: LaneId; picked: LaneId | null; pick: (lane: LaneId) => void } | null>(null);
 
 export function LaneProvider({ children }: { children: ReactNode }) {
-  const [lane, setLane] = useState<LaneId>(0);
-  return <LaneContext value={{ lane, setLane }}>{children}</LaneContext>;
+  const [picked, pick] = useState<LaneId | null>(null);
+  return <LaneContext value={{ lane: picked ?? DEFAULT_LANE, picked, pick }}>{children}</LaneContext>;
 }
 
 export function useLane() {
@@ -17,25 +21,35 @@ export function useLane() {
   return value;
 }
 
-/** "Start practicing for interviews". The four room names share one grid cell, so the button
- *  is always as wide as the longest and never moves; switching rooms crossfades the name (the old
- *  one slides up and out, the new one fades in; .cta-room in globals.css). The names on screen are
+/** The picker's and the closing's CTA. "Start practicing" until the visitor picks a room; then
+ *  "Start practicing for interviews", linking to sign-up with that room. The four room names share
+ *  one grid cell, so the button is as wide as the longest and never moves between rooms; switching
+ *  crossfades the name (the old one slides up and out, the new one fades in). The first pick opens
+ *  the cell as its name fades in (.cta-rooms in globals.css). The names on screen are
  *  CSS-generated (data-label), so the link's text for crawlers and assistive tech is only the
- *  current name, from the visually hidden copy. */
-export function CtaLabel() {
-  const { lane } = useLane();
+ *  picked name, from the visually hidden copy. */
+export function RoomCta() {
+  const { picked } = useLane();
   // Remember the room we're leaving, so its name can slide out upwards.
-  const [names, setNames] = useState<{ current: LaneId; leaving: LaneId | null }>({ current: lane, leaving: null });
-  if (names.current !== lane) setNames({ current: lane, leaving: names.current });
+  const [names, setNames] = useState<{ current: LaneId | null; leaving: LaneId | null }>({ current: picked, leaving: null });
+  if (names.current !== picked) setNames({ current: picked, leaving: names.current });
   return (
-    <>
-      Start practicing{" "}
-      <span className="cta-rooms" aria-hidden="true">
-        {LANES.map((l, i) => (
-          <span key={l.title} className="cta-room" data-state={i === lane ? "current" : i === names.leaving ? "leaving" : "idle"} data-label={`for ${l.ctaFor}`} />
-        ))}
+    <a href={CTA.url(picked ?? undefined)} className="btn-primary">
+      <span>
+        {CTA.label}
+        {CTA.namesRoom && (
+          <>
+            {/* The space only once a room is named: before that the button ends at "practicing". */}
+            {picked !== null && " "}
+            <span className="cta-rooms" data-open={picked !== null} aria-hidden="true">
+              {LANES.map((l, i) => (
+                <span key={l.slug} className="cta-room" data-state={i === picked ? "current" : i === names.leaving ? "leaving" : "idle"} data-label={`for ${l.ctaFor}`} />
+              ))}
+            </span>
+            {picked !== null && <span className="visually-hidden">for {LANES[picked].ctaFor}</span>}
+          </>
+        )}
       </span>
-      <span className="visually-hidden">for {LANES[lane].ctaFor}</span>
-    </>
+    </a>
   );
 }

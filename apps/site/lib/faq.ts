@@ -7,7 +7,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
   {
     label: "The experience",
     items: [
-      { q: "Is it a real person?", a: "No. Your counterpart is an AI-generated character that talks with you live, face to face. It's built to feel real so the pressure does too." },
+      { q: "Is it a real person?", a: "No. Every counterpart is an AI-generated character, not a real person or actor. It talks with you live, face to face, and it's built to feel real so the pressure does too." },
       { q: "What do I need?", a: "A computer with a camera and a microphone, and a recent browser. [Confirm supported browsers and devices before launch.]" },
       { q: "How long is a session?", a: "[Session length by plan. Confirm before launch.]" },
       { q: "Which rooms can I practice?", a: "Job interviews, founder pitches, sales calls and audit prep." },

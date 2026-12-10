@@ -116,6 +116,13 @@
 .faq-head{display:flex;justify-content:space-between;align-items:flex-end;gap:48px;padding-bottom:56px}
 .faq-lede{width:360px;flex:none}
 .h-faq{font-size:clamp(44px,5vw,72px)}
+/* /privacy and /terms: the policy text, at reading width (LegalPage.tsx). */
+.legal{max-width:680px;display:flex;flex-direction:column;gap:40px;font-size:16px;line-height:1.6;color:#4E545E}
+.legal h2{margin:0 0 10px;font-size:20px;font-weight:600;letter-spacing:-.01em;color:#111318}
+.legal p,.legal ul{margin:0}
+.legal p+p,.legal p+ul,.legal ul+p{margin-top:12px}
+.legal ul{padding-left:22px}
+.legal li+li{margin-top:6px}
 .faq-group{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;padding:40px 0;border-top:1px solid #E4E2DC}
 .faq-label{grid-column:span 3;padding-top:6px}
 .faq-list{grid-column:4 / span 9;display:flex;flex-direction:column;gap:12px}

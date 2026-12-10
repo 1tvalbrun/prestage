@@ -16,6 +16,7 @@ coverage/
 
 # next.js
 .next/
+.next-verify/
 out/
 
 # production
@@ -31,8 +32,9 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files
+# env files (the examples hold no values and are committed)
 .env*
+!.env.example
 
 # vercel
 .vercel
