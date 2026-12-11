@@ -1,12 +1,13 @@
-// The portrait canvas (390×844) and the boxes its moves run between.
+// The portrait canvas (390×750) and the boxes its moves run between.
+// app/shot.css copies CANVAS, HERO_FRAME and ROOM_FRAME into frameMovePortrait: change both together.
 
 export type Rect = { left: number; top: number; width: number; height: number };
 
-export const CANVAS = { width: 390, height: 844 };
+export const CANVAS = { width: 390, height: 750 };
 
 /** Valeria's frame in the hero (4:5), and once it has settled into the room. */
-export const HERO_FRAME: Rect = { left: 20, top: 318, width: 350, height: 438 };
-export const ROOM_FRAME: Rect = { left: 12, top: 84, width: 366, height: 458 };
+export const HERO_FRAME: Rect = { left: 49, top: 306, width: 292, height: 365 };
+export const ROOM_FRAME: Rect = { left: 12, top: 84, width: 366, height: 372 };
 
 /** The resume at rest after the dive's zoom-out, and the brief card it then settles into. */
 export const PAPER: Rect = { left: 16, top: 202, width: 358, height: 440 };

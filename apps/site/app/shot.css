@@ -283,11 +283,78 @@
 .room-thumb:not(.c4){animation:thumbShown linear both,thumbLift linear both;animation-timeline:--story,--story;animation-range:contain 0% contain 100%}
 @keyframes thumbShown{0%,86.5%{visibility:hidden}}
 
-/* The portrait canvas (components/shot/portrait): 390×844, scaled to fit the same way. Its pause
-   controls are counter-scaled against it, and sit in the corner of its smaller picker cards. In its
-   header only the phone header's links show (FAQ, Sign in and the CTA), at the phone sizes. */
-.shot-canvas.shot-portrait{width:390px;height:844px;margin:-422px 0 0 -195px;transform:scale(min(tan(atan2(100cqw,390px)),tan(atan2(100cqh,844px))));transform:scale(min(100cqw / 390px,100cqh / 844px))}
-.shot-portrait :is(.slot-room,.slot-picker){transform:scale(max(tan(atan2(390px,100cqw)),tan(atan2(844px,100cqh))));transform:scale(max(390px / 100cqw,844px / 100cqh))}
+/* The portrait canvas (components/shot/portrait): 390×750, scaled to fit the same way, in a stage
+   as tall as the small viewport (svh), so it doesn't jump when the browser bars collapse. Tablets
+   get it as a centred column. Its pause controls are counter-scaled against it, and sit in the
+   corner of its smaller picker cards. In its header only the phone header's links show (FAQ,
+   Sign in and the CTA), at the phone sizes. */
+.stage:has(> .shot-portrait){height:100svh!important;animation-name:letterboxPortrait}
+.shot-canvas.shot-portrait{width:390px;height:750px;margin:-375px 0 0 -195px;transform:scale(min(tan(atan2(100cqw,390px)),tan(atan2(100cqh,750px))));transform:scale(min(100cqw / 390px,100cqh / 750px))}
+.shot-portrait :is(.slot-room,.slot-picker){transform:scale(max(tan(atan2(390px,100cqw)),tan(atan2(750px,100cqh))));transform:scale(max(390px / 100cqw,750px / 100cqh))}
+
+/* Portrait beats, on the desktop's timing. The hero card (4:5) goes full bleed, then settles into the
+   room's frame. HERO_FRAME, ROOM_FRAME and the 390×750 canvas are copied from
+   components/shot/portrait/geometry.ts and must change with it. */
+.shot-portrait .frame{animation-name:frameMovePortrait}
+@keyframes frameMovePortrait{
+ 0%,3%{left:49px;top:306px;width:292px;height:365px;border-radius:20px;animation-timing-function:cubic-bezier(.65,0,.35,1)}
+ 16%{left:0px;top:0px;width:390px;height:750px;border-radius:0px;animation-timing-function:cubic-bezier(.65,0,.35,1)}
+ 30%,100%{left:12px;top:84px;width:366px;height:372px;border-radius:16px}}
+/* The dive. Each side scales about its own 30% chip (centre, top of the glyphs; room: 186.078, 319
+   at 21px; resume: 79, 508 at 14px) and carries it to the same spot (195, 300), at ×6 and ×9: the
+   same 126px type, so at the swap (56.2%) both sides show the same chip. Smaller than the desktop's
+   ×14/×21.41, which would put the "30%" wider than the canvas. The resume's y is then trimmed by
+   -5.75px, so the drawn glyphs line up (their line boxes round differently). Measured at 390×750;
+   if the room's caption or the resume's lines move, measure again. */
+.shot-portrait .room{transform-origin:186.078px 319px;animation-name:roomDivePortrait,roomShown}
+.shot-portrait .resume{transform-origin:79px 508px;animation-name:resumeInPortrait,resumeShown}
+@keyframes roomDivePortrait{
+ 0%,44%{transform:translate(0px,0px) scale(1);opacity:1;animation-timing-function:cubic-bezier(.55,0,.85,.35)}
+ 56%{transform:translate(8.922px,-19px) scale(6);opacity:1}
+ 56.2%,100%{transform:translate(8.922px,-19px) scale(6);opacity:0}}
+@keyframes resumeInPortrait{
+ 0%,56%{opacity:0;transform:translate(116px,-213.75px) scale(9)}
+ 56.2%{opacity:1;transform:translate(116px,-213.75px) scale(9);animation-timing-function:cubic-bezier(.15,.65,.35,1)}
+ 70%,100%{opacity:1;transform:translate(0px,0px) scale(1)}}
+/* The sharp stand-in for the chip (.swap-chip, PortraitShotLayers.tsx), at the swap's spot (195, 300)
+   and scale 1 from 56% to 56.2%. Its box is the room chip's box (−31.5, −2, 63×29 from its pin point)
+   ×6, placed at (195, 300); that box and these keyframes are derived from each other. Before, it
+   follows the room's chip (from ×1/6 about the room's origin); after, the resume's (to ×1/9); the
+   real chips' glyphs are hidden meanwhile. */
+.shot-portrait .swap-chip{animation:swapChip linear both,swapChipShown linear both;animation-timeline:--story,--story;animation-range:contain 0% contain 46.3636%}
+@keyframes swapChip{
+ 0%,44%{transform:translate(-8.922px,19px) scale(.166667);animation-timing-function:cubic-bezier(.55,0,.85,.35)}
+ 56%{transform:translate(0px,0px) scale(1)}
+ 56.2%{transform:translate(0px,0px) scale(1);animation-timing-function:cubic-bezier(.15,.65,.35,1)}
+ 70%,100%{transform:translate(-116px,208.639px) scale(.111111)}}
+@keyframes swapChipShown{0%,43.99%{visibility:hidden}44%,69.99%{visibility:visible}70%,100%{visibility:hidden}}
+.shot-portrait .room .cap-chip{animation-name:capChipPortrait}
+@keyframes capChipPortrait{
+ 0%,40%{background-color:rgba(255,255,255,0);color:#FFFFFF;box-shadow:0 0 0 0 #FFFFFF}
+ 43.99%{color:#0D0F13}
+ 44%,50%{background-color:#FFFFFF;color:rgba(13,15,19,0);box-shadow:0 0 0 0 #FFFFFF}
+ 56%,100%{background-color:#FFFFFF;color:rgba(13,15,19,0);box-shadow:0 0 0 90px #FFFFFF}}
+.shot-portrait .r-chip{animation-name:rChip,rChipInk}
+@keyframes rChipInk{0%,69.99%{color:rgba(13,15,19,0)}70%,100%{color:#0D0F13}}
+/* Coming out of the 30%, the resume around the chip starts white (the room's chip spread) and its
+   lines fade in as it zooms out. */
+.shot-portrait .r-veil{animation:rVeilPortrait linear both;animation-timeline:--story;animation-range:contain 0% contain 46.3636%}
+@keyframes rVeilPortrait{0%,56.2%{opacity:1}63%,100%{opacity:0}}
+/* The scene background turns white once the chip's white spread covers the canvas (55%), not at the
+   swap as on desktop: the room fades over it during the swap, and over the changing colour it tinted. */
+.shot-portrait .bg{animation-name:bgPortrait}
+@keyframes bgPortrait{0%,4%{background-color:#F5F4F0}14%{background-color:#0D0F13}54.5%{background-color:#0D0F13}55%{background-color:#FFFFFF}74%{background-color:#FFFFFF}84%,100%{background-color:#F5F4F0}}
+/* The bars: as the desktop's (letterbox), except that the room's chrome covers the whole portrait
+   canvas, so they hold its #0F1217 into the dive, and turn white as the 30% chip's white spread
+   reaches the canvas edges (beat 54.5% → 55%, measured at 390×844). */
+@keyframes letterboxPortrait{
+ 0%,1.8545%{background-color:#F5F4F0}
+ 6.4909%,8.3455%{background-color:#0D0F13}
+ 13.9091%,25.2682%{background-color:#0F1217}
+ 25.5%,34.3091%{background-color:#FFFFFF}
+ 38.9455%,56.36%{background-color:#F5F4F0}
+ 56.45%,86.5%{background-color:#0D0F13}
+ 88.5%,100%{background-color:#F5F4F0}}
 .shot-portrait .slot-picker{left:123px;top:165px}
 .shot-portrait .room-card:focus-visible::after{width:173px;height:215px;border-radius:19px}
 .shot-portrait .nav-secondary{display:none}
@@ -336,7 +403,7 @@
 
 /* Without a scroll timeline, time stands in for track progress (1s = the whole track). Beats
    1–3 end at 46.3636% of it, so they run for .463636s and hold their last frame after that. */
-:is(.bg,.hero-left,.frame,.hero-cap,.room-cap,.room-name,.rec,.chrome,.t1,.t2,.t3,.n1,.n2,.reveal,.cite,.cap-chip,.room,.resume,.r-chip,.paper,.brief-card,.e-left,.e-cta,[class^=zoom-res-],.zoom-room,.slot-room){
+:is(.bg,.hero-left,.frame,.hero-cap,.room-cap,.room-name,.rec,.chrome,.t1,.t2,.t3,.n1,.n2,.reveal,.cite,.cap-chip,.room,.resume,.r-chip,.r-veil,.swap-chip,.paper,.brief-card,.e-left,.e-cta,[class^=zoom-res-],.zoom-room,.slot-room){
  .rm-frame &{animation-duration:.463636s}
  @supports not (animation-timeline: view()){.track &{animation-duration:.463636s}}
 }

@@ -2,7 +2,7 @@ import { PortraitMedia } from "@/components/Portrait";
 import { VideoToggle } from "@/components/VideoToggle";
 import { Wordmark } from "@/components/Wordmark";
 import { INTERVIEW } from "@/lib/lanes";
-import { HERO_FRAME, ROOM_FRAME, rectStyle } from "./geometry";
+import { CANVAS, HERO_FRAME, ROOM_FRAME, rectStyle } from "./geometry";
 
 /** The portrait room: Valeria's frame (hero card → full bleed → the room's video) with the session
  *  chrome stacked around it: the top bar, then the frame, then her last turn and the live notes. */
@@ -10,7 +10,7 @@ export function PortraitRoom({ inert }: { inert: boolean }) {
   const below = ROOM_FRAME.top + ROOM_FRAME.height + 14;
   return (
     <div className="room" inert={inert} style={{ position: "absolute", inset: "0px" }}>
-      <div className="chrome" inert style={{ position: "absolute", inset: "0px", opacity: "0", transformOrigin: "195px 422px", background: "#0F1217" }}>
+      <div className="chrome" inert style={{ position: "absolute", inset: "0px", opacity: "0", transformOrigin: `${CANVAS.width / 2}px ${CANVAS.height / 2}px`, background: "#0F1217" }}>
         <div style={{ position: "absolute", left: "0px", top: "0px", width: "390px", height: "52px", boxSizing: "border-box", padding: "0 16px", display: "flex", alignItems: "center", justifyContent: "space-between", borderBottom: "1px solid #1E232B" }}>
           <Wordmark variant="dark" height={19} />
           <span style={{ height: "32px", padding: "0 12px", border: "1px solid #2A303A", borderRadius: "8px", display: "flex", alignItems: "center", color: "#D7DBE1", fontSize: "12px" }}>Leave room</span>
@@ -29,7 +29,7 @@ export function PortraitRoom({ inert }: { inert: boolean }) {
           <div className="n2" style={{ opacity: "0", display: "flex", gap: "8px", fontSize: "12px", lineHeight: "1.5", color: "#C9CED6" }}><span style={{ color: "#F2B84B", fontWeight: "600" }}>?</span><span>Have the time window ready: the resume says 90-day retention.</span></div>
         </div>
 
-        <div style={{ position: "absolute", left: "16px", right: "16px", top: "784px", height: "44px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <div style={{ position: "absolute", left: "16px", right: "16px", top: `${CANVAS.height - 60}px`, height: "44px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <span className="reveal mono" style={{ opacity: "0", fontSize: "10px", color: "#C9CED6" }}>She&apos;s AI. <span style={{ color: "#8A919C" }}>The question is real.</span></span>
           <span style={{ height: "38px", padding: "0 14px", borderRadius: "8px", background: "#E2614A", color: "#fff", display: "flex", alignItems: "center", fontSize: "13px", fontWeight: "600" }}>End session →</span>
         </div>
