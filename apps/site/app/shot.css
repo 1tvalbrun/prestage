@@ -167,34 +167,42 @@
    blue with a dot; on the others only the portrait photo is dimmed and desaturated until hovered
    (the card frame, its text, the title and caption stay at full strength: dimming the whole
    thumbnail turned the dark frame grey on the light page). Switching transitions over 300ms.
-   --card-dim and --card-lift carry the selection and are multiplied by --picker, which the scroll
-   ramps from 0 to 1 as the camera pulls back onto the page (86.5% → 98%). So during the lanes,
-   when the Audit card *is* the screen, no card is dimmed or lifted. Cards take clicks only once the
-   lanes are on screen (48.18%): before that the Audit card, at 4×, would cover the hero. */
+   --card-dim and --card-lift carry the selection; the lift, shadow and dim each scroll in from none
+   to their selection's value as the camera pulls back onto the page (86.5% → 98%). So during the
+   lanes, when the Audit card *is* the screen, no card is dimmed or lifted. (A scroll-driven
+   inherited custom property did this before, and grew WebKit's memory on every pass.) Cards take
+   clicks only once the lanes are on screen (48.18%): before that the Audit card, at 4×, would cover
+   the hero. */
 @property --card-dim{syntax:'<number>';inherits:true;initial-value:0}
 @property --card-lift{syntax:'<number>';inherits:true;initial-value:0}
-@property --picker{syntax:'<number>';inherits:true;initial-value:0}
 .room-card{
  --card-dim:1;--card-lift:0;
- transform:translateY(calc(-4px * var(--card-lift) * var(--picker)));
+ transform:translateY(0);
  transition:--card-dim .3s ease-in-out,--card-lift .3s ease-in-out;
- animation:pickerIn linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+ animation:pickerIn linear both,cardLift linear both;animation-timeline:--story,--story;animation-range:contain 0% contain 100%}
 .room-card[aria-pressed=true]{--card-dim:0;--card-lift:1}
 .room-card:hover{--card-dim:0}
-@keyframes pickerIn{0%,48.1%{--picker:0;pointer-events:none}48.18%,86.5%{--picker:0;pointer-events:auto}98%,100%{--picker:1;pointer-events:auto}}
-.room-thumb .lane-photo{filter:saturate(calc(1 - .35 * var(--card-dim) * var(--picker))) brightness(calc(1 - .1 * var(--card-dim) * var(--picker)))}
+@keyframes pickerIn{0%,48.1%{pointer-events:none}48.18%,100%{pointer-events:auto}}
+/* A margin, not a transform: an animated transform composites the Audit card, which is the whole lanes
+   screen, and Chrome then drops its subpixel text. The card keeps a still transform (.room-card): without
+   one Chrome antialiases the picker's text differently. */
+@keyframes cardLift{0%,86.5%{margin-top:0}98%,100%{margin-top:calc(-4px * var(--card-lift))}}
+@keyframes thumbLift{0%,86.5%{box-shadow:0 0 0 rgba(17,19,24,0)}98%,100%{box-shadow:0 calc(14px * var(--card-lift)) calc(34px * var(--card-lift)) rgba(17,19,24,calc(.16 * var(--card-lift)))}}
+/* The dim is a black overlay on the photo whose colour scrolls in: an animated filter or opacity
+   would be composited, and Chrome then redraws the thumbnail's small text blurred. It overhangs the
+   photo (its frame clips it) so the photo's antialiased edges are covered too. */
+.room-thumb .lane-photo::after{content:"";position:absolute;inset:-4px;pointer-events:none;animation:photoDim linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+@keyframes photoDim{0%,86.5%{background-color:rgba(0,0,0,0)}98%,100%{background-color:rgba(0,0,0,calc(.1 * var(--card-dim)))}}
 /* The identity filter is a workaround: without one on the thumbnail (whose 1440px lane screen is
    scaled to 1/4 and clipped to its rounded corners), Chrome drew a 1px grey line down the canvas's
    right edge at the picker when the videos are off. */
-.room-thumb{
- filter:saturate(1);
- box-shadow:0 calc(14px * var(--card-lift) * var(--picker)) calc(34px * var(--card-lift) * var(--picker)) rgba(17,19,24,calc(.16 * var(--card-lift) * var(--picker)))}
+.room-thumb{filter:saturate(1)}
 .room-card-title{color:#111318;transition:color .3s ease-in-out}
 .room-card[aria-pressed=true] .room-card-title{color:#2459E0}
 .room-card-dot{width:6px;height:6px;border-radius:50%;background:#2459E0;opacity:0;transition:opacity .3s ease-in-out}
 .room-card[aria-pressed=true] .room-card-dot{opacity:1}
 @media (prefers-reduced-motion: reduce){
- .room-card{transform:none}
+ .room-card{animation-name:pickerIn}
  .room-card,.room-card-title,.room-card-dot{transition:none}
 }
 /* Keyboard focus only (never on click), round like the card. */
@@ -260,9 +268,9 @@
 @keyframes lnShown2{0%,65.45%{visibility:hidden}66.82%,72.73%{visibility:visible}74.09%,100%{visibility:hidden}}
 @keyframes lnShown3{0%,72.73%{visibility:hidden}74.09%,80%{visibility:visible}81.36%,100%{visibility:hidden}}
 @keyframes lnShown4{0%,80%{visibility:hidden}81.36%,100%{visibility:visible}}
-.c4{animation:c4r linear both,c4Shown linear both;animation-timeline:--story,--story;animation-range:contain 0% contain 100%}
+.c4{animation:c4r linear both,c4Shown linear both,thumbLift linear both;animation-timeline:--story,--story,--story;animation-range:contain 0% contain 100%}
 @keyframes c4Shown{0%,48.1%{visibility:hidden}}
-.room-thumb:not(.c4){animation:thumbShown linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.room-thumb:not(.c4){animation:thumbShown linear both,thumbLift linear both;animation-timeline:--story,--story;animation-range:contain 0% contain 100%}
 @keyframes thumbShown{0%,86.5%{visibility:hidden}}
 
 /* The portrait canvas (components/shot/portrait): 390×844, scaled to fit the same way. Its pause
@@ -308,12 +316,12 @@
    (a fraction of the track). */
 @media (prefers-reduced-motion: reduce){.track{display:none}.rv{animation:none}}
 .rm-frame{position:relative;width:100%;aspect-ratio:1440/900;max-height:100vh;container-type:size;overflow:clip;animation:letterbox linear both}
-.rm-frame,.rm-frame *{animation-timeline:auto;animation-duration:1s;animation-play-state:paused;animation-delay:calc(var(--p) * -1s)}
+.rm-frame,.rm-frame *,.rm-frame .lane-photo::after{animation-timeline:auto;animation-duration:1s;animation-play-state:paused;animation-delay:calc(var(--p) * -1s)}
 
 /* Firefox and other browsers without scroll timelines: the same animations, paused, seeked
    from the scroll position by ScrollFallback.tsx. */
 @supports not (animation-timeline: view()){
- .track *,.rv{animation-duration:1s;animation-play-state:paused}
+ .track *,.track .lane-photo::after,.rv{animation-duration:1s;animation-play-state:paused}
 }
 
 /* Without a scroll timeline, time stands in for track progress (1s = the whole track). Beats

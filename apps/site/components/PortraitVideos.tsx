@@ -28,15 +28,17 @@ const MAX_DRIFT = 0.1;
 // currentTime keeps them on the same frame.
 const PLAYBACK_RATE = 1.2;
 
-type Want = "play" | "freeze" | "ready" | "off";
-type State = { want: Want; synced: boolean; busy: boolean; failed: boolean };
+type Want = "play" | "freeze" | "ready" | "still" | "off";
+// atStill: a phone picker card showing its still since it was last unselected.
+type State = { want: Want; synced: boolean; busy: boolean; failed: boolean; atStill: boolean };
 
 /**
  * Plays and pauses the counterpart videos (PortraitMedia with a playback) from the shot's scroll
  * progress, the same in browsers with scroll-driven animations and in ScrollFallback's. Rules:
  * on screen → play (the room freezes once the dive starts; on phones, only the selected picker card
- * plays); off screen → paused. Every copy of a face shows the same moment: a video that comes on
- * screen first takes its frame from the copy on screen, or from the last one that was. The pause
+ * plays and the others show their stills, with their videos released); off screen → paused. Every
+ * copy of a face shows the same moment: a video that comes on screen first takes its frame from the
+ * copy on screen, or from the last one that was (unless it is already showing its still). The pause
  * control (lib/video-pause.ts) holds every copy on its current frame; handoffs still sync.
  * Nothing loads until the page has loaded and the hero still has painted. With reduced motion,
  * Save-Data, refused autoplay or a failed video, the stills stay.
@@ -67,7 +69,10 @@ export function PortraitVideos() {
     const face = (video: HTMLVideoElement) => video.dataset.face ?? "";
     const state = (video: HTMLVideoElement) => {
       let s = states.get(video);
-      if (!s) states.set(video, (s = { want: "off", synced: false, busy: false, failed: false }));
+      if (!s) {
+        states.set(video, (s = { want: "off", synced: false, busy: false, failed: false, atStill: false }));
+        video.addEventListener("ended", () => state(video).want === "still" && release(video));
+      }
       return s;
     };
     const sameFace = (video: HTMLVideoElement) => videos().filter((other) => other !== video && face(other) === face(video) && !state(other).failed);
@@ -91,6 +96,7 @@ export function PortraitVideos() {
     };
     const play = (video: HTMLVideoElement) => {
       video.muted = true;
+      video.loop = true;
       setRate(video);
       video.play().catch((error: DOMException) => {
         if (error.name === "NotAllowedError") stopAll(); // autoplay refused, e.g. iOS Low Power Mode
@@ -116,7 +122,7 @@ export function PortraitVideos() {
       if (progress >= from && (progress < to || to === 1)) {
         if (role === "room" && progress >= DIVE_START) return "freeze";
         const pickerCard = role === "picker" || (role === "lane" && lane === 3 && progress >= PICKER[3][0]);
-        if (pickerCard && !desktop.matches && selectedLane.current !== lane) return "freeze";
+        if (pickerCard && !desktop.matches && selectedLane.current !== lane) return "still";
         return "play";
       }
       return progress >= from - NEAR && progress < to + NEAR ? "ready" : "off";
@@ -166,7 +172,10 @@ export function PortraitVideos() {
       const onScreen = others.filter((other) => state(other).want === "play" || state(other).want === "freeze");
       const last = lastOnScreen.get(face(video));
       const lastUsable = last && last !== video && last.isConnected && !state(last).failed && last.readyState >= HTMLMediaElement.HAVE_METADATA;
-      const source = onScreen.find((other) => !other.paused) ?? onScreen[0] ?? (lastUsable ? last : undefined);
+      // A newly selected picker card starts from its still (the video's first frame): taking another
+      // copy's moment would make it jump.
+      const source = s.atStill ? undefined : (onScreen.find((other) => !other.paused) ?? onScreen[0] ?? (lastUsable ? last : undefined));
+      s.atStill = false;
       const ok = await loaded(video);
       setRate(video);
       if (!ok) {
@@ -190,6 +199,18 @@ export function PortraitVideos() {
       schedule();
     };
 
+    // Back to the still, letting the video's decoder go. A playing copy first runs on to the end of its
+    // loop, which is seamless and so ends on the still: nothing jumps ("ended" brings it back here).
+    const release = (video: HTMLVideoElement) => {
+      if (video.readyState === HTMLMediaElement.HAVE_NOTHING) return;
+      if (!video.paused) {
+        video.loop = false;
+        return;
+      }
+      state(video).synced = false;
+      toStill(video);
+    };
+
     const drifted = (video: HTMLVideoElement) => {
       if (state(video).want !== "ready" || video.paused || !video.duration) return false;
       const leader = sameFace(video).find((other) => state(other).want === "play" && state(other).synced && !other.paused);
@@ -210,6 +231,9 @@ export function PortraitVideos() {
         if (s.want === "off") {
           if (s.synced) video.pause();
           s.synced = false;
+        } else if (s.want === "still") {
+          s.atStill = true;
+          release(video);
         } else if (!s.synced || drifted(video)) {
           s.synced = false;
           void sync(video);
