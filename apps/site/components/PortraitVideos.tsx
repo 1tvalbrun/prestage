@@ -40,8 +40,8 @@ type State = { want: Want; synced: boolean; busy: boolean; failed: boolean; atSt
  * copy of a face shows the same moment: a video that comes on screen first takes its frame from the
  * copy on screen, or from the last one that was (unless it is already showing its still). The pause
  * control (lib/video-pause.ts) holds every copy on its current frame; handoffs still sync.
- * Nothing loads until the page has loaded and the hero still has painted. With reduced motion,
- * Save-Data, refused autoplay or a failed video, the stills stay.
+ * Nothing loads until the hero still has painted, and only the hero's video until the page has
+ * loaded. With reduced motion, Save-Data, refused autoplay or a failed video, the stills stay.
  */
 export function PortraitVideos() {
   const { lane } = useLane();
@@ -61,7 +61,8 @@ export function PortraitVideos() {
     const desktop = matchMedia("(min-width: 768px)");
     const states = new WeakMap<HTMLVideoElement, State>();
     const lastOnScreen = new Map<string, HTMLVideoElement>(); // per face
-    let started = false;
+    let started = false; // the hero's video may load
+    let allStarted = false; // every video may
     let stopped = false;
     let frame = 0;
 
@@ -233,7 +234,7 @@ export function PortraitVideos() {
       frame = 0;
       if (!started || stopped) return;
       const progress = trackProgress(track);
-      const all = videos().filter((video) => !state(video).failed);
+      const all = videos().filter((video) => !state(video).failed && (allStarted || video.dataset.playback === "room"));
       for (const video of all) state(video).want = wantFor(video, progress);
       for (const video of all) {
         const s = state(video);
@@ -265,14 +266,17 @@ export function PortraitVideos() {
     requestUpdate.current = schedule;
 
     const start = async () => {
-      // Nothing loads until the page has loaded and the hero still (the LCP image) has painted.
-      if (document.readyState !== "complete") await new Promise((resolve) => addEventListener("load", resolve, { once: true }));
+      // The hero's video loads once its still (the LCP image) has painted; the others once the page
+      // has loaded as well.
       const heroStill = document.querySelector<HTMLImageElement>('video[data-playback="room"] + .portrait-still');
       await heroStill?.decode().catch(() => {});
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       if (stopped) return;
       started = true;
       setVideosAvailable(true);
+      schedule();
+      if (document.readyState !== "complete") await new Promise((resolve) => addEventListener("load", resolve, { once: true }));
+      allStarted = true;
       schedule();
     };
     const onMotionChange = () => reducedMotion.matches && stopAll();

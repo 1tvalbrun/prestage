@@ -226,6 +226,7 @@
    40–44%), and the picker once the camera has settled (98%). Never mid-zoom. */
 .video-toggle-slot{position:absolute;width:44px;height:44px;transform-origin:100% 100%}
 .slot-room,.slot-how,.slot-closing{right:0;bottom:0}
+@media (max-width:767px){.slot-room{display:none}} /* phones: the hero's control would sit over the caption */
 .slot-picker{left:130px;top:155px} /* a card's portrait corner (its lane screen frame at 1/4: 174, 199) */
 /* The picker's control sits in .room-overlay, drawn after the camera's world rather than inside it:
    inside, its scroll animation made Chrome promote every later card to a layer rastered at the
