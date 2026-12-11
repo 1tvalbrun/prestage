@@ -3,8 +3,7 @@ import type { LaneId } from "@/lib/lanes";
 import type { Portrait } from "@/lib/portraits";
 
 /** How a still loads: the hero is "high"; the other portraits in the shot are "low"; portraits
- *  below the shot are lazy. Nothing set: the browser's default. These apply to the still <img> only:
- *  a video's poster takes neither, so the hero's poster is preloaded at high priority in page.tsx. */
+ *  below the shot are lazy. Nothing set: the browser's default. */
 export type PortraitLoading = { fetchPriority?: "high" | "low"; loading?: "lazy" };
 
 /** The moment a placement belongs to. A counterpart with a video plays it there (PortraitVideos.tsx
@@ -12,8 +11,9 @@ export type PortraitLoading = { fetchPriority?: "high" | "low"; loading?: "lazy"
 export type Playback = { role: "room" | "brief" | "how" | "closing" } | { role: "lane" | "picker"; lane: LaneId };
 
 /** Fills its positioned, overflow-clipped parent with the portrait's crop: the still, or the
- *  counterpart's idle loop with the still as its poster. The video loads nothing until
- *  PortraitVideos.tsx starts it, so the still is always what paints first. */
+ *  counterpart's idle loop under the still. The video loads nothing until PortraitVideos.tsx starts
+ *  it, and the still hides only once the video has drawn a frame (.portrait-still in globals.css).
+ *  Not a poster: iOS drops a poster when playback starts, before the first frame is drawn. */
 export function PortraitMedia({ portrait, alt = "", fetchPriority, loading, playback }: { portrait: Portrait; alt?: string; playback?: Playback } & PortraitLoading) {
   const style: CSSProperties = {
     position: "absolute",
@@ -27,22 +27,24 @@ export function PortraitMedia({ portrait, alt = "", fetchPriority, loading, play
   };
   if (!portrait.video || !playback) return <img src={portrait.src} alt={alt} fetchPriority={fetchPriority} loading={loading} style={style} />;
   return (
-    <video
-      poster={portrait.src}
-      muted
-      playsInline
-      loop
-      preload="none"
-      data-playback={playback.role}
-      data-lane={"lane" in playback ? playback.lane : undefined}
-      data-face={portrait.src}
-      {...(alt ? { role: "img", "aria-label": alt } : { "aria-hidden": true })}
-      style={style}
-    >
-      {portrait.video.map((source) => (
-        <source key={source.src} src={source.src} type={source.type} media={source.media} />
-      ))}
-    </video>
+    <>
+      <video
+        muted
+        playsInline
+        loop
+        preload="none"
+        data-playback={playback.role}
+        data-lane={"lane" in playback ? playback.lane : undefined}
+        data-face={portrait.src}
+        aria-hidden="true"
+        style={style}
+      >
+        {portrait.video.map((source) => (
+          <source key={source.src} src={source.src} type={source.type} media={source.media} />
+        ))}
+      </video>
+      <img className="portrait-still" src={portrait.src} alt={alt} fetchPriority={fetchPriority} loading={loading} style={style} />
+    </>
   );
 }
 

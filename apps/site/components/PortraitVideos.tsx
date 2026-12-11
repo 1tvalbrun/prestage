@@ -72,14 +72,24 @@ export function PortraitVideos() {
       if (!s) {
         states.set(video, (s = { want: "off", synced: false, busy: false, failed: false, atStill: false }));
         video.addEventListener("ended", () => state(video).want === "still" && release(video));
+        video.addEventListener("playing", markFrame);
+        video.addEventListener("seeked", markFrame);
       }
       return s;
     };
     const sameFace = (video: HTMLVideoElement) => videos().filter((other) => other !== video && face(other) === face(video) && !state(other).failed);
 
-    // Back to the stills: load() rewinds the element and shows its poster until playback starts
-    // (Chrome may still reload a cached file, but the poster stays up).
+    // data-frame: the video has drawn a frame, so the still over it (PortraitMedia) can fade out. Not on
+    // "playing" or readiness alone: iOS clears the picture as playback starts, before the first frame.
+    const markFrame = (event: Event) => {
+      const video = event.currentTarget as HTMLVideoElement;
+      const mark = () => (video.dataset.frame = "");
+      if ("requestVideoFrameCallback" in video) video.requestVideoFrameCallback(mark);
+      else requestAnimationFrame(mark);
+    };
+    // Back to the stills: load() empties the element, and the still over it shows again at once.
     const toStill = (video: HTMLVideoElement) => {
+      delete video.dataset.frame;
       video.pause();
       video.preload = "none";
       video.load();
@@ -257,12 +267,8 @@ export function PortraitVideos() {
     const start = async () => {
       // Nothing loads until the page has loaded and the hero still (the LCP image) has painted.
       if (document.readyState !== "complete") await new Promise((resolve) => addEventListener("load", resolve, { once: true }));
-      const hero = document.querySelector<HTMLVideoElement>('video[data-playback="room"]');
-      if (hero?.poster) {
-        const still = new Image();
-        still.src = hero.poster;
-        await still.decode().catch(() => {});
-      }
+      const heroStill = document.querySelector<HTMLImageElement>('video[data-playback="room"] + .portrait-still');
+      await heroStill?.decode().catch(() => {});
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       if (stopped) return;
       started = true;
