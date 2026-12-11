@@ -1,0 +1,25 @@
+// The portrait canvas (390×844) and the boxes its moves run between.
+
+export type Rect = { left: number; top: number; width: number; height: number };
+
+export const CANVAS = { width: 390, height: 844 };
+
+/** Valeria's frame in the hero (4:5), and once it has settled into the room. */
+export const HERO_FRAME: Rect = { left: 20, top: 318, width: 350, height: 438 };
+export const ROOM_FRAME: Rect = { left: 12, top: 84, width: 366, height: 458 };
+
+/** The resume at rest after the dive's zoom-out, and the brief card it then settles into. */
+export const PAPER: Rect = { left: 16, top: 202, width: 358, height: 440 };
+export const BRIEF_CARD: Rect = { left: 20, top: 304, width: 350, height: 520 };
+
+/** The lane screen's portrait (about 4:5). A picker card shows just this part of its lane screen. */
+export const LANE_FRAME: Rect = { left: 28, top: 20, width: 334, height: 418 };
+
+/** A picker card's thumbnail, and the scale its lane screen is drawn at to fill it. Half size, with
+ *  even offsets, so every layer of the camera move lands on whole pixels: at fractional offsets the
+ *  live card's frame sat a pixel off the avatar circle it grows from, and drew softer. */
+export const CARD_THUMB = { width: 167, height: 209 };
+export const CARD_SCALE = CARD_THUMB.width / LANE_FRAME.width;
+
+export const px = (n: number) => `${n}px`;
+export const rectStyle = ({ left, top, width, height }: Rect) => ({ left: px(left), top: px(top), width: px(width), height: px(height) });

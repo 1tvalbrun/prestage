@@ -129,10 +129,13 @@
 /* ---- Production additions ---- */
 
 /* The fixed 1440×900 canvas, scaled to fit and centred in its container (the sticky stage,
-   or a still frame). tan(atan2(a, b)) is a/b as a plain number, so the scale is pure CSS and
-   right from the first paint. Clipped so nothing outside the frame (the zoomed world, the
-   scaled resume) shows in the letterbox. */
-.shot-canvas{position:absolute;left:50%;top:50%;width:1440px;height:900px;margin:-450px 0 0 -720px;overflow:clip;transform:scale(min(tan(atan2(100cqw,1440px)),tan(atan2(100cqh,900px))))}
+   or a still frame). The scale is pure CSS, so it is right from the first paint: a/b as a plain
+   number, written as length division where the browser supports it. Browsers without it drop
+   that declaration and use tan(atan2(a, b)) above it, which is the same number. WebKit (Safari
+   and every iOS browser) must get the division: it takes atan2's degrees for radians when an
+   argument is a relative length (cqw, vw, em), which mirrored the canvas at -8.3x. Clipped so
+   nothing outside the frame (the zoomed world, the scaled resume) shows in the letterbox. */
+.shot-canvas{position:absolute;left:50%;top:50%;width:1440px;height:900px;margin:-450px 0 0 -720px;overflow:clip;transform:scale(min(tan(atan2(100cqw,1440px)),tan(atan2(100cqh,900px))));transform:scale(min(100cqw / 1440px,100cqh / 900px))}
 
 /* Behind the lanes, .bg would stay light (its keyframes end at the brief card). It is never seen
    there except through the canvas clip's anti-aliased edge pixel, where it drew a light 1px line
@@ -223,11 +226,54 @@
 .room-overlay{transition:transform .3s ease-in-out}
 .room-overlay[data-lifted=true]{transform:translateY(-4px)}
 .video-toggle{pointer-events:auto} /* .lanes takes no clicks; hidden controls aren't hit-testable */
-.slot-room,.slot-picker{transform:scale(max(tan(atan2(1440px,100cqw)),tan(atan2(900px,100cqh))))}
+.slot-room,.slot-picker{transform:scale(max(tan(atan2(1440px,100cqw)),tan(atan2(900px,100cqh))));transform:scale(max(1440px / 100cqw,900px / 100cqh))}
 .slot-room{animation:ctlRoom linear both;animation-timeline:--story;animation-range:contain 0% contain 46.3636%}
 .slot-picker{animation:ctlPicker linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
 @keyframes ctlRoom{0%,3%{opacity:1;visibility:visible}5%,24%{opacity:0;visibility:hidden}30%,40%{opacity:1;visibility:visible}44%,100%{opacity:0;visibility:hidden}}
 @keyframes ctlPicker{0%,98%{opacity:0;visibility:hidden}100%{opacity:1;visibility:visible}}
+
+/* Layers that can't be seen are hidden too, not just transparent, so the browser lets their
+   backing go. WebKit keeps a backing for every composited layer at the device scale times its
+   CSS size, whatever the canvas scale, so on a phone each of these held tens of MB while
+   invisible (with the four 1700px lane photos at the end of the grow, enough to crash an
+   iPhone). Visibility only flips where opacity is already 0. Nothing here holds a link: the
+   brief's CTAs stay reachable from the keyboard.
+   - the resume and brief card: before the dive's swap (local 56% = 25.9636% of the track)
+     and after the circle has filled the frame (.escene's fade, 56.55%)
+   - the room: after the swap (local 56.2%); its chrome until it fades in (local 18%)
+   - each lane photo in the Audit card outside its own lane
+   - the picker thumbnails while the picker is transparent (until 48.1%), and the three static
+     ones until the camera starts pulling back (86.5%): until then it frames the Audit card
+     and they are off the canvas. The cards themselves, which hold the links, stay visible. */
+.resume{animation:resumeIn linear both,resumeShown linear both;animation-timeline:--story,--story;animation-range:contain 0% contain 46.3636%,contain 0% contain 100%}
+@keyframes resumeShown{0%,25.9636%{visibility:hidden}26.0563%,56.36%{visibility:visible}56.55%,100%{visibility:hidden}}
+.room{animation:roomDive linear both,roomShown linear both;animation-timeline:--story,--story;animation-range:contain 0% contain 46.3636%}
+@keyframes roomShown{56.2%,100%{visibility:hidden}}
+.chrome{animation:chromeIn linear both,chromeShown linear both;animation-timeline:--story,--story;animation-range:contain 0% contain 46.3636%}
+@keyframes chromeShown{0%,18%{visibility:hidden}}
+.lane-photo.ln1{animation:ln1 linear both,lnShown1 linear both;animation-timeline:--story,--story;animation-range:contain 0% contain 100%}
+.lane-photo.ln2{animation:ln2 linear both,lnShown2 linear both;animation-timeline:--story,--story;animation-range:contain 0% contain 100%}
+.lane-photo.ln3{animation:ln3 linear both,lnShown3 linear both;animation-timeline:--story,--story;animation-range:contain 0% contain 100%}
+.lane-photo.ln4{animation:ln4 linear both,lnShown4 linear both;animation-timeline:--story,--story;animation-range:contain 0% contain 100%}
+@keyframes lnShown1{66.82%,100%{visibility:hidden}}
+@keyframes lnShown2{0%,65.45%{visibility:hidden}66.82%,72.73%{visibility:visible}74.09%,100%{visibility:hidden}}
+@keyframes lnShown3{0%,72.73%{visibility:hidden}74.09%,80%{visibility:visible}81.36%,100%{visibility:hidden}}
+@keyframes lnShown4{0%,80%{visibility:hidden}81.36%,100%{visibility:visible}}
+.c4{animation:c4r linear both,c4Shown linear both;animation-timeline:--story,--story;animation-range:contain 0% contain 100%}
+@keyframes c4Shown{0%,48.1%{visibility:hidden}}
+.room-thumb:not(.c4){animation:thumbShown linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+@keyframes thumbShown{0%,86.5%{visibility:hidden}}
+
+/* The portrait canvas (components/shot/portrait): 390×844, scaled to fit the same way. Its pause
+   controls are counter-scaled against it, and sit in the corner of its smaller picker cards. In its
+   header only the phone header's links show (FAQ, Sign in and the CTA), at the phone sizes. */
+.shot-canvas.shot-portrait{width:390px;height:844px;margin:-422px 0 0 -195px;transform:scale(min(tan(atan2(100cqw,390px)),tan(atan2(100cqh,844px))));transform:scale(min(100cqw / 390px,100cqh / 844px))}
+.shot-portrait :is(.slot-room,.slot-picker){transform:scale(max(tan(atan2(390px,100cqw)),tan(atan2(844px,100cqh))));transform:scale(max(390px / 100cqw,844px / 100cqh))}
+.shot-portrait .slot-picker{left:123px;top:165px}
+.shot-portrait .room-card:focus-visible::after{width:173px;height:215px;border-radius:19px}
+.shot-portrait .nav-secondary{display:none}
+.shot-portrait .nav-cta{padding:0 12px;font-size:13px}
+.shot-portrait .picker-foot .btn-primary{height:48px;padding:0 20px;font-size:15px;white-space:nowrap}
 
 /* The zoom overlays are off unless layout.tsx's gate allowed them (wide viewport, enough memory).
    display:none also keeps their animations from being created, so the Firefox fallback skips them. */
@@ -274,4 +320,9 @@
 :is(.bg,.hero-left,.frame,.hero-cap,.room-cap,.room-name,.rec,.chrome,.t1,.t2,.t3,.n1,.n2,.reveal,.cite,.cap-chip,.room,.resume,.r-chip,.paper,.brief-card,.e-left,.e-cta,[class^=zoom-res-],.zoom-room,.slot-room){
  .rm-frame &{animation-duration:.463636s}
  @supports not (animation-timeline: view()){.track &{animation-duration:.463636s}}
+}
+/* .resume's second animation (resumeShown) runs over the whole track. */
+.resume{
+ .rm-frame &{animation-duration:.463636s,1s}
+ @supports not (animation-timeline: view()){.track &{animation-duration:.463636s,1s}}
 }
