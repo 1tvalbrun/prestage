@@ -4,12 +4,12 @@ import { PortraitHero } from "./PortraitHero";
 import { PortraitLanes } from "./PortraitLanes";
 import { PortraitRoom } from "./PortraitRoom";
 
-/** Every layer of the 390×750 portrait canvas: the same beats as the desktop's ShotLayers, stacked for portrait screens. */
+/** Every layer of the portrait canvas: the same beats as the desktop's ShotLayers, stacked for portrait screens. */
 export function PortraitShotLayers({ interactive }: { interactive: InteractiveLayer }) {
   const inert = (layer: InteractiveLayer) => interactive !== "all" && interactive !== layer;
   return (
     <>
-      <div className="bg" style={{ position: "absolute", inset: "0px", background: "#F5F4F0" }}><div className="bg-lanes" style={{ position: "absolute", inset: "0px" }}></div></div>
+      <div className="bg" style={{ position: "absolute", inset: "0 calc(-1 * var(--bleed))", background: "#F5F4F0" }}><div className="bg-lanes" style={{ position: "absolute", inset: "0px" }}></div></div>
       <PortraitRoom inert={inert("hero")} />
       <PortraitHero inert={inert("hero")} />
       <PortraitBrief inert={inert("brief")} />

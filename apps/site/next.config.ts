@@ -43,6 +43,9 @@ export default function config(phase: string): NextConfig {
     ...(dev ? [] : [{ key: "Content-Security-Policy-Report-Only", value: CSP_SCRIPTS_REPORT_ONLY }]),
   ];
   return {
+    // The dev server serves its scripts only to its own host; this lets a phone on the local
+    // network open it by the machine's address. The dev server only.
+    allowedDevOrigins: ["192.168.*.*", "172.20.*.*"],
     async headers() {
       return [{ source: "/:path*", headers: securityHeaders }];
     },

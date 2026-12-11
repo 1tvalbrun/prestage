@@ -1,17 +1,18 @@
 import { PortraitCircle } from "@/components/Portrait";
 import { INTERVIEW } from "@/lib/lanes";
 import { CTA } from "@/lib/links";
-import { BRIEF_CARD, PAPER, rectStyle } from "./geometry";
+import { BRIEF_CARD, PAPER, rectStyle, withSpare } from "./geometry";
 
 const BUTTON = { height: "44px", padding: "0 14px", fontSize: "14px", borderRadius: "10px" } as const;
 
 /** "Before the first question", stacked: the copy on top, the brief card (with the resume the dive
- *  came out of) full width below. */
+ *  came out of, shrunk into it: paperMovePortrait) full width below. A taller screen's spare height
+ *  goes a third above the copy, a third between the copy and the card, and a third below the card. */
 export function PortraitBrief({ inert }: { inert: boolean }) {
   return (
     <div className="escene" inert={inert} style={{ position: "absolute", inset: "0px" }}>
       <div className="resume" style={{ position: "absolute", inset: "0px", opacity: "0" }}>
-        <div className="brief-card" style={{ opacity: "0", position: "absolute", ...rectStyle(BRIEF_CARD), boxSizing: "border-box", borderRadius: "16px", background: "#FFFFFF", border: "1px solid #E4E2DC", boxShadow: "0 20px 60px rgba(17,19,24,.08)" }}>
+        <div className="brief-card" style={{ opacity: "0", position: "absolute", ...rectStyle(BRIEF_CARD), top: withSpare(BRIEF_CARD.top, 2 / 3), boxSizing: "border-box", borderRadius: "16px", background: "#FFFFFF", border: "1px solid #E4E2DC", boxShadow: "0 20px 60px rgba(17,19,24,.08)" }}>
           <div style={{ position: "absolute", left: "20px", right: "20px", top: "16px", height: "36px", display: "flex", alignItems: "center", gap: "12px" }}>
             <PortraitCircle portrait={INTERVIEW.counterpart.portrait} size={32} playback={{ role: "brief" }} />
             <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
@@ -32,7 +33,7 @@ export function PortraitBrief({ inert }: { inert: boolean }) {
         </div>
       </div>
 
-      <div className="e-left" data-shot-at="0.47" style={{ opacity: "0", position: "absolute", left: "20px", top: "26px", width: "350px", display: "flex", flexDirection: "column", gap: "12px" }}>
+      <div className="e-left" data-shot-at="0.47" style={{ opacity: "0", position: "absolute", left: "20px", top: withSpare(26, 1 / 3), width: "350px", display: "flex", flexDirection: "column", gap: "12px" }}>
         <div className="mono" style={{ fontSize: "10px", color: "#6B7079" }}>Before the first question</div>
         <h2 className="serif" style={{ margin: "0", fontSize: "30px", lineHeight: "1.08", fontWeight: "400", letterSpacing: "-0.015em", textWrap: "balance", color: "#111318" }}>Your counterpart only asks what your materials can back up.</h2>
         <p style={{ margin: "0", fontSize: "15px", lineHeight: "1.5", color: "#4E545E" }}>Upload your resume and the job description. It reads everything before the first question, and every question traces back to a line you gave it.</p>

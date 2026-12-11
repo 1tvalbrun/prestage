@@ -4,9 +4,10 @@ import { LANES, type Lane, type LaneId } from "@/lib/lanes";
 import { HERO_PORTRAIT, type Portrait } from "@/lib/portraits";
 import { CANVAS, CARD_SCALE, LANE_FRAME, px, rectStyle } from "./geometry";
 
-// The portrait lane screen: a 390×844 screen with the portrait (4:5) on top, then the tabs, the
-// question and the document it cites. A picker card draws it at CARD_SCALE, offset so the card
-// shows just the portrait; the live Audit card stacks all four lanes and swaps them (.ln1–.ln4,
+// The portrait lane screen: a screen the size of the smallest canvas (CANVAS) with the portrait (4:5)
+// on top, then the tabs, the question and the document's first three lines, the third being the one
+// it cites. The live one is drawn at 1:1 on the canvas (worldCamPortrait in shot.css), centred in
+// its height. A picker card draws it at CARD_SCALE, offset so the card shows just the portrait; the live Audit card stacks all four lanes and swaps them (.ln1–.ln4,
 // .li1–.li4 in shot.css), like the desktop's LiveLaneScreen.
 
 const priorityFor = (portrait: Portrait) => (portrait === HERO_PORTRAIT ? undefined : "low");
@@ -19,14 +20,14 @@ const LIVE_FRAME: CSSProperties = { ...FRAME, background: "none" };
 const FILL: CSSProperties = { position: "absolute", inset: "0px" };
 const SHADE: CSSProperties = { position: "absolute", left: "0px", right: "0px", bottom: "0px", height: "40%", background: "linear-gradient(to top, rgba(10,11,14,.7), rgba(10,11,14,0))" };
 const NAMEPLATE_BOX: CSSProperties = { position: "absolute", left: "20px", right: "20px", bottom: "20px", height: "26px" };
-const COLUMN: CSSProperties = { position: "absolute", left: px(LANE_FRAME.left), top: px(LANE_FRAME.top + LANE_FRAME.height + 22), width: px(LANE_FRAME.width), height: "362px" };
+const COLUMN: CSSProperties = { position: "absolute", left: px(LANE_FRAME.left), top: px(LANE_FRAME.top + LANE_FRAME.height + 22), width: px(LANE_FRAME.width), height: "274px" };
 const TAB: CSSProperties = { paddingBottom: "6px", borderBottom: "2px solid transparent", color: "#5B6470" };
 const TAB_ACTIVE: CSSProperties = { paddingBottom: "6px", borderBottom: "2px solid #FFFFFF", color: "#FFFFFF" };
-const READ_BOX: CSSProperties = { position: "absolute", left: "0px", top: "36px", width: px(LANE_FRAME.width), height: "16px" };
-const QUESTION_BOX: CSSProperties = { position: "absolute", left: "0px", top: "58px", width: px(LANE_FRAME.width), height: "100px" };
-const DOC: CSSProperties = { position: "absolute", left: "0px", top: "170px", width: px(LANE_FRAME.width), height: "184px", borderRadius: "12px", background: "#FFFFFF", overflow: "hidden", fontSize: "12.5px", lineHeight: "22px" };
-// Five of the document's six lines; the third is the one the question cites.
-const LINE_TOPS = [62, 86, 114, 142, 164];
+const READ_BOX: CSSProperties = { position: "absolute", left: "0px", top: "28px", width: px(LANE_FRAME.width), height: "16px" };
+const QUESTION_BOX: CSSProperties = { position: "absolute", left: "0px", top: "46px", width: px(LANE_FRAME.width), height: "78px" };
+const DOC: CSSProperties = { position: "absolute", left: "0px", top: "132px", width: px(LANE_FRAME.width), height: "142px", borderRadius: "12px", background: "#FFFFFF", overflow: "hidden", fontSize: "12.5px", lineHeight: "22px" };
+// Three of the document's six lines; the third is the one the question cites.
+const LINE_TOPS = [62, 86, 114];
 
 const hiddenUnlessFirst = (i: number): CSSProperties => (i === 0 ? {} : { opacity: "0" });
 
