@@ -225,6 +225,7 @@
    so card coordinates hold, and lifts 4px with its card like .room-card. */
 .room-overlay{transition:transform .3s ease-in-out}
 .room-overlay[data-lifted=true]{transform:translateY(-4px)}
+@media (max-width:767px){.room-overlay:not([data-lifted=true]) .slot-picker{display:none}} /* phones play only the selected card (PortraitVideos.tsx) */
 .video-toggle{pointer-events:auto} /* .lanes takes no clicks; hidden controls aren't hit-testable */
 .slot-room,.slot-picker{transform:scale(max(tan(atan2(1440px,100cqw)),tan(atan2(900px,100cqh))));transform:scale(max(1440px / 100cqw,900px / 100cqh))}
 .slot-room{animation:ctlRoom linear both;animation-timeline:--story;animation-range:contain 0% contain 46.3636%}

@@ -143,6 +143,9 @@ export function PortraitVideos() {
           video.preload = "auto";
           video.load();
         }
+        // iOS can stop preloading at the metadata until playback is asked for, so loadeddata would never
+        // come. A muted inline play() is allowed and loads the first frame; sync() pauses it again once it's in.
+        play(video);
       });
     const seek = (video: HTMLVideoElement, time: number) =>
       new Promise<void>((resolve) => {
@@ -172,6 +175,7 @@ export function PortraitVideos() {
         toStill(video);
         return;
       }
+      video.pause(); // loaded() may have started it; apply() below decides whether it plays
       // A playing source is held for the seek, then it and this copy start in the same frame.
       const holdSource = !!source && !stopped && !source.paused;
       if (source && !stopped) {
