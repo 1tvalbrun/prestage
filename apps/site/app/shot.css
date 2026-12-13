@@ -362,27 +362,27 @@
    circle in the brief card's header (41, 323 + two thirds of the spare height; 32px) until the circle
    is 1100px across, centred on the canvas, enough to cover it with the bars hidden at every size;
    meanwhile the lane frame, drawn over the circle from the swap (lanesIn, 48.18%), grows the same
-   way, then settles into its place in the live lane screen (LANE_FRAME). The camera shows that
-   screen at 1:1, centred in the canvas's height: the Audit card (203, 466) holds it at CARD_SCALE
-   (.5), offset by LANE_FRAME × CARD_SCALE (14, 10). The lframe keyframes are in that screen's
-   coordinates (the canvas's, less half the spare height). These numbers are copied from
-   components/shot/portrait/geometry.ts (see its note) and must change with it. */
+   way, then settles into its place in the live lane screen (LANE_FRAME, a third of the spare height
+   down). The camera shows that screen at 1:1, so its coordinates are the canvas's: the Audit card
+   (206, 438 + three fifths of the spare height) holds it at CARD_SCALE (.4), offset by LANE_FRAME ×
+   CARD_SCALE. These numbers are copied from components/shot/portrait/geometry.ts and PortraitLanes.tsx
+   (see geometry.ts's note) and must change with them. */
 .shot-portrait .escene{transform-origin:57px calc(339px + var(--spare) * 2 / 3);animation-name:escenePortrait}
 @keyframes escenePortrait{0%,48.18%{transform:translate(0px,0px) scale(1);opacity:1;animation-timing-function:cubic-bezier(.55,0,.85,.35)}56.36%{transform:translate(138px,calc(36px - var(--spare) / 6)) scale(34.375);opacity:1}56.55%,100%{transform:translate(138px,calc(36px - var(--spare) / 6)) scale(34.375);opacity:0}}
 .shot-portrait .lframe{animation-name:lframePortrait}
 @keyframes lframePortrait{
- 0%,48.18%{left:41px;top:calc(323px + var(--spare) / 6);width:32px;height:32px;border-radius:16px;animation-timing-function:cubic-bezier(.55,0,.85,.35)}
- 56.36%{left:-355px;top:-175px;width:1100px;height:1100px;border-radius:550px;animation-timing-function:cubic-bezier(.2,.7,.3,1)}
- 59.09%,100%{left:28px;top:20px;width:334px;height:418px;border-radius:18px}}
+ 0%,48.18%{left:41px;top:calc(323px + var(--spare) * 2 / 3);width:32px;height:32px;border-radius:16px;animation-timing-function:cubic-bezier(.55,0,.85,.35)}
+ 56.36%{left:-355px;top:calc(-175px + var(--spare) / 2);width:1100px;height:1100px;border-radius:550px;animation-timing-function:cubic-bezier(.2,.7,.3,1)}
+ 59.09%,100%{left:30px;top:calc(20px + var(--spare) / 3);width:330px;height:410px;border-radius:18px}}
 .shot-portrait .world{animation-name:worldCamPortrait,worldBg}
-@keyframes worldCamPortrait{0%,86.5%{transform:translate(-378px,calc(var(--spare) / 2 - 912px)) scale(2);animation-timing-function:cubic-bezier(.65,0,.35,1)}98%,100%{transform:translate(0px,0px) scale(1)}}
+@keyframes worldCamPortrait{0%,86.5%{transform:translate(-485px,calc(-1075px - var(--spare) * 7 / 6)) scale(2.5);animation-timing-function:cubic-bezier(.65,0,.35,1)}98%,100%{transform:translate(0px,0px) scale(1)}}
 /* The camera shows the whole live lane screen, not just the Audit card's thumbnail: the card clips
    to that screen (LANE_FRAME × CARD_SCALE around the thumbnail) until the pull-back narrows it to
    the card. The card's title and caption lie inside the screen, under it once it is dark (.lstage,
    56.45%); the rest of the picker shows around it, so it stays hidden until the pull-back. */
 .shot-portrait .c4{animation-name:c4r,c4Shown,thumbLift,c4ClipPortrait}
 /* Then back to clipping by overflow, so the clip doesn't cut the card's lift shadow (thumbLift). */
-@keyframes c4ClipPortrait{0%,86.5%{overflow:visible;clip-path:inset(-10px -14px -156px -14px round 0px);animation-timing-function:cubic-bezier(.65,0,.35,1)}98%{overflow:visible;clip-path:inset(0px round 14px)}98.01%,100%{overflow:hidden;clip-path:none}}
+@keyframes c4ClipPortrait{0%,86.5%{overflow:visible;clip-path:inset(calc(-8px - var(--spare) * 2 / 15) -12px calc(-128px - var(--spare) * 4 / 15) -12px round 0px);animation-timing-function:cubic-bezier(.65,0,.35,1)}98%{overflow:visible;clip-path:inset(0px round 14px)}98.01%,100%{overflow:hidden;clip-path:none}}
 /* Longhands: the shorthand would reset the scroll fallback's duration and delay (.track *). */
 .shot-portrait .room-card:has(> .c4) > span:not(.c4){animation-name:laneScreenText;animation-timing-function:linear;animation-fill-mode:both;animation-timeline:--story;animation-range:contain 0% contain 100%}
 @keyframes laneScreenText{0%,56.45%{visibility:hidden}}
@@ -403,8 +403,11 @@
  38.9455%,56.36%{background-color:#F5F4F0}
  56.45%,86.5%{background-color:#0D0F13}
  88.5%,100%{background-color:#F5F4F0}}
-.shot-portrait .slot-picker{left:123px;top:165px}
-.shot-portrait .room-card:focus-visible::after{width:173px;height:215px;border-radius:19px}
+/* In the corner of a card's portrait (CARD_THUMB less the slot's 44px); on phones, at the right end
+   of its title row (centred on the title, y 181). */
+.shot-portrait .slot-picker{left:88px;top:120px}
+@media (max-width:767px){.shot-portrait .slot-picker{left:98px;top:159px}}
+.shot-portrait .room-card:focus-visible::after{width:138px;height:170px;border-radius:19px}
 .shot-portrait .nav-secondary{display:none}
 .shot-portrait .nav-cta{padding:0 12px;font-size:13px}
 .shot-portrait .picker-foot .btn-primary{height:48px;padding:0 20px;font-size:15px;white-space:nowrap}
@@ -446,7 +449,10 @@
 /* Firefox and other browsers without scroll timelines: the same animations, paused, seeked
    from the scroll position by ScrollFallback.tsx. */
 @supports not (animation-timeline: view()){
- .track *,.track .lane-photo::after,.rv{animation-duration:1s;animation-play-state:paused}
+ /* The rules more specific than .track * whose animation shorthand would reset these are named too. */
+ .track *,.track :is(.lane-photo,.room-thumb:not(.c4),.e-cta a),.track .lane-photo::after,.rv{animation-duration:1s;animation-play-state:paused}
+ /* Seeked, Firefox resolves lnShown1's implicit 0% as hidden, hiding the first lane's photo. */
+ @keyframes lnShown1{0%,66.81%{visibility:visible}66.82%,100%{visibility:hidden}}
 }
 
 /* Without a scroll timeline, time stands in for track progress (1s = the whole track). Beats

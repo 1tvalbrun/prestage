@@ -2,25 +2,27 @@ import type { CSSProperties, ReactNode } from "react";
 import { PortraitMedia } from "@/components/Portrait";
 import { LANES, type Lane, type LaneId } from "@/lib/lanes";
 import { HERO_PORTRAIT, type Portrait } from "@/lib/portraits";
-import { CANVAS, CARD_SCALE, LANE_FRAME, px, rectStyle } from "./geometry";
+import { CANVAS, CARD_SCALE, LANE_FRAME, LANE_FRAME_SPARE, px, rectStyle, withSpare } from "./geometry";
 
-// The portrait lane screen: a screen the size of the smallest canvas (CANVAS) with the portrait (4:5)
+// The portrait lane screen: a screen the size of the canvas with the portrait (LANE_FRAME, about 4:5)
 // on top, then the tabs, the question and the document's first three lines, the third being the one
-// it cites. The live one is drawn at 1:1 on the canvas (worldCamPortrait in shot.css), centred in
-// its height. A picker card draws it at CARD_SCALE, offset so the card shows just the portrait; the live Audit card stacks all four lanes and swaps them (.ln1–.ln4,
-// .li1–.li4 in shot.css), like the desktop's LiveLaneScreen.
+// it cites. A taller screen's spare height goes a third above the portrait, a third above the tabs
+// and a third below the document. The camera shows the live one at 1:1 (worldCamPortrait in
+// shot.css). A picker card draws it at CARD_SCALE, offset so the card shows just the portrait; the
+// live Audit card stacks all four lanes and swaps them (.ln1–.ln4, .li1–.li4 in shot.css), like the
+// desktop's LiveLaneScreen.
 
 const priorityFor = (portrait: Portrait) => (portrait === HERO_PORTRAIT ? undefined : "low");
 
-const SCREEN: CSSProperties = { position: "absolute", left: px(-LANE_FRAME.left * CARD_SCALE), top: px(-LANE_FRAME.top * CARD_SCALE), width: px(CANVAS.width), height: px(CANVAS.height), transformOrigin: "0px 0px", transform: `scale(${CARD_SCALE})`, fontFamily: "var(--font-inter), system-ui, sans-serif" };
-const FRAME: CSSProperties = { position: "absolute", ...rectStyle(LANE_FRAME), borderRadius: "18px", overflow: "hidden", background: "#1E2127" };
+const SCREEN: CSSProperties = { position: "absolute", left: px(-LANE_FRAME.left * CARD_SCALE), top: `calc(${-LANE_FRAME.top * CARD_SCALE}px - var(--spare) * ${LANE_FRAME_SPARE * CARD_SCALE})`, width: px(CANVAS.width), height: withSpare(CANVAS.height, 1), transformOrigin: "0px 0px", transform: `scale(${CARD_SCALE})`, fontFamily: "var(--font-inter), system-ui, sans-serif" };
+const FRAME: CSSProperties = { position: "absolute", ...rectStyle(LANE_FRAME), top: withSpare(LANE_FRAME.top, LANE_FRAME_SPARE), borderRadius: "18px", overflow: "hidden", background: "#1E2127" };
 // The live frame has no background: it grows from the brief's avatar circle, over that circle, and a
 // background would show as a dark ring in the rounded edge's anti-aliasing.
 const LIVE_FRAME: CSSProperties = { ...FRAME, background: "none" };
 const FILL: CSSProperties = { position: "absolute", inset: "0px" };
 const SHADE: CSSProperties = { position: "absolute", left: "0px", right: "0px", bottom: "0px", height: "40%", background: "linear-gradient(to top, rgba(10,11,14,.7), rgba(10,11,14,0))" };
 const NAMEPLATE_BOX: CSSProperties = { position: "absolute", left: "20px", right: "20px", bottom: "20px", height: "26px" };
-const COLUMN: CSSProperties = { position: "absolute", left: px(LANE_FRAME.left), top: px(LANE_FRAME.top + LANE_FRAME.height + 22), width: px(LANE_FRAME.width), height: "274px" };
+const COLUMN: CSSProperties = { position: "absolute", left: px(LANE_FRAME.left), top: withSpare(LANE_FRAME.top + LANE_FRAME.height + 22, 2 / 3), width: px(LANE_FRAME.width), height: "274px" };
 const TAB: CSSProperties = { paddingBottom: "6px", borderBottom: "2px solid transparent", color: "#5B6470" };
 const TAB_ACTIVE: CSSProperties = { paddingBottom: "6px", borderBottom: "2px solid #FFFFFF", color: "#FFFFFF" };
 const READ_BOX: CSSProperties = { position: "absolute", left: "0px", top: "28px", width: px(LANE_FRAME.width), height: "16px" };
