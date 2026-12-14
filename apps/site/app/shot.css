@@ -367,25 +367,57 @@
    (206, 438 + three fifths of the spare height) holds it at CARD_SCALE (.4), offset by LANE_FRAME ×
    CARD_SCALE. These numbers are copied from components/shot/portrait/geometry.ts and PortraitLanes.tsx
    (see geometry.ts's note) and must change with them. */
-.shot-portrait .escene{transform-origin:57px calc(339px + var(--spare) * 2 / 3);animation-name:escenePortrait}
-@keyframes escenePortrait{0%,48.18%{transform:translate(0px,0px) scale(1);opacity:1;animation-timing-function:cubic-bezier(.55,0,.85,.35)}56.36%{transform:translate(138px,calc(36px - var(--spare) / 6)) scale(34.375);opacity:1}56.55%,100%{transform:translate(138px,calc(36px - var(--spare) / 6)) scale(34.375);opacity:0}}
-.shot-portrait .lframe{animation-name:lframePortrait}
+/* The circle and the lane frame move with the same two properties on the same keyframes, translate
+   and scale, so they stay one picture at every scroll speed (the frame used to grow by left, top,
+   width and height, which can lag a transform mid-scroll, showing two copies). The move to the
+   centre eases out faster than the zoom, so the circle is centred before it outgrows the canvas
+   instead of running off its left edge. The lane frame is the 1100px circle at the canvas centre,
+   scaled to the brief's circle (32 / 1100) and moved onto it; then it settles into LANE_FRAME. */
+.shot-portrait .escene{transform-origin:57px calc(339px + var(--spare) * 2 / 3);animation-name:escFadePortrait,escMovePortrait,escZoomPortrait}
+@keyframes escFadePortrait{0%,56.36%{opacity:1}56.55%,100%{opacity:0;visibility:hidden}}
+@keyframes escMovePortrait{0%,48.18%{translate:0px 0px;animation-timing-function:cubic-bezier(.1,.9,.2,1)}56.36%,100%{translate:138px calc(36px - var(--spare) / 6)}}
+@keyframes escZoomPortrait{0%,48.18%{scale:1;animation-timing-function:cubic-bezier(.55,0,.85,.35)}56.36%,100%{scale:34.375}}
+.shot-portrait .lframe{animation-name:lframePortrait,lframeMovePortrait,lframeZoomPortrait}
+@keyframes lframeMovePortrait{0%,48.18%{translate:-138px calc(-36px + var(--spare) / 6);animation-timing-function:cubic-bezier(.1,.9,.2,1)}56.36%,100%{translate:0px 0px}}
+@keyframes lframeZoomPortrait{0%,48.18%{scale:.0290909;animation-timing-function:cubic-bezier(.55,0,.85,.35)}56.36%,100%{scale:1}}
 @keyframes lframePortrait{
- 0%,48.18%{left:41px;top:calc(323px + var(--spare) * 2 / 3);width:32px;height:32px;border-radius:16px;animation-timing-function:cubic-bezier(.55,0,.85,.35)}
- 56.36%{left:-355px;top:calc(-175px + var(--spare) / 2);width:1100px;height:1100px;border-radius:550px;animation-timing-function:cubic-bezier(.2,.7,.3,1)}
+ 0%,56.36%{left:-355px;top:calc(-175px + var(--spare) / 2);width:1100px;height:1100px;border-radius:550px;animation-timing-function:cubic-bezier(.2,.7,.3,1)}
  59.09%,100%{left:30px;top:calc(20px + var(--spare) / 3);width:330px;height:410px;border-radius:18px}}
-.shot-portrait .world{animation-name:worldCamPortrait,worldBg}
+.shot-portrait .world{animation-name:worldCamPortrait}
+/* The world's dark lanes backdrop (worldBg on desktop) as an overlay faded by opacity, so it clears
+   in step with the pull-back (see the iOS note below); the light picker behind it is .bg's. */
+.shot-portrait .world::before{content:"";position:absolute;inset:0px;background:#0D0F13;animation-name:worldShadePortrait;animation-timing-function:linear;animation-fill-mode:both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+@keyframes worldShadePortrait{0%,56.36%{opacity:0}56.45%,86.5%{opacity:1}88.5%,100%{opacity:0}}
 @keyframes worldCamPortrait{0%,86.5%{transform:translate(-485px,calc(-1075px - var(--spare) * 7 / 6)) scale(2.5);animation-timing-function:cubic-bezier(.65,0,.35,1)}98%,100%{transform:translate(0px,0px) scale(1)}}
 /* The camera shows the whole live lane screen, not just the Audit card's thumbnail: the card clips
    to that screen (LANE_FRAME × CARD_SCALE around the thumbnail) until the pull-back narrows it to
    the card. The card's title and caption lie inside the screen, under it once it is dark (.lstage,
    56.45%); the rest of the picker shows around it, so it stays hidden until the pull-back. */
-.shot-portrait .c4{animation-name:c4r,c4Shown,thumbLift,c4ClipPortrait}
+.shot-portrait .c4{animation-name:c4r,c4ShownPortrait,thumbLift,c4ClipPortrait}
 /* Then back to clipping by overflow, so the clip doesn't cut the card's lift shadow (thumbLift). */
 @keyframes c4ClipPortrait{0%,86.5%{overflow:visible;clip-path:inset(calc(-8px - var(--spare) * 2 / 15) -12px calc(-128px - var(--spare) * 4 / 15) -12px round 0px);animation-timing-function:cubic-bezier(.65,0,.35,1)}98%{overflow:visible;clip-path:inset(0px round 14px)}98.01%,100%{overflow:hidden;clip-path:none}}
+/* iOS Safari runs scroll-driven transform and opacity animations off the main thread and everything
+   else (visibility, colours, clip-path, layout) on it. On a phone the main thread falls behind during
+   a touch scroll, so a layer shown or hidden by visibility drifts out of step with the camera. The
+   portrait canvas therefore switches what is seen with opacity only: the lane photos (ln1–ln4 alone,
+   without lnShown), the Audit card (c4ShownPortrait), the cards around it (their parent's
+   pickerAround), the active tab (ln1–ln4) and the Audit card's title and caption (laneScreenText).
+   What is left on the main thread (the clip and colours) is covered: the lane column and the lane
+   screen's backdrop fade out as the pull-back starts, so a late clip has nothing left to show. */
+.shot-portrait .lane-photo.ln1{animation-name:ln1}
+.shot-portrait .lane-photo.ln2{animation-name:ln2}
+.shot-portrait .lane-photo.ln3{animation-name:ln3}
+.shot-portrait .lane-photo.ln4{animation-name:ln4}
+.shot-portrait .room-thumb:not(.c4){animation-name:thumbLift}
+@keyframes c4ShownPortrait{0%,48.1%{opacity:0}48.11%,100%{opacity:1}}
+.shot-portrait .lane-col{animation-name:laneColPortrait}
+@keyframes laneColPortrait{0%,58.18%{opacity:0;transform:translateY(12px)}60%,86.5%{opacity:1;transform:translateY(0px)}88%,100%{opacity:0;transform:translateY(0px)}}
+.shot-portrait .lstage{animation-name:none}
+.shot-portrait .lstage::before{content:"";position:absolute;inset:0px;background:#0D0F13;animation-name:lstageShade;animation-timing-function:linear;animation-fill-mode:both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+@keyframes lstageShade{0%,56.36%{opacity:0}56.45%,86.5%{opacity:1}88%,100%{opacity:0}}
 /* Longhands: the shorthand would reset the scroll fallback's duration and delay (.track *). */
 .shot-portrait .room-card:has(> .c4) > span:not(.c4){animation-name:laneScreenText;animation-timing-function:linear;animation-fill-mode:both;animation-timeline:--story;animation-range:contain 0% contain 100%}
-@keyframes laneScreenText{0%,56.45%{visibility:hidden}}
+@keyframes laneScreenText{0%,56.45%{opacity:0}56.46%,100%{opacity:1}}
 .shot-portrait .world > :not(.room-card:has(> .c4)){animation-name:pickerAround;animation-timing-function:linear;animation-fill-mode:both;animation-timeline:--story;animation-range:contain 0% contain 100%}
 @keyframes pickerAround{0%,86.5%{opacity:0}88.5%,100%{opacity:1}}
 /* The scene background turns white once the chip's white spread covers the canvas (55%), not at the
@@ -450,7 +482,7 @@
    from the scroll position by ScrollFallback.tsx. */
 @supports not (animation-timeline: view()){
  /* The rules more specific than .track * whose animation shorthand would reset these are named too. */
- .track *,.track :is(.lane-photo,.room-thumb:not(.c4),.e-cta a),.track .lane-photo::after,.rv{animation-duration:1s;animation-play-state:paused}
+ .track *,.track :is(.lane-photo,.room-thumb:not(.c4),.e-cta a),.track .lane-photo::after,.track .lstage::before,.track .world::before,.rv{animation-duration:1s;animation-play-state:paused}
  /* Seeked, Firefox resolves lnShown1's implicit 0% as hidden, hiding the first lane's photo. */
  @keyframes lnShown1{0%,66.81%{visibility:visible}66.82%,100%{visibility:hidden}}
 }

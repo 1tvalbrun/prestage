@@ -3,10 +3,11 @@
 // height between their elements (withSpare), and on a wider one it reaches var(--bleed) past the
 // column on each side (app/shot.css). app/shot.css copies these into its keyframes: change both
 // together. CANVAS, HERO_FRAME, ROOM_FRAME and BRIEF_CARD into frameMovePortrait and
-// paperMovePortrait; for the circle grow (escenePortrait, lframePortrait, worldCamPortrait,
-// c4ClipPortrait), LANE_FRAME, LANE_FRAME_SPARE, CARD_THUMB and CARD_SCALE, the Audit card's place
-// and spare-height share in the picker grid (PortraitLanes.tsx) and the avatar circle's place in the
-// brief card (PortraitBrief.tsx); and CARD_THUMB, with the card's title row (PortraitLanes.tsx), into
+// paperMovePortrait; for the circle grow (escMovePortrait, escZoomPortrait, lframeMovePortrait,
+// lframeZoomPortrait, lframePortrait, worldCamPortrait, c4ClipPortrait), LANE_FRAME,
+// LANE_FRAME_SPARE, CARD_THUMB and CARD_SCALE, the Audit card's place and spare-height share in the
+// picker grid (PortraitLanes.tsx) and the avatar circle's place in the brief card (PortraitBrief.tsx);
+// and CARD_THUMB, with the card's title row (PortraitLanes.tsx), into
 // the picker's pause-control slot (.slot-picker) and focus ring.
 
 export type Rect = { left: number; top: number; width: number; height: number };

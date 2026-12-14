@@ -123,7 +123,14 @@ export function PortraitLiveLaneScreen() {
       </div>
       <div className="lane-col" style={{ ...COLUMN, opacity: "0" }}>
         <div className="mono" style={{ display: "flex", gap: "22px", fontSize: "11px" }}>
-          {LANES.map((tab, i) => <span key={tab.title} className={`li${i + 1}`} style={TAB}>{tab.title}</span>)}
+          {/* The active tab is a white copy laid over each grey tab and shown by opacity (ln1–ln4 in
+              shot.css), so it changes in step with the lane, even while iOS Safari's main thread lags. */}
+          {LANES.map((tab, i) => (
+            <span key={tab.title} style={{ ...TAB, position: "relative" }}>
+              {tab.title}
+              <span className={`ln${i + 1}`} aria-hidden="true" style={{ ...TAB_ACTIVE, position: "absolute", left: "0px", top: "0px", right: "0px", ...hiddenUnlessFirst(i) }}>{tab.title}</span>
+            </span>
+          ))}
         </div>
         <div style={READ_BOX}>
           {LANES.map((lane, i) => <ReadLine key={lane.title} lane={lane} className={`ln${i + 1} mono`} style={hiddenUnlessFirst(i)} />)}
