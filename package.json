@@ -4,7 +4,9 @@
   "packageManager": "pnpm@10.34.4",
   "scripts": {
     "dev:app": "pnpm --filter @prestage/app dev",
+    "dev:site": "pnpm --filter @prestage/site dev",
     "build:app": "pnpm --filter @prestage/app build",
+    "build:site": "pnpm --filter @prestage/site build",
     "test:app": "pnpm --filter @prestage/app test",
     "lint": "pnpm -r lint"
   }

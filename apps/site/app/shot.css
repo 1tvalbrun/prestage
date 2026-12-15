@@ -1,0 +1,481 @@
+/* The scroll-driven shot. Everything from "Ported verbatim" to "Production additions" is
+   copied unchanged from docs/marketing-handoff/reference/index.html (rules for classes no
+   element uses are left out), with one exception: worldBg is dark (#0D0F13) during the lanes and
+   turns light over 86.5% → 88.5%, the same as the letterbox, where the reference made it light at
+   56.45%. During the lanes it is only ever seen through the anti-aliased edge of the Audit card
+   (which exactly fills the canvas at 4×), and there the light colour drew a 1px line at the
+   canvas edges whenever they fell on a fractional pixel. Nothing else changes: at the picker it
+   is the same colour as before.
+
+   The sharp zoom overlays (ZoomOverlays.tsx) are driven by the generated block at the end of this
+   file. They follow roomDive and resumeIn exactly, so if either changes, rerun
+   scripts/zoom-overlays/generate.mjs.
+
+   PortraitVideos.tsx plays and pauses the counterpart videos from these timings (its ROOM, BRIEF,
+   LANE and PICKER ranges), and
+   SectionNavigation.tsx keeps its glides off the shot from where the hero starts to change: if a
+   beat moves, update those too.
+
+   Do not retime: the percentages are tuned against each other. */
+
+/* ---- Ported verbatim ---- */
+.track{view-timeline:--story block}
+
+/* ---- scroll-driven shot ---- */
+.bg{animation:bg linear both;animation-timeline:--story}
+.hero-left{animation:heroOut linear both;animation-timeline:--story}
+.frame{animation:frameMove linear both;animation-timeline:--story}
+.hero-cap{animation:fadeEarly linear both;animation-timeline:--story}
+.room-cap,.room-name,.rec{animation:roomIn linear both;animation-timeline:--story}
+.chrome{animation:chromeIn linear both;animation-timeline:--story}
+.t1{animation:t1 linear both;animation-timeline:--story}
+.t2{animation:t2 linear both;animation-timeline:--story}
+.t3{animation:t3 linear both;animation-timeline:--story}
+.n1{animation:n1 linear both;animation-timeline:--story}
+.n2{animation:n2 linear both;animation-timeline:--story}
+.reveal{animation:reveal linear both;animation-timeline:--story}
+.cite{animation:cite linear both;animation-timeline:--story}
+.cap-chip{animation:capChip linear both;animation-timeline:--story}
+.room{animation:roomDive linear both;animation-timeline:--story}
+.resume{animation:resumeIn linear both;animation-timeline:--story}
+.r-chip{animation:rChip linear both;animation-timeline:--story}
+.paper{animation:paperMove linear both,paperShadow linear both;animation-timeline:--story,--story}
+.brief-card{animation:cardIn linear both;animation-timeline:--story}
+.e-left{animation:eIn linear both;animation-timeline:--story}
+.e-cta{animation:ctaIn linear both;animation-timeline:--story}
+.bg,.hero-left,.frame,.hero-cap,.room-cap,.room-name,.rec,.chrome,.t1,.t2,.t3,.n1,.n2,.reveal,.cite,.cap-chip,.room,.resume,.r-chip,.paper,.brief-card,.e-left,.e-cta{animation-range:contain 0% contain 46.3636%}
+
+/* ---- beat 4: every room ---- */
+.escene{animation:escene linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.lanes{animation:lanesIn linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.lframe{animation:lframe linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.ln1{animation:ln1 linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.ln2{animation:ln2 linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.ln3{animation:ln3 linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.ln4{animation:ln4 linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.li1{animation:li1 linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.li2{animation:li2 linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.li3{animation:li3 linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.li4{animation:li4 linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.lane-col{animation:laneCol linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.ftag{animation:ftag linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+
+@keyframes escene{0%,48.18%{transform:translate(0px,0px) scale(1);opacity:1;animation-timing-function:cubic-bezier(.55,0,.85,.35)}56.36%{transform:translate(-80px,298px) scale(53.125);opacity:1}56.55%,100%{transform:translate(-80px,298px) scale(53.125);opacity:0}}
+@keyframes lanesIn{0%,48.1%{opacity:0}48.18%,100%{opacity:1}}
+@keyframes lframe{
+ 0%,48.18%{left:784px;top:136px;width:32px;height:32px;border-radius:16px;animation-timing-function:cubic-bezier(.55,0,.85,.35)}
+ 56.36%{left:-130px;top:-400px;width:1700px;height:1700px;border-radius:850px;animation-timing-function:cubic-bezier(.2,.7,.3,1)}
+ 59.09%,100%{left:96px;top:104px;width:600px;height:692px;border-radius:20px}}
+@keyframes ln1{0%,65.45%{opacity:1}66.82%,100%{opacity:0}}
+@keyframes ln2{0%,65.45%{opacity:0}66.82%,72.73%{opacity:1}74.09%,100%{opacity:0}}
+@keyframes ln3{0%,72.73%{opacity:0}74.09%,80%{opacity:1}81.36%,100%{opacity:0}}
+@keyframes ln4{0%,80%{opacity:0}81.36%,100%{opacity:1}}
+@keyframes li1{0%,65.45%{color:#FFFFFF;border-bottom-color:#FFFFFF}66.82%,100%{color:#5B6470;border-bottom-color:rgba(255,255,255,0)}}
+@keyframes li2{0%,65.45%{color:#5B6470;border-bottom-color:rgba(255,255,255,0)}66.82%,72.73%{color:#FFFFFF;border-bottom-color:#FFFFFF}74.09%,100%{color:#5B6470;border-bottom-color:rgba(255,255,255,0)}}
+@keyframes li3{0%,72.73%{color:#5B6470;border-bottom-color:rgba(255,255,255,0)}74.09%,80%{color:#FFFFFF;border-bottom-color:#FFFFFF}81.36%,100%{color:#5B6470;border-bottom-color:rgba(255,255,255,0)}}
+@keyframes li4{0%,80%{color:#5B6470;border-bottom-color:rgba(255,255,255,0)}81.36%,100%{color:#FFFFFF;border-bottom-color:#FFFFFF}}
+@keyframes laneCol{0%,58.18%{opacity:0;transform:translateY(12px)}60%,100%{opacity:1;transform:translateY(0px)}}
+@keyframes ftag{0%,59.09%{opacity:0}60%,100%{opacity:1}}
+
+
+/* the lane screen lives inside the Audit card; the camera pulls back onto the page */
+.world{animation:worldCam linear both,worldBg linear both;animation-timeline:--story,--story;animation-range:contain 0% contain 100%}
+.lstage{animation:lstageBg linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.c4{animation:c4r linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+@keyframes worldCam{0%,86.5%{transform:translate(-3984px,-1860px) scale(4);animation-timing-function:cubic-bezier(.65,0,.35,1)}98%,100%{transform:translate(0px,0px) scale(1)}}
+@keyframes worldBg{0%,56.36%{background-color:rgba(245,244,240,0)}56.45%,86.5%{background-color:#0D0F13}88.5%,100%{background-color:#F5F4F0}}
+@keyframes lstageBg{0%,56.36%{background-color:rgba(13,15,19,0)}56.45%,100%{background-color:#0D0F13}}
+@keyframes c4r{0%,86.5%{border-radius:0px}98%,100%{border-radius:14px}}
+
+/* ---- after the shot: plain sections with a light entrance ---- */
+.rv{animation:rvUp linear both;animation-timeline:view();animation-range:entry 0% entry 45%}
+@keyframes rvUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0px)}}
+
+@keyframes bg{0%,4%{background-color:#F5F4F0}14%{background-color:#0D0F13}55.9%{background-color:#0D0F13}56.1%{background-color:#FFFFFF}74%{background-color:#FFFFFF}84%,100%{background-color:#F5F4F0}}
+@keyframes heroOut{0%,3%{opacity:1;transform:translateY(0);visibility:visible}11%{opacity:0;transform:translateY(-48px);visibility:visible}11.1%,100%{opacity:0;transform:translateY(-48px);visibility:hidden}}
+@keyframes frameMove{
+ 0%,3%{left:776px;top:120px;width:584px;height:700px;border-radius:24px;animation-timing-function:cubic-bezier(.65,0,.35,1)}
+ 16%{left:0px;top:0px;width:1440px;height:900px;border-radius:0px;animation-timing-function:cubic-bezier(.65,0,.35,1)}
+ 30%,100%{left:248px;top:68px;width:856px;height:712px;border-radius:16px}}
+@keyframes fadeEarly{0%,5%{opacity:1}12%,100%{opacity:0}}
+@keyframes roomIn{0%,24%{opacity:0;transform:translateY(8px)}30%,100%{opacity:1;transform:translateY(0)}}
+@keyframes chromeIn{0%,18%{opacity:0;transform:scale(1.06)}30%,100%{opacity:1;transform:scale(1)}}
+@keyframes t1{0%,30%{opacity:0;transform:translateY(8px)}32%,100%{opacity:1;transform:translateY(0)}}
+@keyframes t2{0%,32%{opacity:0;transform:translateY(8px)}34%,100%{opacity:1;transform:translateY(0)}}
+@keyframes t3{0%,34%{opacity:0;transform:translateY(8px)}36%,100%{opacity:1;transform:translateY(0)}}
+@keyframes n1{0%,36%{opacity:0;transform:translateY(8px)}38%,100%{opacity:1;transform:translateY(0)}}
+@keyframes n2{0%,37.5%{opacity:0;transform:translateY(8px)}39.5%,100%{opacity:1;transform:translateY(0)}}
+@keyframes reveal{0%,28%{opacity:0}33%,100%{opacity:1}}
+@keyframes cite{0%,40%{border-color:#2A303A;color:#8A919C;background-color:rgba(255,255,255,0)}44%,100%{border-color:#FFFFFF;color:#0D0F13;background-color:#FFFFFF}}
+@keyframes capChip{
+ 0%,40%{background-color:rgba(255,255,255,0);color:#FFFFFF;box-shadow:0 0 0 0 #FFFFFF}
+ 44%,50%{background-color:#FFFFFF;color:#0D0F13;box-shadow:0 0 0 0 #FFFFFF}
+ 56%,100%{background-color:#FFFFFF;color:#0D0F13;box-shadow:0 0 0 90px #FFFFFF}}
+@keyframes roomDive{
+ 0%,44%{transform:translate(0px,0px) scale(1);opacity:1;animation-timing-function:cubic-bezier(.55,0,.85,.35)}
+ 56%{transform:translate(-8.02px,-199px) scale(14);opacity:1}
+ 56.2%,100%{transform:translate(-8.02px,-199px) scale(14);opacity:0}}
+@keyframes resumeIn{
+ 0%,56%{opacity:0;transform:translate(-8.02px,-199px) scale(21.41)}
+ 56.2%{opacity:1;transform:translate(-8.02px,-199px) scale(21.41);animation-timing-function:cubic-bezier(.15,.65,.35,1)}
+ 70%,100%{opacity:1;transform:translate(0px,0px) scale(1)}}
+@keyframes rChip{0%,66%{background-color:rgba(252,231,168,0)}70%,100%{background-color:#FCE7A8}}
+@keyframes paperShadow{0%,66%{box-shadow:0 0 0 0 rgba(17,19,24,0)}72%,100%{box-shadow:0 1px 2px rgba(17,19,24,.06),0 16px 48px rgba(17,19,24,.10)}}
+@keyframes paperMove{0%,74%{transform:translate(0px,0px) scale(1);animation-timing-function:cubic-bezier(.65,0,.35,1)}86%,100%{transform:translate(183.48px,-55px) scale(.6)}}
+@keyframes cardIn{0%,80%{opacity:0;transform:translateY(12px)}88%,100%{opacity:1;transform:translateY(0)}}
+@keyframes eIn{0%,82%{opacity:0;transform:translateY(16px)}90%,100%{opacity:1;transform:translateY(0)}}
+@keyframes ctaIn{0%,90%{opacity:0;transform:translateY(12px)}95%,100%{opacity:1;transform:translateY(0)}}
+
+/* ---- Production additions ---- */
+
+/* The fixed 1440×900 canvas, scaled to fit and centred in its container (the sticky stage,
+   or a still frame). The scale is pure CSS, so it is right from the first paint: a/b as a plain
+   number, written as length division where the browser supports it. Browsers without it drop
+   that declaration and use tan(atan2(a, b)) above it, which is the same number. WebKit (Safari
+   and every iOS browser) must get the division: it takes atan2's degrees for radians when an
+   argument is a relative length (cqw, vw, em), which mirrored the canvas at -8.3x. Clipped so
+   nothing outside the frame (the zoomed world, the scaled resume) shows in the letterbox. */
+.shot-canvas{position:absolute;left:50%;top:50%;width:1440px;height:900px;margin:-450px 0 0 -720px;overflow:clip;transform:scale(min(tan(atan2(100cqw,1440px)),tan(atan2(100cqh,900px))));transform:scale(min(100cqw / 1440px,100cqh / 900px))}
+
+/* Behind the lanes, .bg would stay light (its keyframes end at the brief card). It is never seen
+   there except through the canvas clip's anti-aliased edge pixel, where it drew a light 1px line
+   whenever the canvas edge fell on a fractional pixel. This child of .bg (so it is painted in the
+   same layer, with the same edge) is transparent until the lanes start, then follows the
+   letterbox colours. */
+.bg-lanes{animation:lanesBackdrop linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+@keyframes lanesBackdrop{
+ 0%,56.36%{background-color:rgba(13,15,19,0)}
+ 56.45%,86.5%{background-color:#0D0F13}
+ 88.5%,100%{background-color:#F5F4F0}}
+
+/* Letterbox: the stage behind the canvas tracks the scene background so the bars always match
+   it. Beats 1–3 follow the .bg keyframes (mapped onto the full range: ×.463636), with the room
+   chrome’s #0F1217 while its rails sit at the edges; dark from the moment the lane stage
+   appears (.lstage, 56.45%); light as the camera pulls back onto the picker (.world, 86.5%). */
+.stage{container-type:size;animation:letterbox linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+@keyframes letterbox{
+ 0%,1.8545%{background-color:#F5F4F0}
+ 6.4909%,8.3455%{background-color:#0D0F13}
+ 13.9091%,20.4%{background-color:#0F1217}
+ 23.1818%,25.9173%{background-color:#0D0F13}
+ 26.01%,34.3091%{background-color:#FFFFFF}
+ 38.9455%,56.36%{background-color:#F5F4F0}
+ 56.45%,86.5%{background-color:#0D0F13}
+ 88.5%,100%{background-color:#F5F4F0}}
+
+/* Picker cards. The selected card is at full strength, lifted 4px with a soft shadow, its title
+   blue with a dot; on the others only the portrait photo is dimmed and desaturated until hovered
+   (the card frame, its text, the title and caption stay at full strength: dimming the whole
+   thumbnail turned the dark frame grey on the light page). Switching transitions over 300ms.
+   --card-dim and --card-lift carry the selection; the lift, shadow and dim each scroll in from none
+   to their selection's value as the camera pulls back onto the page (86.5% → 98%). So during the
+   lanes, when the Audit card *is* the screen, no card is dimmed or lifted. (A scroll-driven
+   inherited custom property did this before, and grew WebKit's memory on every pass.) Cards take
+   clicks only once the lanes are on screen (48.18%): before that the Audit card, at 4×, would cover
+   the hero. */
+@property --card-dim{syntax:'<number>';inherits:true;initial-value:0}
+@property --card-lift{syntax:'<number>';inherits:true;initial-value:0}
+.room-card{
+ --card-dim:1;--card-lift:0;
+ transform:translateY(0);
+ transition:--card-dim .3s ease-in-out,--card-lift .3s ease-in-out;
+ animation:pickerIn linear both,cardLift linear both;animation-timeline:--story,--story;animation-range:contain 0% contain 100%}
+.room-card[aria-pressed=true]{--card-dim:0;--card-lift:1}
+.room-card:hover{--card-dim:0}
+@keyframes pickerIn{0%,48.1%{pointer-events:none}48.18%,100%{pointer-events:auto}}
+/* A margin, not a transform: an animated transform composites the Audit card, which is the whole lanes
+   screen, and Chrome then drops its subpixel text. The card keeps a still transform (.room-card): without
+   one Chrome antialiases the picker's text differently. */
+@keyframes cardLift{0%,86.5%{margin-top:0}98%,100%{margin-top:calc(-4px * var(--card-lift))}}
+@keyframes thumbLift{0%,86.5%{box-shadow:0 0 0 rgba(17,19,24,0)}98%,100%{box-shadow:0 calc(14px * var(--card-lift)) calc(34px * var(--card-lift)) rgba(17,19,24,calc(.16 * var(--card-lift)))}}
+/* The dim is a black overlay on the photo whose colour scrolls in: an animated filter or opacity
+   would be composited, and Chrome then redraws the thumbnail's small text blurred. It overhangs the
+   photo (its frame clips it) so the photo's antialiased edges are covered too. */
+.room-thumb .lane-photo::after{content:"";position:absolute;inset:-4px;pointer-events:none;animation:photoDim linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+@keyframes photoDim{0%,86.5%{background-color:rgba(0,0,0,0)}98%,100%{background-color:rgba(0,0,0,calc(.1 * var(--card-dim)))}}
+/* The identity filter is a workaround: without one on the thumbnail (whose 1440px lane screen is
+   scaled to 1/4 and clipped to its rounded corners), Chrome drew a 1px grey line down the canvas's
+   right edge at the picker when the videos are off. */
+.room-thumb{filter:saturate(1)}
+.room-card-title{color:#111318;transition:color .3s ease-in-out}
+.room-card[aria-pressed=true] .room-card-title{color:#2459E0}
+.room-card-dot{width:6px;height:6px;border-radius:50%;background:#2459E0;opacity:0;transition:opacity .3s ease-in-out}
+.room-card[aria-pressed=true] .room-card-dot{opacity:1}
+@media (prefers-reduced-motion: reduce){
+ .room-card{animation-name:pickerIn}
+ .room-card,.room-card-title,.room-card-dot{transition:none}
+}
+/* Keyboard focus only (never on click), round like the card. */
+.room-card:focus-visible{outline:none}
+.room-card:focus-visible::after{content:"";position:absolute;left:-5px;top:-5px;width:366px;height:231px;border:2px solid #2459E0;border-radius:19px;pointer-events:none}
+
+/* The brief and lane layers cover the whole canvas even while invisible, so they take no clicks
+   themselves (they swallowed every click on the hero): only their links do, the picker cards from
+   pickerIn, and the brief card's CTAs only while they are shown (ctaIn to the zoom, 41.73% → 48.18%;
+   after that the zoomed-up layer would cover the picker). */
+.escene,.lanes{pointer-events:none}
+.lanes a{pointer-events:auto}
+.e-cta a{animation:ctaHit linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+@keyframes ctaHit{0%,41.727%{pointer-events:none}41.73%,48.18%{pointer-events:auto}48.19%,100%{pointer-events:none}}
+
+
+/* Layers that can't be seen are hidden too, not just transparent, so the browser lets their
+   backing go. WebKit keeps a backing for every composited layer at the device scale times its
+   CSS size, whatever the canvas scale, so on a phone each of these held tens of MB while
+   invisible (with the four 1700px lane photos at the end of the grow, enough to crash an
+   iPhone). Visibility only flips where opacity is already 0. Nothing here holds a link: the
+   brief's CTAs stay reachable from the keyboard.
+   - the resume and brief card: before the dive's swap (local 56% = 25.9636% of the track)
+     and after the circle has filled the frame (.escene's fade, 56.55%)
+   - the room: after the swap (local 56.2%); its chrome until it fades in (local 18%)
+   - each lane photo in the Audit card outside its own lane
+   - the picker thumbnails while the picker is transparent (until 48.1%), and the three static
+     ones until the camera starts pulling back (86.5%): until then it frames the Audit card
+     and they are off the canvas. The cards themselves, which hold the links, stay visible. */
+.resume{animation:resumeIn linear both,resumeShown linear both;animation-timeline:--story,--story;animation-range:contain 0% contain 46.3636%,contain 0% contain 100%}
+@keyframes resumeShown{0%,25.9636%{visibility:hidden}26.0563%,56.36%{visibility:visible}56.55%,100%{visibility:hidden}}
+.room{animation:roomDive linear both,roomShown linear both;animation-timeline:--story,--story;animation-range:contain 0% contain 46.3636%}
+@keyframes roomShown{56.2%,100%{visibility:hidden}}
+.chrome{animation:chromeIn linear both,chromeShown linear both;animation-timeline:--story,--story;animation-range:contain 0% contain 46.3636%}
+@keyframes chromeShown{0%,18%{visibility:hidden}}
+.lane-photo.ln1{animation:ln1 linear both,lnShown1 linear both;animation-timeline:--story,--story;animation-range:contain 0% contain 100%}
+.lane-photo.ln2{animation:ln2 linear both,lnShown2 linear both;animation-timeline:--story,--story;animation-range:contain 0% contain 100%}
+.lane-photo.ln3{animation:ln3 linear both,lnShown3 linear both;animation-timeline:--story,--story;animation-range:contain 0% contain 100%}
+.lane-photo.ln4{animation:ln4 linear both,lnShown4 linear both;animation-timeline:--story,--story;animation-range:contain 0% contain 100%}
+@keyframes lnShown1{66.82%,100%{visibility:hidden}}
+@keyframes lnShown2{0%,65.45%{visibility:hidden}66.82%,72.73%{visibility:visible}74.09%,100%{visibility:hidden}}
+@keyframes lnShown3{0%,72.73%{visibility:hidden}74.09%,80%{visibility:visible}81.36%,100%{visibility:hidden}}
+@keyframes lnShown4{0%,80%{visibility:hidden}81.36%,100%{visibility:visible}}
+.c4{animation:c4r linear both,c4Shown linear both,thumbLift linear both;animation-timeline:--story,--story,--story;animation-range:contain 0% contain 100%}
+@keyframes c4Shown{0%,48.1%{visibility:hidden}}
+.room-thumb:not(.c4){animation:thumbShown linear both,thumbLift linear both;animation-timeline:--story,--story;animation-range:contain 0% contain 100%}
+@keyframes thumbShown{0%,86.5%{visibility:hidden}}
+
+/* The portrait canvas (components/shot/portrait) fills the stage, which follows the visible
+   viewport (dvh), browser bars shown or hidden. It is a 390px column, scaled (--scale) so that the
+   column at 750 tall fits the small viewport (svh), and centred: a taller screen gives it --spare
+   height, which its layers spread between their elements; a wider one leaves --bleed on each side,
+   which its backgrounds and full-bleed moves reach over. Laid out from svh, nothing moves when
+   the browser bars collapse; the height they free is background below the content. In its header
+   only the phone header's links show (FAQ,
+   Sign in and the CTA), at the phone sizes. */
+/* Which canvas (CanvasSwitch.tsx): the HTML holds both until hydration, so the one that doesn't fit
+   is hidden here, before the first paint. Portrait screens and short touch screens (the query is
+   CanvasSwitch's PORTRAIT_SCREENS) get the portrait canvas; ?portrait=1/0 (data-canvas) overrides. */
+.stage > .shot-portrait{display:none}
+@media (orientation: portrait), (hover: none) and (pointer: coarse) and (max-height: 600px){
+ .stage > .shot-canvas:not(.shot-portrait){display:none}
+ .stage > .shot-portrait{display:block}
+ html:not([data-canvas=desktop]) .stage:has(> .shot-portrait){height:100dvh!important;animation-name:letterboxPortrait}
+}
+html[data-canvas=portrait] .stage > .shot-canvas:not(.shot-portrait){display:none}
+html[data-canvas=portrait] .stage > .shot-portrait{display:block}
+html[data-canvas=desktop] .stage > .shot-canvas:not(.shot-portrait){display:block}
+html[data-canvas=desktop] .stage > .shot-portrait{display:none}
+/* The portrait stage when forced (on a portrait screen, it is in the query above). */
+html[data-canvas=portrait] .stage:has(> .shot-portrait){height:100dvh!important;animation-name:letterboxPortrait}
+.shot-canvas.shot-portrait{
+ --scale:min(tan(atan2(100cqw,390px)),tan(atan2(100svh,750px)));
+ --spare:calc(100svh / var(--scale) - 750px);
+ --bleed:calc((100cqw / var(--scale) - 390px) / 2);
+ /* The hero's share of it: Valeria's frame grows first (at 4:5, up to the column's 350px width:
+    HERO_FRAME plus 72.5px of height), then the rest goes a third into each of its gaps. */
+ --grow:min(var(--spare),72.5px);
+ --gap:calc((var(--spare) - var(--grow)) / 3);
+ top:0px;width:390px;height:calc(100cqh / var(--scale));margin:0 0 0 -195px;overflow:visible;transform-origin:195px 0px;transform:scale(var(--scale))}
+/* WebKit must get the division (see .shot-canvas). */
+@supports (width:calc(100cqw / 390px * 1px)){.shot-canvas.shot-portrait{--scale:min(100cqw / 390px,100svh / 750px)}}
+
+/* Portrait beats, on the desktop's timing. The hero card (4:5) moves straight into the room's
+   frame, with no full-bleed step: the photo (HERO_PORTRAIT) is cropped from the top, so a frame at
+   least as wide as 4:5 always shows her whole head and both earrings, where a phone-shaped full
+   bleed cut off her ears. HERO_FRAME, ROOM_FRAME and the 390×750 canvas are copied from
+   components/shot/portrait/geometry.ts and must change with it. */
+.shot-portrait .frame{animation-name:frameMovePortrait}
+@keyframes frameMovePortrait{
+ 0%,3%{left:calc(49px - var(--grow) * .4);top:calc(306px + var(--gap) * 2);width:calc(292px + var(--grow) * .8);height:calc(365px + var(--grow));border-radius:20px;animation-timing-function:cubic-bezier(.65,0,.35,1)}
+ 30%,100%{left:12px;top:84px;width:366px;height:372px;border-radius:16px}}
+/* The dive. Each side scales about its own 30% chip (centre, top of the glyphs; room: 186.078, 355
+   at 21px; resume: 79, 508 at 14px) and carries it to the same spot (195, 300), at ×6 and ×9: the
+   same 126px type, so at the swap (56.2%) both sides show the same chip. Smaller than the desktop's
+   ×14/×21.41, which would put the "30%" wider than the canvas. The resume's y is then trimmed by
+   -5.75px, so the drawn glyphs line up (their line boxes round differently). Measured at 390×750;
+   if the room's caption or the resume's lines move, measure again. */
+.shot-portrait .room{transform-origin:186.078px 355px;animation-name:roomDivePortrait,roomShown}
+.shot-portrait .resume{transform-origin:79px 508px;animation-name:resumeInPortrait,resumeShown}
+@keyframes roomDivePortrait{
+ 0%,44%{transform:translate(0px,0px) scale(1);opacity:1;animation-timing-function:cubic-bezier(.55,0,.85,.35)}
+ 56%{transform:translate(8.922px,-55px) scale(6);opacity:1}
+ 56.2%,100%{transform:translate(8.922px,-55px) scale(6);opacity:0}}
+@keyframes resumeInPortrait{
+ 0%,56%{opacity:0;transform:translate(116px,-213.75px) scale(9)}
+ 56.2%{opacity:1;transform:translate(116px,-213.75px) scale(9);animation-timing-function:cubic-bezier(.15,.65,.35,1)}
+ 70%,100%{opacity:1;transform:translate(0px,0px) scale(1)}}
+/* The sharp stand-in for the chip (.swap-chip, PortraitShotLayers.tsx), at the swap's spot (195, 300)
+   and scale 1 from 56% to 56.2%. Its box is the room chip's box (−31.5, −2, 63×29 from its pin point)
+   ×6, placed at (195, 300); that box and these keyframes are derived from each other. Before, it
+   follows the room's chip (from ×1/6 about the room's origin); after, the resume's (to ×1/9); the
+   real chips' glyphs are hidden meanwhile. */
+.shot-portrait .swap-chip{animation:swapChip linear both,swapChipShown linear both;animation-timeline:--story,--story;animation-range:contain 0% contain 46.3636%}
+@keyframes swapChip{
+ 0%,44%{transform:translate(-8.922px,55px) scale(.166667);animation-timing-function:cubic-bezier(.55,0,.85,.35)}
+ 56%{transform:translate(0px,0px) scale(1)}
+ 56.2%{transform:translate(0px,0px) scale(1);animation-timing-function:cubic-bezier(.15,.65,.35,1)}
+ 70%,100%{transform:translate(-116px,208.639px) scale(.111111)}}
+@keyframes swapChipShown{0%,43.99%{visibility:hidden}44%,69.99%{visibility:visible}70%,100%{visibility:hidden}}
+.shot-portrait .room .cap-chip{animation-name:capChipPortrait}
+@keyframes capChipPortrait{
+ 0%,40%{background-color:rgba(255,255,255,0);color:#FFFFFF;box-shadow:0 0 0 0 #FFFFFF}
+ 43.99%{color:#0D0F13}
+ 44%,50%{background-color:#FFFFFF;color:rgba(13,15,19,0);box-shadow:0 0 0 0 #FFFFFF}
+ 56%,100%{background-color:#FFFFFF;color:rgba(13,15,19,0);box-shadow:0 0 0 90px #FFFFFF}}
+.shot-portrait .r-chip{animation-name:rChip,rChipInk}
+@keyframes rChipInk{0%,69.99%{color:rgba(13,15,19,0)}70%,100%{color:#0D0F13}}
+/* Coming out of the 30%, the resume around the chip starts white (the room's chip spread) and its
+   lines fade in as it zooms out. */
+.shot-portrait .r-veil{animation:rVeilPortrait linear both;animation-timeline:--story;animation-range:contain 0% contain 46.3636%}
+@keyframes rVeilPortrait{0%,56.2%{opacity:1}63%,100%{opacity:0}}
+/* The resume shrinks from where the dive left it (PAPER) into the brief card (BRIEF_CARD, which a
+   taller screen moves down by two thirds of its spare height): centred, below the card's header. */
+.shot-portrait .paper{animation-name:paperMovePortrait,paperShadow}
+@keyframes paperMovePortrait{0%,74%{transform:translate(0px,0px) scale(1);animation-timing-function:cubic-bezier(.65,0,.35,1)}86%,100%{transform:translate(55.5px,calc(166px + var(--spare) * 2 / 3)) scale(.69)}}
+/* The circle grow, as on desktop, in portrait coordinates: the brief zooms about Valeria's avatar
+   circle in the brief card's header (41, 323 + two thirds of the spare height; 32px) until the circle
+   is 1100px across, centred on the canvas, enough to cover it with the bars hidden at every size;
+   meanwhile the lane frame, drawn over the circle from the swap (lanesIn, 48.18%), grows the same
+   way, then settles into its place in the live lane screen (LANE_FRAME, a third of the spare height
+   down). The camera shows that screen at 1:1, so its coordinates are the canvas's: the Audit card
+   (206, 438 + three fifths of the spare height) holds it at CARD_SCALE (.4), offset by LANE_FRAME ×
+   CARD_SCALE. These numbers are copied from components/shot/portrait/geometry.ts and PortraitLanes.tsx
+   (see geometry.ts's note) and must change with them. */
+/* The circle and the lane frame move with the same two properties on the same keyframes, translate
+   and scale, so they stay one picture at every scroll speed (the frame used to grow by left, top,
+   width and height, which can lag a transform mid-scroll, showing two copies). The move to the
+   centre eases out faster than the zoom, so the circle is centred before it outgrows the canvas
+   instead of running off its left edge. The lane frame is the 1100px circle at the canvas centre,
+   scaled to the brief's circle (32 / 1100) and moved onto it; then it settles into LANE_FRAME. */
+.shot-portrait .escene{transform-origin:57px calc(339px + var(--spare) * 2 / 3);animation-name:escFadePortrait,escMovePortrait,escZoomPortrait}
+@keyframes escFadePortrait{0%,56.36%{opacity:1}56.55%,100%{opacity:0;visibility:hidden}}
+@keyframes escMovePortrait{0%,48.18%{translate:0px 0px;animation-timing-function:cubic-bezier(.1,.9,.2,1)}56.36%,100%{translate:138px calc(36px - var(--spare) / 6)}}
+@keyframes escZoomPortrait{0%,48.18%{scale:1;animation-timing-function:cubic-bezier(.55,0,.85,.35)}56.36%,100%{scale:34.375}}
+.shot-portrait .lframe{animation-name:lframePortrait,lframeMovePortrait,lframeZoomPortrait}
+@keyframes lframeMovePortrait{0%,48.18%{translate:-138px calc(-36px + var(--spare) / 6);animation-timing-function:cubic-bezier(.1,.9,.2,1)}56.36%,100%{translate:0px 0px}}
+@keyframes lframeZoomPortrait{0%,48.18%{scale:.0290909;animation-timing-function:cubic-bezier(.55,0,.85,.35)}56.36%,100%{scale:1}}
+@keyframes lframePortrait{
+ 0%,56.36%{left:-355px;top:calc(-175px + var(--spare) / 2);width:1100px;height:1100px;border-radius:550px;animation-timing-function:cubic-bezier(.2,.7,.3,1)}
+ 59.09%,100%{left:30px;top:calc(20px + var(--spare) / 3);width:330px;height:410px;border-radius:18px}}
+.shot-portrait .world{animation-name:worldCamPortrait}
+/* The world's dark lanes backdrop (worldBg on desktop) as an overlay faded by opacity, so it clears
+   in step with the pull-back (see the iOS note below); the light picker behind it is .bg's. */
+.shot-portrait .world::before{content:"";position:absolute;inset:0px;background:#0D0F13;animation-name:worldShadePortrait;animation-timing-function:linear;animation-fill-mode:both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+@keyframes worldShadePortrait{0%,56.36%{opacity:0}56.45%,86.5%{opacity:1}88.5%,100%{opacity:0}}
+@keyframes worldCamPortrait{0%,86.5%{transform:translate(-485px,calc(-1075px - var(--spare) * 7 / 6)) scale(2.5);animation-timing-function:cubic-bezier(.65,0,.35,1)}98%,100%{transform:translate(0px,0px) scale(1)}}
+/* The camera shows the whole live lane screen, not just the Audit card's thumbnail: the card clips
+   to that screen (LANE_FRAME × CARD_SCALE around the thumbnail) until the pull-back narrows it to
+   the card. The card's title and caption lie inside the screen, under it once it is dark (.lstage,
+   56.45%); the rest of the picker shows around it, so it stays hidden until the pull-back. */
+.shot-portrait .c4{animation-name:c4r,c4ShownPortrait,thumbLift,c4ClipPortrait}
+/* Then back to clipping by overflow, so the clip doesn't cut the card's lift shadow (thumbLift). */
+@keyframes c4ClipPortrait{0%,86.5%{overflow:visible;clip-path:inset(calc(-8px - var(--spare) * 2 / 15) -12px calc(-128px - var(--spare) * 4 / 15) -12px round 0px);animation-timing-function:cubic-bezier(.65,0,.35,1)}98%{overflow:visible;clip-path:inset(0px round 14px)}98.01%,100%{overflow:hidden;clip-path:none}}
+/* iOS Safari runs scroll-driven transform and opacity animations off the main thread and everything
+   else (visibility, colours, clip-path, layout) on it. On a phone the main thread falls behind during
+   a touch scroll, so a layer shown or hidden by visibility drifts out of step with the camera. The
+   portrait canvas therefore switches what is seen with opacity only: the lane photos (ln1–ln4 alone,
+   without lnShown), the Audit card (c4ShownPortrait), the cards around it (their parent's
+   pickerAround), the active tab (ln1–ln4) and the Audit card's title and caption (laneScreenText).
+   What is left on the main thread (the clip and colours) is covered: the lane column and the lane
+   screen's backdrop fade out as the pull-back starts, so a late clip has nothing left to show. */
+.shot-portrait .lane-photo.ln1{animation-name:ln1}
+.shot-portrait .lane-photo.ln2{animation-name:ln2}
+.shot-portrait .lane-photo.ln3{animation-name:ln3}
+.shot-portrait .lane-photo.ln4{animation-name:ln4}
+.shot-portrait .room-thumb:not(.c4){animation-name:thumbLift}
+@keyframes c4ShownPortrait{0%,48.1%{opacity:0}48.11%,100%{opacity:1}}
+.shot-portrait .lane-col{animation-name:laneColPortrait}
+@keyframes laneColPortrait{0%,58.18%{opacity:0;transform:translateY(12px)}60%,86.5%{opacity:1;transform:translateY(0px)}88%,100%{opacity:0;transform:translateY(0px)}}
+.shot-portrait .lstage{animation-name:none}
+.shot-portrait .lstage::before{content:"";position:absolute;inset:0px;background:#0D0F13;animation-name:lstageShade;animation-timing-function:linear;animation-fill-mode:both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+@keyframes lstageShade{0%,56.36%{opacity:0}56.45%,86.5%{opacity:1}88%,100%{opacity:0}}
+/* Longhands: the shorthand would reset the scroll fallback's duration and delay (.track *). */
+.shot-portrait .room-card:has(> .c4) > span:not(.c4){animation-name:laneScreenText;animation-timing-function:linear;animation-fill-mode:both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+@keyframes laneScreenText{0%,56.45%{opacity:0}56.46%,100%{opacity:1}}
+.shot-portrait .world > :not(.room-card:has(> .c4)){animation-name:pickerAround;animation-timing-function:linear;animation-fill-mode:both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+@keyframes pickerAround{0%,86.5%{opacity:0}88.5%,100%{opacity:1}}
+/* The name tags on the other three cards (and their shade) fade in with their cards, as their own
+   layers: left in the card's layer, iOS Safari drew them under or over the card's photo and video
+   by turns during the pull-back, so they blinked. */
+.shot-portrait .card-tag{animation-name:pickerAround;animation-timing-function:linear;animation-fill-mode:both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+/* The scene background turns white once the chip's white spread covers the canvas (55%), not at the
+   swap as on desktop: the room fades over it during the swap, and over the changing colour it tinted. */
+.shot-portrait .bg{animation-name:bgPortrait}
+@keyframes bgPortrait{0%,4%{background-color:#F5F4F0}14%{background-color:#0D0F13}54.5%{background-color:#0D0F13}55%{background-color:#FFFFFF}74%{background-color:#FFFFFF}84%,100%{background-color:#F5F4F0}}
+/* The bars: as the desktop's (letterbox), except that the room's chrome covers the whole portrait
+   canvas, so they hold its #0F1217 into the dive, and turn white as the 30% chip's white spread
+   reaches the canvas edges (beat 54.5% → 55%, measured at 390×844). */
+@keyframes letterboxPortrait{
+ 0%,1.8545%{background-color:#F5F4F0}
+ 6.4909%,8.3455%{background-color:#0D0F13}
+ 13.9091%,25.2682%{background-color:#0F1217}
+ 25.5%,34.3091%{background-color:#FFFFFF}
+ 38.9455%,56.36%{background-color:#F5F4F0}
+ 56.45%,86.5%{background-color:#0D0F13}
+ 88.5%,100%{background-color:#F5F4F0}}
+.shot-portrait .room-card:focus-visible::after{width:138px;height:170px;border-radius:19px}
+.shot-portrait .nav-secondary{display:none}
+.shot-portrait .nav-cta{padding:0 12px;font-size:13px}
+.shot-portrait .picker-foot .btn-primary{height:48px;padding:0 20px;font-size:15px;white-space:nowrap}
+
+/* The zoom overlays are off unless layout.tsx's gate allowed them (wide viewport, enough memory).
+   display:none also keeps their animations from being created, so the Firefox fallback skips them. */
+:root:not([data-zoom-overlays]) .zoom-overlays{display:none}
+
+/* ---- zoom-out overlays (generated) ---- */
+/* Written by scripts/zoom-overlays/generate.mjs (see ZoomOverlays.tsx); don't edit by hand. */
+@keyframes zoomRes1{0%,56.2%{transform:translate(-8.02px,-199px) scale(1);animation-timing-function:cubic-bezier(0.27915,0.39142,0.58771,0.72576)}58.5432%,100%{transform:translate(-3.8116px,-94.5762px) scale(0.499766)}}
+@keyframes zoomResFade1{0%,56%{opacity:0}56.2%,58.2907%{opacity:1}58.5432%,100%{opacity:0}}
+@keyframes zoomResShow1{0%,55.2%{visibility:hidden}55.201%,58.5432%{visibility:visible}58.5442%,100%{visibility:hidden}}
+.zoom-res-1{animation:zoomRes1 linear both,zoomResFade1 linear both,zoomResShow1 linear both;animation-timeline:--story,--story,--story;animation-range:contain 0% contain 46.3636%,contain 0% contain 46.3636%,contain 0% contain 46.3636%}
+@keyframes zoomRes2{0%,58.2907%{transform:translate(-4.1259px,-102.3763px) scale(1);animation-timing-function:cubic-bezier(0.26403,0.40939,0.58475,0.74382)}61.343%,100%{transform:translate(-1.5718px,-39.0005px) scale(0.434783)}}
+@keyframes zoomResFade2{0%,58.2897%{opacity:0}58.2907%,61.0509%{opacity:1}61.343%,100%{opacity:0}}
+@keyframes zoomResShow2{0%,57.4907%{visibility:hidden}57.4917%,61.343%{visibility:visible}61.344%,100%{visibility:hidden}}
+.zoom-res-2{animation:zoomRes2 linear both,zoomResFade2 linear both,zoomResShow2 linear both;animation-timeline:--story,--story,--story;animation-range:contain 0% contain 46.3636%,contain 0% contain 46.3636%,contain 0% contain 46.3636%}
+@keyframes zoomRes3{0%,61.0509%{transform:translate(-1.729px,-42.9005px) scale(1);animation-timing-function:cubic-bezier(0.28383,0.41892,0.61283,0.75309)}64.0516%,100%{transform:translate(-0.5894px,-14.6252px) scale(0.462963)}}
+@keyframes zoomResFade3{0%,61.0499%{opacity:0}61.0509%,63.7413%{opacity:1}64.0516%,100%{opacity:0}}
+@keyframes zoomResShow3{0%,60.2509%{visibility:hidden}60.2519%,64.0516%{visibility:visible}64.0526%,100%{visibility:hidden}}
+.zoom-res-3{animation:zoomRes3 linear both,zoomResFade3 linear both,zoomResShow3 linear both;animation-timeline:--story,--story,--story;animation-range:contain 0% contain 46.3636%,contain 0% contain 46.3636%,contain 0% contain 46.3636%}
+@keyframes zoomRoom{0%,54.5394%{transform:translate(-4.9354px,-122.4615px) scale(0.642857);animation-timing-function:cubic-bezier(0.39869,0.29473,0.72912,0.62852)}56%,100%{transform:translate(2.955px,-199px) scale(1)}}
+@keyframes zoomRoomFade{0%,54.5394%{opacity:0}54.839%,56.2%{opacity:1}56.21%,100%{opacity:0}}
+@keyframes zoomRoomShow{0%,53.7394%{visibility:hidden}53.7404%,56.2%{visibility:visible}56.201%,100%{visibility:hidden}}
+.zoom-room{animation:zoomRoom linear both,zoomRoomFade linear both,zoomRoomShow linear both;animation-timeline:--story,--story,--story;animation-range:contain 0% contain 46.3636%,contain 0% contain 46.3636%,contain 0% contain 46.3636%}
+/* ---- end zoom-out overlays ---- */
+
+/* ---- Keep these last: the still frames and the no-scroll-timeline fallback override the
+   animation settings of everything above, including the picker cards and the zoom overlays. ---- */
+
+/* Reduced motion: the track is replaced by still frames (ReducedMotionFrames.tsx). Each frame
+   is the same canvas with its animations moved to the document timeline and paused at --p
+   (a fraction of the track). */
+@media (prefers-reduced-motion: reduce){.track{display:none}.rv{animation:none}}
+.rm-frame{position:relative;width:100%;aspect-ratio:1440/900;max-height:100vh;container-type:size;overflow:clip;animation:letterbox linear both}
+.rm-frame,.rm-frame *,.rm-frame .lane-photo::after{animation-timeline:auto;animation-duration:1s;animation-play-state:paused;animation-delay:calc(var(--p) * -1s)}
+
+/* Firefox and other browsers without scroll timelines: the same animations, paused, seeked
+   from the scroll position by ScrollFallback.tsx. */
+@supports not (animation-timeline: view()){
+ /* The rules more specific than .track * whose animation shorthand would reset these are named too. */
+ .track *,.track :is(.lane-photo,.room-thumb:not(.c4),.e-cta a),.track .lane-photo::after,.track .lstage::before,.track .world::before,.rv{animation-duration:1s;animation-play-state:paused}
+ /* Seeked, Firefox resolves lnShown1's implicit 0% as hidden, hiding the first lane's photo. */
+ @keyframes lnShown1{0%,66.81%{visibility:visible}66.82%,100%{visibility:hidden}}
+}
+
+/* Without a scroll timeline, time stands in for track progress (1s = the whole track). Beats
+   1–3 end at 46.3636% of it, so they run for .463636s and hold their last frame after that. */
+:is(.bg,.hero-left,.frame,.hero-cap,.room-cap,.room-name,.rec,.chrome,.t1,.t2,.t3,.n1,.n2,.reveal,.cite,.cap-chip,.room,.resume,.r-chip,.r-veil,.swap-chip,.paper,.brief-card,.e-left,.e-cta,[class^=zoom-res-],.zoom-room){
+ .rm-frame &{animation-duration:.463636s}
+ @supports not (animation-timeline: view()){.track &{animation-duration:.463636s}}
+}
+/* .resume's second animation (resumeShown) runs over the whole track. */
+.resume{
+ .rm-frame &{animation-duration:.463636s,1s}
+ @supports not (animation-timeline: view()){.track &{animation-duration:.463636s,1s}}
+}
