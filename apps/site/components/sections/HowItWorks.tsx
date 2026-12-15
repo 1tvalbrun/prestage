@@ -1,6 +1,5 @@
 import { Fragment } from "react";
 import { PortraitCircle, PortraitMedia } from "@/components/Portrait";
-import { VideoToggle } from "@/components/VideoToggle";
 import { LANES } from "@/lib/lanes";
 
 // One founder session followed through all five steps (the debrief section above is the interview lane).
@@ -50,7 +49,7 @@ export function HowItWorks() {
           <div style={CAPTION}>
             <span className="mono" style={STEP}>01 · Brief</span>
             <h3 style={HEADING}>Tell it what&apos;s at stake.</h3>
-            <span style={BODY}>Upload your resume, deck or policy, pick what you&apos;re asking for, or just talk it through in a minute.</span>
+            <span style={BODY}>Upload your resume, deck or policy, pick what you&apos;re asking for, or just talk it through in 90 seconds.</span>
           </div>
         </div>
         <div className="span-3" style={CARD}>
@@ -84,14 +83,12 @@ export function HowItWorks() {
             <PortraitMedia portrait={counterpart.portrait} alt={`${counterpart.name}, ${counterpart.role.toLowerCase()}, in a live session`} loading="lazy" playback={{ role: "how" }} />
             <div style={{ position: "absolute", left: "0px", right: "0px", bottom: "0px", height: "60%", background: "linear-gradient(to top, rgba(10,11,14,.85), rgba(10,11,14,0))" }}></div>
             <span className="mono" style={{ position: "absolute", left: "14px", top: "12px", display: "flex", alignItems: "center", gap: "6px", fontSize: "9px", color: "#fff" }}><span style={{ width: "6px", height: "6px", borderRadius: "50%", background: "#E2614A" }}></span>Recording 01:12</span>
-            {/* right: clear of the pause control */}
             <span style={{ position: "absolute", left: "16px", right: "56px", bottom: "14px", fontSize: "13px", lineHeight: "1.45", color: "#fff" }}>“Walk me through what gets you there.”</span>
-            {counterpart.portrait.video && <VideoToggle placement="how" />}
           </div>
           <div style={CAPTION}>
             <span className="mono" style={{ ...STEP, color: "#8A919C" }}>04 · Room</span>
             <h3 style={{ ...HEADING, color: "#F3F4F6" }}>Face to face, live.</h3>
-            <span style={{ ...BODY, color: "#A9AFB8" }}>A real conversation with captions, a transcript and notes as you go.</span>
+            <span style={{ ...BODY, color: "#A9AFB8" }}>A real conversation, with a live transcript and notes as you go.</span>
           </div>
         </div>
         <div className="span-2" style={CARD}>

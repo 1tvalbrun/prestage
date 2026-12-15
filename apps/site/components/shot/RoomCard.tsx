@@ -46,15 +46,3 @@ export function RoomCard({ laneId, layout = DESKTOP_CARDS, children }: { laneId:
     </button>
   );
 }
-
-/** Something drawn over a card but outside its button (a button can't hold another): the pause
- *  control. It is rendered after the camera's world, not inside it (see .room-overlay in shot.css),
- *  at the card's position once the camera has settled, and lifts with the card when it's selected. */
-export function RoomCardOverlay({ laneId, layout = DESKTOP_CARDS, children }: { laneId: LaneId; layout?: CardLayout; children: ReactNode }) {
-  const { lane } = useLane();
-  return (
-    <div className="room-overlay" data-lifted={lane === laneId} style={{ position: "absolute", ...layout.positions[laneId], ...layout.size }}>
-      {children}
-    </div>
-  );
-}

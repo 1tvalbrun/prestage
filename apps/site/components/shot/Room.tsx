@@ -1,5 +1,4 @@
 import { PortraitMedia } from "@/components/Portrait";
-import { VideoToggle } from "@/components/VideoToggle";
 import { Wordmark } from "@/components/Wordmark";
 import { INTERVIEW } from "@/lib/lanes";
 
@@ -81,7 +80,6 @@ export function Room({ inert }: { inert: boolean }) {
        <span style={{ fontSize: "20px", fontWeight: "600", color: "#fff" }}>{INTERVIEW.counterpart.name}</span>
        <span className="mono" style={{ fontSize: "10px", color: "#C9CED6" }}>{INTERVIEW.counterpart.role} · Speaking</span>
       </div>
-      {INTERVIEW.counterpart.portrait.video && <VideoToggle placement="room" />}
      </div>
     </div>
   );

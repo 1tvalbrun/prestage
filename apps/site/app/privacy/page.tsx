@@ -47,7 +47,7 @@ export default function PrivacyPage() {
         <h2>How it&apos;s used</h2>
         <p>
           Solely to run the service: reading your materials, running your sessions, generating your feedback, and showing you your own history and progress.
-          Your data is scoped to your account; other users cannot see it.
+          {/* "Your data is scoped to your account; other users cannot see it." comes back once the app's ingest.scopeFromUpload (apps/app/convex/ingest.ts) checks the upload's owner and deletes the file after use. */}
         </p>
       </section>
       <section>
@@ -76,7 +76,8 @@ export default function PrivacyPage() {
         <h2>Retention and deletion</h2>
         <p>
           Your content is kept so your history and progress work, until you delete it. Deleting your account (Settings → Delete account) permanently removes
-          your briefs, uploads, transcripts, reports, and profile from our database and file storage. Copies held by the processors above expire under their own
+          your briefs, uploads, transcripts, reports, and profile from our database and file storage. A file uploaded during setup can stay in file storage for
+          up to 24 hours, and usage records with no content remain. Copies held by the processors above expire under their own
           retention policies; we do not control those systems beyond our agreements with them. Your sign-in record at Clerk survives so you can sign in again;
           starting over begins at onboarding.
         </p>
@@ -84,7 +85,8 @@ export default function PrivacyPage() {
       <section>
         <h2>Security and breaches</h2>
         <p>
-          Access to your data is scoped to your account at the database layer, secrets are kept server-side, and connections are encrypted. If a breach affects
+          {/* "Access to your data is scoped to your account at the database layer" comes back once the app's ingest.scopeFromUpload (apps/app/convex/ingest.ts) checks the upload's owner and deletes the file after use. */}
+          Secrets are kept server-side and connections are encrypted. If a breach affects
           your personal data, we will notify you without undue delay.
         </p>
       </section>

@@ -22,7 +22,13 @@ const ARRIVAL = `if (location.hash.length > 1 && !matchMedia("(prefers-reduced-m
   });
 }`;
 
+// Testing override for the shot's canvas: ?portrait=1 or ?portrait=0 (CanvasSwitch.tsx, shot.css).
+const CANVAS_OVERRIDE = `{
+  const forced = new URLSearchParams(location.search).get("portrait");
+  if (forced === "1" || forced === "0") document.documentElement.dataset.canvas = forced === "1" ? "portrait" : "desktop";
+}`;
+
 /** The scripts the root layout puts in <head>, in order. next.config.ts hashes each one for the
  *  Content-Security-Policy, so every inline script we write must be in this list (JSON-LD isn't
  *  executed, so it needs no hash). */
-export const INLINE_SCRIPTS = [ZOOM_OVERLAYS_GATE, ARRIVAL];
+export const INLINE_SCRIPTS = [ZOOM_OVERLAYS_GATE, ARRIVAL, CANVAS_OVERRIDE];

@@ -30,9 +30,8 @@ export function Trust() {
         <Point title="Grounded in your materials" icon={<><path d="M4 5h16M4 10h10M4 15h7"></path><path d="M15 14l3 3 4-5"></path></>}>
           It only asks what it can cite. Gaps become questions, not guesses.
         </Point>
-        <Point title="Your materials stay yours" icon={<><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></>}>
-          [How uploads are stored, who can see them, and how to delete them. To confirm before launch.]
-        </Point>
+        {/* "Your materials stay yours" (how uploads are stored, who can see them, how to delete them)
+            comes back once the app's ingest.scopeFromUpload (apps/app/convex/ingest.ts) checks the upload's owner and deletes the file after use. */}
         <Point title="Honest about what it is" icon={<><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></>}>
           An AI-generated practice simulation. It can be wrong, and it tells you so.
         </Point>

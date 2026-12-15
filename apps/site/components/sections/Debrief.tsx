@@ -13,9 +13,9 @@ export function Debrief() {
       <div className="rv sec-head">
         <div className="sec-title">
           <div className="mono" style={{ fontSize: "11px", color: "#6B7079" }}>The debrief</div>
-          <h2 className="serif h-section" style={{ margin: "0", lineHeight: "1.05", fontWeight: "400", letterSpacing: "-0.015em", color: "#111318" }}>No scores. Just what held, what didn&apos;t, and what to do next.</h2>
+          <h2 className="serif h-section" style={{ margin: "0", lineHeight: "1.05", fontWeight: "400", letterSpacing: "-0.015em", color: "#111318" }}>No scores out of 100. Just what held, what didn&apos;t, and what to do next.</h2>
         </div>
-        <p className="sec-lede" style={{ margin: "0", fontSize: "18px", lineHeight: "1.55", color: "#4E545E" }}>Every point quotes your own words back to you, so you can see exactly where it came from.</p>
+        <p className="sec-lede" style={{ margin: "0", fontSize: "18px", lineHeight: "1.55", color: "#4E545E" }}>What held up quotes your own words back to you, so you can see where it came from.</p>
       </div>
 
       <div className="rv debrief-card" style={{ borderRadius: "20px", background: "#FFFFFF", border: "1px solid #E4E2DC", boxShadow: "0 20px 60px rgba(17,19,24,.06)", display: "flex", flexDirection: "column", gap: "36px" }}>

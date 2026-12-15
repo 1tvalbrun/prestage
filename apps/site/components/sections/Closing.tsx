@@ -2,7 +2,6 @@
 
 import { RoomCta, useLane } from "@/components/lane-context";
 import { PortraitMedia } from "@/components/Portrait";
-import { VideoToggle } from "@/components/VideoToggle";
 import { LANES } from "@/lib/lanes";
 
 // Back to the first frame: the counterpart of the room picked above (interview by default).
@@ -16,7 +15,6 @@ export function Closing() {
           <PortraitMedia key={counterpart.portrait.src} portrait={counterpart.portrait} alt={`${counterpart.name}, ${counterpart.role.toLowerCase()}`} loading="lazy" playback={{ role: "closing" }} />
           <div style={{ position: "absolute", left: "0px", right: "0px", bottom: "0px", height: "50%", background: "linear-gradient(to top, rgba(10,11,14,.85), rgba(10,11,14,0))" }}></div>
           <div style={{ position: "absolute", left: "32px", bottom: "32px", fontSize: "24px", fontWeight: "500", color: "#fff" }}>“Ready when you are.”</div>
-          {counterpart.portrait.video && <VideoToggle placement="closing" />}
         </div>
         <div className="closing-copy" style={{ display: "flex", flexDirection: "column", justifyContent: "center", gap: "24px" }}>
           <div className="mono" style={{ fontSize: "11px", color: "#8A919C" }}>Your first room is ready</div>

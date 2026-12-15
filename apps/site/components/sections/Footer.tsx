@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Page } from "@/components/NavItems";
+import { MotionToggle } from "@/components/MotionToggle";
 import { Wordmark } from "@/components/Wordmark";
 import { CONTACT_EMAIL } from "@/lib/seo";
 
@@ -21,6 +22,7 @@ export function Footer({ page }: { page: Page }) {
             <a href="/privacy" style={LINK}>Privacy</a>
             <a href="/terms" style={LINK}>Terms</a>
             <a href={`mailto:${CONTACT_EMAIL}`} style={LINK}>Contact</a>
+            <MotionToggle />
           </div>
         )}
       </div>

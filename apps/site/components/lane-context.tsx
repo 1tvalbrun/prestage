@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, use, useState, type ReactNode } from "react";
+import { createContext, use, useCallback, useState, type ReactNode } from "react";
 import { CTA } from "@/lib/links";
 import { LANES, type LaneId } from "@/lib/lanes";
 
@@ -8,11 +8,19 @@ import { LANES, type LaneId } from "@/lib/lanes";
 // visitor picked. Interview is on show until they pick one, but only a pick (a room card clicked
 // or pressed) names a room on the CTAs and sends it to sign-up. In memory only: a reload starts over.
 const DEFAULT_LANE: LaneId = 0;
-const LaneContext = createContext<{ lane: LaneId; picked: LaneId | null; pick: (lane: LaneId) => void } | null>(null);
+// Also whether the picker's CTA is on screen, so the header's can step aside (NavCta.tsx).
+type LaneState = { lane: LaneId; picked: LaneId | null; pick: (lane: LaneId) => void; pickerCtaInView: boolean; setPickerCtaInView: (inView: boolean) => void };
+const LaneContext = createContext<LaneState | null>(null);
 
 export function LaneProvider({ children }: { children: ReactNode }) {
   const [picked, pick] = useState<LaneId | null>(null);
-  return <LaneContext value={{ lane: picked ?? DEFAULT_LANE, picked, pick }}>{children}</LaneContext>;
+  const [pickerCtaInView, setPickerCtaInView] = useState(false);
+  return <LaneContext value={{ lane: picked ?? DEFAULT_LANE, picked, pick, pickerCtaInView, setPickerCtaInView }}>{children}</LaneContext>;
+}
+
+/** The lane state where there is a picker (the landing page), else null. */
+export function useLaneIfAny() {
+  return use(LaneContext);
 }
 
 export function useLane() {
@@ -28,13 +36,23 @@ export function useLane() {
  *  the cell as its name fades in (.cta-rooms in globals.css). The names on screen are
  *  CSS-generated (data-label), so the link's text for crawlers and assistive tech is only the
  *  picked name, from the visually hidden copy. */
-export function RoomCta() {
-  const { picked } = useLane();
+export function RoomCta({ inPicker = false }: { inPicker?: boolean }) {
+  const { picked, setPickerCtaInView } = useLane();
+  // The picker's button reports whether it is on screen. The top 64px are the header, so a button
+  // under it counts as out of view.
+  const watch = useCallback((link: HTMLAnchorElement) => {
+    const observer = new IntersectionObserver(([entry]) => setPickerCtaInView(entry.isIntersecting), { rootMargin: "-64px 0px 0px 0px" });
+    observer.observe(link);
+    return () => {
+      observer.disconnect();
+      setPickerCtaInView(false);
+    };
+  }, [setPickerCtaInView]);
   // Remember the room we're leaving, so its name can slide out upwards.
   const [names, setNames] = useState<{ current: LaneId | null; leaving: LaneId | null }>({ current: picked, leaving: null });
   if (names.current !== picked) setNames({ current: picked, leaving: names.current });
   return (
-    <a href={CTA.url(picked ?? undefined)} className="btn-primary">
+    <a href={CTA.url(picked ?? undefined)} className="btn-primary" ref={inPicker ? watch : undefined}>
       <span>
         {CTA.label}
         {CTA.namesRoom && (

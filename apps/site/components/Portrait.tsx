@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import type { LaneId } from "@/lib/lanes";
-import type { Portrait } from "@/lib/portraits";
+import { stillSources, type Portrait } from "@/lib/portraits";
 
 /** How a still loads: the hero is "high"; the other portraits in the shot are "low"; portraits
  *  below the shot are lazy. Nothing set: the browser's default. */
@@ -25,7 +25,7 @@ export function PortraitMedia({ portrait, alt = "", fetchPriority, loading, play
     transform: `scale(${portrait.zoom})`,
     transformOrigin: portrait.position,
   };
-  if (!portrait.video || !playback) return <img src={portrait.src} alt={alt} fetchPriority={fetchPriority} loading={loading} style={style} />;
+  if (!portrait.video || !playback) return <img src={portrait.src} {...stillSources(portrait)} alt={alt} fetchPriority={fetchPriority} loading={loading} style={style} />;
   return (
     <>
       <video
@@ -43,7 +43,7 @@ export function PortraitMedia({ portrait, alt = "", fetchPriority, loading, play
           <source key={source.src} src={source.src} type={source.type} media={source.media} />
         ))}
       </video>
-      <img className="portrait-still" src={portrait.src} alt={alt} fetchPriority={fetchPriority} loading={loading} style={style} />
+      <img className="portrait-still" src={portrait.src} {...stillSources(portrait)} alt={alt} fetchPriority={fetchPriority} loading={loading} style={style} />
     </>
   );
 }

@@ -1,7 +1,5 @@
 import { RoomCta } from "@/components/lane-context";
-import { VideoToggle } from "@/components/VideoToggle";
-import { LANES } from "@/lib/lanes";
-import { RoomCard, RoomCardOverlay, type CardLayout } from "../RoomCard";
+import { RoomCard, type CardLayout } from "../RoomCard";
 import { CANVAS, CARD_THUMB, px, withSpare } from "./geometry";
 import { PortraitLaneScreen, PortraitLiveLaneScreen } from "./PortraitLaneScreen";
 
@@ -41,12 +39,12 @@ export function PortraitLanes({ inert }: { inert: boolean }) {
           <div className="mono" style={{ fontSize: "10px", color: "#6B7079" }}>Pick your room</div>
           <h2 className="serif" style={{ margin: "0", fontSize: "28px", lineHeight: "1.08", fontWeight: "400", letterSpacing: "-0.015em", textWrap: "balance", color: "#111318" }}>Interviews were just the first room.</h2>
           <p style={{ margin: "0", fontSize: "14.5px", lineHeight: "1.5", color: "#4E545E" }}>Pitch investors, win a buyer, face an auditor. Same room, grounded in your materials.</p>
-          <span className="mono" style={{ fontSize: "11px", lineHeight: "1.4", color: "#6B7079" }}>27 counterparts across 9 roles. Never the same room twice.</span>
+          <span className="mono" style={{ fontSize: "11px", lineHeight: "1.4", color: "#6B7079" }}>27 counterparts across 9 roles.</span>
         </div>
 
         {/* Hidden until the pull-back, like the rest of the picker around the Audit card (pickerAround in shot.css). */}
         <div className="picker-foot" style={{ position: "absolute", left: "20px", top: withSpare(FOOT.top, FOOT.spare), width: "350px", display: "flex", alignItems: "center", gap: "14px" }}>
-          <RoomCta />
+          <RoomCta inPicker />
           <span className="mono" style={{ fontSize: "11px", lineHeight: "1.35", color: "#6B7079" }}>Counterparts are AI-generated characters, not real people.</span>
         </div>
 
@@ -65,11 +63,6 @@ export function PortraitLanes({ inert }: { inert: boolean }) {
         </RoomCard>
 
       </div>
-      {([0, 1, 2, 3] as const).filter((laneId) => LANES[laneId].counterpart.portrait.video).map((laneId) => (
-        <RoomCardOverlay key={laneId} laneId={laneId} layout={PORTRAIT_CARDS}>
-          <VideoToggle placement="picker" />
-        </RoomCardOverlay>
-      ))}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Footer } from "@/components/sections/Footer";
 import { SiteNav } from "@/components/sections/SiteNav";
+import { HOME_DESCRIPTION } from "@/lib/seo";
 
 // Not linked from anywhere yet and kept out of search (and out of the sitemap).
 export const metadata: Metadata = { title: "Brand kit | Prestage", robots: { index: false, follow: false } };
@@ -34,7 +35,6 @@ const TYPE = [
 const GRID = { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: "16px" } as const;
 const CARD = { borderRadius: "14px", background: "#FFFFFF", border: "1px solid #E4E2DC", overflow: "hidden" } as const;
 const LABEL = { margin: "0", fontSize: "11px", fontWeight: "400", color: "#6B7079" } as const;
-const PLACEHOLDER = { borderRadius: "14px", border: "1px dashed #B9B6AE", color: "#6B7079", fontSize: "15px", lineHeight: "1.55" } as const;
 
 export default function BrandPage() {
   return (
@@ -48,7 +48,7 @@ export default function BrandPage() {
 
         <section aria-labelledby="brand-about" style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
           <h2 id="brand-about" className="mono" style={LABEL}>About Prestage</h2>
-          <p style={{ ...PLACEHOLDER, margin: "0", padding: "24px", maxWidth: "680px" }}>[Placeholder: a short description of Prestage for press and partners. To be written.]</p>
+          <p style={{ margin: "0", maxWidth: "680px", fontSize: "17px", lineHeight: "1.55", color: "#4E545E" }}>{HOME_DESCRIPTION}</p>
         </section>
 
         <section aria-labelledby="brand-logos" style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
@@ -92,15 +92,6 @@ export default function BrandPage() {
                 <span style={{ ...type.style, color: "#111318" }}>{type.family}</span>
                 <span style={{ fontSize: "14px", color: "#4E545E" }}>{type.use}</span>
               </div>
-            ))}
-          </div>
-        </section>
-
-        <section aria-labelledby="brand-screens" style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-          <h2 id="brand-screens" className="mono" style={LABEL}>Screenshots</h2>
-          <div style={{ ...GRID, gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))" }}>
-            {[1, 2, 3, 4, 5, 6].map((n) => (
-              <div key={n} style={{ ...PLACEHOLDER, aspectRatio: "16 / 10", display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", padding: "16px" }}>[Placeholder: screenshot {n}]</div>
             ))}
           </div>
         </section>

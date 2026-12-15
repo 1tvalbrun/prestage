@@ -6,6 +6,6 @@ export const LEGAL = {
   entity: "Mayday Media LLC",
   privacyEmail: PRIVACY_EMAIL,
   termsEmail: CONTACT_EMAIL,
-  privacyUpdated: "2026-12-09",
+  privacyUpdated: "2026-12-15",
   termsUpdated: "2026-12-09",
 } as const;

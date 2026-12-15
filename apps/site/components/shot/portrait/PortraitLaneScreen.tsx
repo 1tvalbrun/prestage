@@ -88,11 +88,11 @@ function DocCard({ children }: { children: ReactNode }) {
 export function PortraitLaneScreen({ index }: { index: LaneId }) {
   const lane = LANES[index];
   return (
-    <div style={{ ...SCREEN, background: "#0D0F13" }}>
+    <div style={SCREEN}>
       <div style={FRAME}>
         <div className="lane-photo" style={FILL}><PortraitMedia portrait={lane.counterpart.portrait} fetchPriority={priorityFor(lane.counterpart.portrait)} playback={{ role: "picker", lane: index }} /></div>
-        <div style={SHADE}></div>
-        <div style={NAMEPLATE_BOX}><Nameplate lane={lane} /></div>
+        <div className="card-tag" style={SHADE}></div>
+        <div className="card-tag" style={NAMEPLATE_BOX}><Nameplate lane={lane} /></div>
       </div>
       <div style={COLUMN}>
         <div className="mono" style={{ display: "flex", gap: "22px", fontSize: "11px" }}>

@@ -1,5 +1,5 @@
 // One pause state for every counterpart video, kept for the session, and whether the videos run at
-// all (PortraitVideos.tsx sets that; the pause controls hide when they don't). Read with
+// all (PortraitVideos.tsx sets that; the footer's MotionToggle hides when they don't). Read with
 // useSyncExternalStore; PortraitVideos subscribes to apply a change to every copy at once.
 const STORAGE_KEY = "prestage:videos-paused";
 let paused: boolean | undefined; // read from the session on first use

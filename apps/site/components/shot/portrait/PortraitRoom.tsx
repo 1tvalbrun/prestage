@@ -1,5 +1,4 @@
 import { PortraitMedia } from "@/components/Portrait";
-import { VideoToggle } from "@/components/VideoToggle";
 import { Wordmark } from "@/components/Wordmark";
 import { INTERVIEW } from "@/lib/lanes";
 import { CANVAS, HERO_FRAME, ROOM_FRAME, withSpare } from "./geometry";
@@ -42,7 +41,7 @@ export function PortraitRoom({ inert }: { inert: boolean }) {
         <PortraitMedia portrait={INTERVIEW.counterpart.portrait} alt="An AI interviewer looking straight at the camera" fetchPriority="high" playback={{ role: "room" }} />
         <div style={{ position: "absolute", left: "0px", right: "0px", bottom: "0px", height: "60%", background: "linear-gradient(to top, rgba(10,11,14,.82), rgba(10,11,14,0))" }}></div>
 
-        {/* hero caption (wraps, card-sized); clear of the pause control in the corner */}
+        {/* hero caption (wraps, card-sized) */}
         <div className="hero-cap" style={{ position: "absolute", left: "20px", right: "56px", bottom: "20px", display: "flex", flexDirection: "column", gap: "10px" }}>
           <svg width="29" height="12" viewBox="0 0 34 14" aria-hidden="true"><rect x="0" y="5" width="3" height="4" rx="1.5" fill="#fff"></rect><rect x="6" y="2" width="3" height="10" rx="1.5" fill="#fff"></rect><rect x="12" y="0" width="3" height="14" rx="1.5" fill="#fff"></rect><rect x="18" y="3" width="3" height="8" rx="1.5" fill="#fff"></rect><rect x="24" y="5" width="3" height="4" rx="1.5" fill="#fff"></rect><rect x="30" y="6" width="3" height="2" rx="1" fill="#fff"></rect></svg>
           <div style={{ fontSize: "17px", lineHeight: "1.4", fontWeight: "500", color: "#fff" }}>“I see you increased retention by 30%. I&apos;m curious, how did you measure that?”</div>
@@ -59,7 +58,6 @@ export function PortraitRoom({ inert }: { inert: boolean }) {
           <div>I&apos;m curious, how did</div>
           <div>you measure that?</div>
         </div>
-        {INTERVIEW.counterpart.portrait.video && <VideoToggle placement="room" />}
       </div>
     </div>
   );

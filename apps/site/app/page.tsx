@@ -11,13 +11,14 @@ import { HowItWorks } from "@/components/sections/HowItWorks";
 import { SiteNav } from "@/components/sections/SiteNav";
 import { Trust } from "@/components/sections/Trust";
 import { Shot } from "@/components/shot/Shot";
-import { HERO_PORTRAIT } from "@/lib/portraits";
+import { HERO_PORTRAIT, stillSources } from "@/lib/portraits";
 import { HOME_DESCRIPTION, HOME_STRUCTURED_DATA, HOME_TITLE, pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({ path: "/", title: HOME_TITLE, description: HOME_DESCRIPTION });
 
 export default function Home() {
-  preload(HERO_PORTRAIT.src, { as: "image", fetchPriority: "high" });
+  const { srcSet, sizes } = stillSources(HERO_PORTRAIT);
+  preload(HERO_PORTRAIT.src, { as: "image", fetchPriority: "high", imageSrcSet: srcSet, imageSizes: sizes });
   return (
     <LaneProvider>
       <main>

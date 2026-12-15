@@ -11,7 +11,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/faq",
   title: "FAQ | Prestage",
   description:
-    "How Prestage works: your live AI counterpart, what you need to start, how long a session lasts, what happens to your materials and your privacy, accuracy, and pricing.",
+    "How Prestage works: your live AI counterpart, what you need to start, how long a session lasts, what it does with your materials, and accuracy.",
 });
 
 export default function FaqPage() {

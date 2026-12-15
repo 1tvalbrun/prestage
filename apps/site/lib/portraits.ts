@@ -11,6 +11,8 @@
 export type Portrait = {
   /** The still. For a counterpart with a video it is the video's first frame, at 1920 wide. */
   src: string;
+  /** The same still at 960 wide, for the screens that get the 960 video (see stillSources). */
+  src960: string;
   /** object-position and transform-origin, as "x% y%" */
   position: string;
   zoom: number;
@@ -19,6 +21,15 @@ export type Portrait = {
 };
 
 export type VideoSource = { src: string; type: string; media?: string };
+
+/** A still's srcset: viewports under 768px (the ones that get the 960 video) take the 960 still, so
+ *  the still and the video that replaces it are the same image, at a fifth of the bytes. The sizes
+ *  claim 320px there, which at up to 3× resolution picks the 960; wider viewports always take the
+ *  1920, as the video does. */
+export const stillSources = (portrait: Portrait) => ({
+  srcSet: `${portrait.src960} 960w, ${portrait.src} 1920w`,
+  sizes: "(max-width: 767px) 320px, 1920px",
+});
 
 /** A counterpart's idle loop, as encoded by scripts/counterpart-video/encode.sh into
  *  public/videos/counterparts. In <source> order: viewports under 768px get the 960-wide encodes,
@@ -36,6 +47,7 @@ const counterpartVideo = (name: string): readonly VideoSource[] => [
 // eyes land where they did with the earlier photo (that frame's face is 2% larger).
 export const HERO_PORTRAIT: Portrait = {
   src: "/images/counterparts/valeria-castillo.jpg",
+  src960: "/images/counterparts/valeria-castillo-960.jpg",
   position: "50.3% 0%",
   zoom: 1.7,
   video: counterpartVideo("valeria-castillo"),
@@ -45,6 +57,7 @@ export const HERO_PORTRAIT: Portrait = {
 // video's first frame (face 0.5% larger): eyes within 2px of the earlier photo in every placement.
 export const FOUNDER_PORTRAIT: Portrait = {
   src: "/images/counterparts/daniel-osei.jpg",
+  src960: "/images/counterparts/daniel-osei-960.jpg",
   position: "55.4% 0%",
   zoom: 1.358,
   video: counterpartVideo("daniel-osei"),
@@ -54,6 +67,7 @@ export const FOUNDER_PORTRAIT: Portrait = {
 // frame: eyes within 1px of the earlier photo in every placement.
 export const SALES_PORTRAIT: Portrait = {
   src: "/images/counterparts/cole-merritt.jpg",
+  src960: "/images/counterparts/cole-merritt-960.jpg",
   position: "49.8% 5.9%",
   zoom: 1.577,
   video: counterpartVideo("cole-merritt"),
@@ -63,6 +77,7 @@ export const SALES_PORTRAIT: Portrait = {
 // the same way to its video's first frame: eyes within 1px of the earlier photo in every placement.
 export const AUDIT_PORTRAIT: Portrait = {
   src: "/images/counterparts/priya-nair.jpg",
+  src960: "/images/counterparts/priya-nair-960.jpg",
   position: "50.3% 0.3%",
   zoom: 1.47,
   video: counterpartVideo("priya-nair"),

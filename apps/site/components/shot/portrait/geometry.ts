@@ -7,8 +7,7 @@
 // lframeZoomPortrait, lframePortrait, worldCamPortrait, c4ClipPortrait), LANE_FRAME,
 // LANE_FRAME_SPARE, CARD_THUMB and CARD_SCALE, the Audit card's place and spare-height share in the
 // picker grid (PortraitLanes.tsx) and the avatar circle's place in the brief card (PortraitBrief.tsx);
-// and CARD_THUMB, with the card's title row (PortraitLanes.tsx), into
-// the picker's pause-control slot (.slot-picker) and focus ring.
+// and CARD_THUMB into the picker's focus ring.
 
 export type Rect = { left: number; top: number; width: number; height: number };
 
