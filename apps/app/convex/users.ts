@@ -1,7 +1,8 @@
 import { v } from "convex/values"
 import { mutation, query } from "./_generated/server"
+import { internal } from "./_generated/api"
 import { requireIdentity } from "./guard"
-import { releaseFile } from "./materials"
+import { releaseUpload, releaseUploadsOf } from "./materials"
 import { isPackId } from "../src/domains/registry"
 import { TERMS_VERSION } from "../src/lib/legal"
 
@@ -65,7 +66,9 @@ export const addLane = mutation({
 })
 
 // Deletes everything the caller owns, the guarantee /privacy makes.
-// Materials hang off practices; their storage blobs go too. The Clerk
+// Materials hang off practices; their storage blobs go too, as do uploads
+// that never reached a practice. The address also leaves the update emails,
+// in the background: that list is at Resend (convex/updateEmails.ts). The Clerk
 // account itself survives; signing in again starts at onboarding.
 export const deleteAccount = mutation({
   args: {},
@@ -83,11 +86,13 @@ export const deleteAccount = mutation({
         .withIndex("by_practice", (q) => q.eq("practiceId", practice._id))
         .collect()
       for (const material of materials) {
-        if (material.storageId) await releaseFile(ctx, material.storageId)
+        if (material.storageId) await releaseUpload(ctx, material.storageId)
         await ctx.db.delete(material._id)
       }
       await ctx.db.delete(practice._id)
     }
+
+    await releaseUploadsOf(ctx, userId)
 
     const sessions = await ctx.db
       .query("sessions")
@@ -100,5 +105,12 @@ export const deleteAccount = mutation({
       .withIndex("by_clerk", (q) => q.eq("clerkId", userId))
       .first()
     if (user) await ctx.db.delete(user._id)
+
+    if (!identity.email) {
+      console.error("[users.deleteAccount] no email on the token; update emails not stopped")
+      return
+    }
+    await ctx.db.insert("emailRemovals", { email: identity.email })
+    await ctx.scheduler.runAfter(0, internal.updateEmails.removePending, {})
   },
 })

@@ -4,6 +4,7 @@ export const SITE_URL = "https://prestageprep.ai";
 export const CONTACT_EMAIL = "hello@prestageprep.ai";
 export const SECURITY_EMAIL = "security@prestageprep.ai";
 export const PRIVACY_EMAIL = "privacy@prestageprep.ai";
+export const LEGAL_EMAIL = "legal@prestageprep.ai";
 
 export const HOME_TITLE = "Prestage | Practice interviews, pitches and sales calls with AI";
 export const HOME_DESCRIPTION =

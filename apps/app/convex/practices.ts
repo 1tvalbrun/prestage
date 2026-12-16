@@ -10,6 +10,7 @@ import {
   type MutationCtx,
 } from "./_generated/server"
 import { api, internal } from "./_generated/api"
+import type { UserIdentity } from "convex/server"
 import type { Doc, Id } from "./_generated/dataModel"
 import { claimValidator, gapValidator, groundAudit } from "../src/lib/audit"
 import type { Blueprint } from "../src/lib/blueprint"
@@ -22,7 +23,7 @@ import { scopeText, type Scope } from "../src/domains/types"
 import type { DomainPack } from "../src/domains/types"
 import { priorityValidator } from "./schema"
 import { insertSessionForPersona } from "./sessions"
-import { releaseFile } from "./materials"
+import { ownedUpload, releaseUpload } from "./materials"
 import { ownedOrNull, requireIdentity } from "./guard"
 import { recordUsage } from "./usage"
 
@@ -42,30 +43,41 @@ const uploadValidator = v.object({
   size: v.number(),
 })
 
-// Inserts each upload as a material and schedules its extraction. Shared
-// by create and attachMaterials, so the validation is the same on both
+// Inserts each upload as a material. One that autofill already read brings
+// its text along; the rest are scheduled for extraction. Returns whether any
+// were: if not, no extraction will start the prep stage and the caller must.
+// Shared by create and attachMaterials, so the validation is the same on both
 // paths: the client validates before uploading, and anything invalid here
 // is a bypass, rejected loudly rather than ingested.
 const insertMaterials = async (
   ctx: MutationCtx,
+  identity: UserIdentity,
   practiceId: Id<"practices">,
   uploads: { storageId: Id<"_storage">; name: string; size: number }[]
-) => {
+): Promise<boolean> => {
+  let extracting = false
   for (const upload of uploads) {
     const fileType = materialFileType(upload.name)
     if (fileType === null || validateMaterialFile(upload.name, upload.size) !== null) {
       throw new Error(`Unsupported material: ${upload.name}`)
     }
+    const owned = await ownedUpload(ctx, identity, upload.storageId)
+    const material = { practiceId, name: upload.name, fileType, size: upload.size }
+    if (owned.state.status !== "unread") {
+      await ctx.db.insert("materials", { ...material, ...owned.state })
+      await ctx.db.delete(owned.id)
+      continue
+    }
+    await ctx.db.patch(owned.id, { state: { status: "attached" } })
     const materialId = await ctx.db.insert("materials", {
-      practiceId,
+      ...material,
       storageId: upload.storageId,
-      name: upload.name,
-      fileType,
-      size: upload.size,
       status: "extracting",
     })
     await ctx.scheduler.runAfter(0, internal.ingest.extract, { materialId })
+    extracting = true
   }
+  return extracting
 }
 
 // The face the user met most recently in each of this pack's archetypes,
@@ -190,13 +202,13 @@ export const create = mutation({
     })
     if (!variant.prep) return practiceId
 
-    await insertMaterials(ctx, practiceId, uploads)
+    const extracting = await insertMaterials(ctx, identity, practiceId, uploads)
 
-    // No materials means nothing triggers the prep stage until the user
-    // reaches its page — start it now so it runs while they confirm and
-    // read. (With materials, ingest.extract schedules it when the last one
+    // Nothing left to extract means nothing triggers the prep stage until the
+    // user reaches its page — start it now so it runs while they confirm and
+    // read. (Otherwise ingest.extract schedules it when the last material
     // settles; the claim mutations collapse any double trigger.)
-    if (uploads.length === 0) {
+    if (!extracting) {
       await ctx.scheduler.runAfter(
         0,
         pack.prep.kind === "blueprint"
@@ -235,7 +247,13 @@ export const attachMaterials = mutation({
     if (materialsRemaining(existing.length) < args.uploads.length) {
       throw new Error("Too many materials")
     }
-    await insertMaterials(ctx, args.practiceId, args.uploads)
+    const extracting = await insertMaterials(ctx, identity, args.practiceId, args.uploads)
+    if (!extracting) {
+      await ctx.scheduler.runAfter(0, internal.practices.runAuditInternal, {
+        id: args.practiceId,
+        force: true,
+      })
+    }
   },
 })
 
@@ -468,7 +486,7 @@ export const remove = mutation({
       .withIndex("by_practice", (q) => q.eq("practiceId", args.id))
       .collect()
     for (const material of materials) {
-      if (material.storageId) await releaseFile(ctx, material.storageId)
+      if (material.storageId) await releaseUpload(ctx, material.storageId)
       await ctx.db.delete(material._id)
     }
     await ctx.db.delete(args.id)

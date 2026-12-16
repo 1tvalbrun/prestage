@@ -40,6 +40,12 @@ export const metadata: Metadata = {
     "Rehearse your pitch, sale, audit, or interview live with a counterpart who has read your materials and pushes back, and leave with what held, what didn't, and what to fix.",
 }
 
+// The waitlist page carries its own headline and intro, and the site's
+// buttons that lead there say "Request access".
+const CLERK_COPY = {
+  waitlist: { start: { title: "", subtitle: "", formButton: "Request access" } },
+}
+
 const RootLayout = ({ children }: { children: React.ReactNode }) => {
   return (
     <html
@@ -54,7 +60,11 @@ const RootLayout = ({ children }: { children: React.ReactNode }) => {
           enableSystem
           disableTransitionOnChange
         >
-          <ClerkProvider>
+          <ClerkProvider
+            signUpUrl="/sign-up"
+            waitlistUrl="/waitlist"
+            localization={CLERK_COPY}
+          >
             <ConvexClientProvider>
               <TooltipProvider>{children}</TooltipProvider>
             </ConvexClientProvider>

@@ -11,6 +11,7 @@ import {
 } from "../src/lib/materials"
 import type { Scope } from "../src/domains/types"
 import { requireIdentity } from "./guard"
+import type { ExtractionResult } from "./schema"
 
 const extractPdf = async (buffer: ArrayBuffer): Promise<string> => {
   const { extractText, getDocumentProxy } = await import("unpdf")
@@ -70,11 +71,30 @@ const failureReason = (error: unknown): string => {
   return "Couldn't read this file. Re-export it and try again."
 }
 
-// Intake autofill: extract a just-uploaded file and run it through the
-// pack's scope extraction, before any practice exists. Reuses the one
-// extraction path (practices.extractScope carries the honesty rule and the
-// usage meter); the storage id is unguessable and the blob is read once,
-// server-side — raw text never reaches the client.
+// Text or a reason, never a throw: both outcomes are stored.
+const readFile = async (blob: Blob, fileType: MaterialFileType): Promise<ExtractionResult> => {
+  try {
+    const text = await EXTRACTORS[fileType](await blob.arrayBuffer())
+    // Strip location markers before deciding emptiness — a PDF of images
+    // yields "[page 1] [page 2]" with no actual words.
+    const hasContent = text.replace(/\[(page|slide|sheet)[^\]]*\]/g, "").trim().length > 0
+    return hasContent
+      ? { status: "ready", text: clampExtractedText(text) }
+      : {
+          status: "failed",
+          failureReason: "No readable text found. Scanned or image-only files can't be read yet.",
+        }
+  } catch (error) {
+    return { status: "failed", failureReason: failureReason(error) }
+  }
+}
+
+// Intake autofill: read a just-uploaded file and run it through the pack's
+// scope extraction, before any practice exists. Reuses the one extraction
+// path (practices.extractScope carries the honesty rule and the usage
+// meter). The file is deleted as soon as it is read, before the model call;
+// its text waits on the upload row for practices.create, and raw text never
+// reaches the client.
 export const scopeFromUpload = action({
   args: {
     storageId: v.id("_storage"),
@@ -85,15 +105,28 @@ export const scopeFromUpload = action({
     await requireIdentity(ctx)
     const fileType = materialFileType(args.fileName)
     if (!fileType) throw new Error("Unsupported file type")
-    const blob = await ctx.storage.get(args.storageId)
-    if (!blob) throw new Error("The upload didn't reach storage")
-    const text = clampExtractedText(await EXTRACTORS[fileType](await blob.arrayBuffer()))
-    if (text.replace(/\[(page|slide|sheet)[^\]]*\]/g, "").trim().length === 0) {
-      throw new Error("No readable text found")
+    let { state } = await ctx.runQuery(internal.materials.getOwnedUpload, {
+      storageId: args.storageId,
+    })
+
+    if (state.status === "unread") {
+      const blob = await ctx.storage.get(args.storageId)
+      if (!blob) throw new Error("The upload didn't reach storage")
+      const result = await readFile(blob, fileType)
+      // Delete only after the text is committed: a practice created in
+      // between takes the file over instead (materials.settleUpload).
+      const settled = await ctx.runMutation(internal.materials.settleUpload, {
+        storageId: args.storageId,
+        result,
+      })
+      if (settled) await ctx.storage.delete(args.storageId)
+      state = result
     }
+    if (state.status === "failed") throw new Error(state.failureReason)
+
     return await ctx.runAction(api.practices.extractScope, {
       packId: args.packId,
-      pitch: text,
+      pitch: state.text,
       source: "deck",
     })
   },
@@ -107,34 +140,14 @@ export const extract = internalAction({
     })
     if (!material) return
 
-    const setResult = (result: { status: "ready"; text: string } | { status: "failed"; failureReason: string }) =>
-      ctx.runMutation(internal.materials.setExtractionResult, {
-        materialId: args.materialId,
-        result,
-      })
-
     const blob = material.storageId ? await ctx.storage.get(material.storageId) : null
-    if (!blob) {
-      await setResult({ status: "failed", failureReason: "The upload didn't reach storage. Try again." })
-      return
-    }
-
-    try {
-      const text = await EXTRACTORS[material.fileType](await blob.arrayBuffer())
-      // Strip location markers before deciding emptiness — a PDF of images
-      // yields "[page 1] [page 2]" with no actual words.
-      const hasContent = text.replace(/\[(page|slide|sheet)[^\]]*\]/g, "").trim().length > 0
-      if (!hasContent) {
-        await setResult({
-          status: "failed",
-          failureReason: "No readable text found. Scanned or image-only files can't be read yet.",
-        })
-        return
-      }
-      await setResult({ status: "ready", text: clampExtractedText(text) })
-    } catch (error) {
-      await setResult({ status: "failed", failureReason: failureReason(error) })
-    }
+    await ctx.runMutation(internal.materials.setExtractionResult, {
+      materialId: args.materialId,
+      result: blob
+        ? await readFile(blob, material.fileType)
+        : { status: "failed", failureReason: "The upload didn't reach storage. Try again." },
+    })
+    if (!blob) return
 
     // Kick the lane's prep stage once the last material settles; the claim
     // mutations collapse concurrent triggers to a single run. The last

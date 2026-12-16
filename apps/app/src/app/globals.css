@@ -4,6 +4,17 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* The marketing site's palette (apps/site/app/globals.css), for the pages its
+   links land on. Always light, like the site. */
+@theme {
+  --color-site-paper: #f5f4f0;
+  --color-site-ink: #111318;
+  --color-site-ink-2: #4e545e;
+  --color-site-ink-3: #6b7079;
+  --color-site-blue: #2459e0;
+  --color-site-blue-hover: #1a44b0;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

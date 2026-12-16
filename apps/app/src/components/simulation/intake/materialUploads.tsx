@@ -26,6 +26,7 @@ const formatSize = (bytes: number) =>
 // rejected loudly by practices.create.
 export const useMaterialUploads = (laneId: string) => {
   const generateUploadUrl = useMutation(api.materials.generateUploadUrl)
+  const claimUpload = useMutation(api.materials.claimUpload)
   const [allUploads, setAllUploads] = useState<UploadEntry[]>([])
 
   const uploadFile = async (key: string, ownerLane: string, file: File) => {
@@ -41,6 +42,7 @@ export const useMaterialUploads = (laneId: string) => {
       })
       if (!response.ok) return settle({ ...base, state: "rejected", reason: "Upload failed. Try again." })
       const { storageId } = (await response.json()) as { storageId: Id<"_storage"> }
+      await claimUpload({ storageId })
       settle({ ...base, state: "ready", storageId })
     } catch {
       settle({ ...base, state: "rejected", reason: "Upload failed. Check your connection and try again." })
