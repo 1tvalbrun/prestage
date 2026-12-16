@@ -56,7 +56,7 @@ In the Convex deployment, set with `npx convex env set NAME value` from `apps/ap
 
 - `RUNWAYML_API_SECRET`, `OPENAI_API_KEY`
 - `CLERK_JWT_ISSUER_DOMAIN`: the Clerk instance's issuer URL (`https://….clerk.accounts.dev`). Convex validates the session JWT against it; also create a JWT template named `convex` in the Clerk dashboard.
-- `OPENAI_MODEL_FAST`, `OPENAI_MODEL_QUALITY` (optional): model overrides, defaulting to `gpt-4o-mini`.
+- `OPENAI_MODEL_FAST`, `OPENAI_MODEL_QUALITY` (optional): model overrides, defaulting to `gpt-6-luna`; set `OPENAI_MODEL_QUALITY` to `gpt-6.1-terra`.
 
 `npx convex dev` writes `NEXT_PUBLIC_CONVEX_URL` for you.
 
@@ -68,7 +68,7 @@ npx convex run avatars:register '{"packId":"founder","personaId":"vc-01","runway
 
 The connect route only mints sessions for registered avatars.
 
-Auth is Clerk, invite-only: sign-up is Restricted in the Clerk dashboard, and testers are added under Users → Invitations. Sign-in is Google or an email code at `/sign-in`. Every page, API route, and public Convex function requires a session, and each user sees only their own practices, sessions, and debriefs.
+Auth is Clerk, invite-only: the access mode is Waitlist in the Clerk dashboard. People ask for access at `/waitlist` and create their account at `/sign-up` from the email they get once approved; testers can also be invited directly under Users → Invitations. Sign-in is Google or an email code at `/sign-in`. Every API route, public Convex function, and page requires a session, except the pages in `PUBLIC_PATHS` (`apps/app/src/lib/routes.ts`), and each user sees only their own practices, sessions, and debriefs.
 
 ## Checks
 

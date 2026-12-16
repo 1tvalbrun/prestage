@@ -110,6 +110,13 @@ export const debriefValidator = v.object({
   verifyItems: v.optional(v.array(v.object({ text: v.string() }))),
 })
 
+// What reading an uploaded file produced: its text, or why there is none.
+export const extractionResultValidator = v.union(
+  v.object({ status: v.literal("ready"), text: v.string() }),
+  v.object({ status: v.literal("failed"), failureReason: v.string() })
+)
+export type ExtractionResult = Infer<typeof extractionResultValidator>
+
 export default defineSchema({
   // One row per signed-in person, created at onboarding. lanes is an array
   // on purpose: a user is never locked to one practice lane, even while the
@@ -308,6 +315,31 @@ export default defineSchema({
     outputTokens: v.optional(v.number()),
     costUsd: v.number(),
   }).index("by_session_kind", ["sessionId", "kind"]),
+
+  // Who uploaded a file that no practice has finished reading yet. Convex
+  // storage has no owner of its own, so this row is what every read of an
+  // uploaded file is authorized against (materials.ownedUpload). Intake
+  // reads the file before a practice exists, so the result waits here until
+  // practices.create moves it onto a material. Abandoned rows are swept.
+  uploads: defineTable({
+    userId: v.string(),
+    storageId: v.id("_storage"),
+    state: v.union(
+      v.object({ status: v.literal("unread") }),
+      // A material took the unread file; its extraction owns the file now.
+      v.object({ status: v.literal("attached") }),
+      // Read, and the file deleted.
+      extractionResultValidator
+    ),
+  })
+    .index("by_storage", ["storageId"])
+    .index("by_user", ["userId"]),
+
+  // Addresses of deleted accounts still to be removed from the update emails
+  // (convex/updateEmails.ts). Written in the deletion's own transaction, so
+  // a Resend outage can neither block the deletion nor lose the removal. A
+  // row holds the address only until Resend confirms, then it is deleted.
+  emailRemovals: defineTable({ email: v.string() }),
 
   // Extracted text from intake materials, keyed to a practice. Text is
   // consumed by the audit pipeline server-side and never listed back to the

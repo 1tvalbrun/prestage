@@ -1,10 +1,10 @@
 import { LegalShell } from "@/components/shared/LegalShell"
-import { LEGAL_ENTITY } from "@/lib/legal"
+import { LEGAL_EMAIL, LEGAL_ENTITY, TERMS_VERSION } from "@/lib/legal"
 
 export const metadata = { title: "Terms of Service · Prestage" }
 
 const TermsPage = () => (
-  <LegalShell title="Terms of Service">
+  <LegalShell title="Terms of Service" dated={`Version ${TERMS_VERSION}`}>
     <section>
       <h2>What Prestage is</h2>
       <p>
@@ -120,8 +120,8 @@ const TermsPage = () => (
       <h2>Contact</h2>
       <p>
         Questions about these terms:{" "}
-        <a className="underline" href="mailto:development@mediabymayday.com">
-          development@mediabymayday.com
+        <a className="underline" href={`mailto:${LEGAL_EMAIL}`}>
+          {LEGAL_EMAIL}
         </a>
       </p>
     </section>

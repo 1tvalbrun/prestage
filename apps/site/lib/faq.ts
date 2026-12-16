@@ -16,8 +16,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
   {
     label: "Your materials",
     items: [
-      // How it's stored, who can see it and how to delete it comes back once the app's ingest.scopeFromUpload (apps/app/convex/ingest.ts) checks the upload's owner and deletes the file after use.
-      { q: "What happens to my resume or deck?", a: "Your counterpart reads it to prepare and to cite its questions." },
+      { q: "What happens to my resume or deck?", a: "Your counterpart reads it to prepare and to cite its questions. We keep the text, not the file. Deleting the practice or your account deletes it. Your data is scoped to your account; other users cannot see it." },
       { q: "Can it be wrong?", a: "Yes. It's a practice simulation, not professional advice. What held up in the debrief quotes your own words, so you can check it yourself." },
     ],
   },

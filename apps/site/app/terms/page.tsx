@@ -9,7 +9,7 @@ export const metadata: Metadata = pageMetadata({
   description: "The terms for using Prestage: what it is, AI output, your account and content, acceptable use, liability and how things end.",
 });
 
-// The app's Terms of Service (apps/app/src/app/terms), with the site's contact address.
+// The app's Terms of Service (apps/app/src/app/terms).
 export default function TermsPage() {
   return (
     <LegalPage title="Terms of Service" updated={LEGAL.termsUpdated}>

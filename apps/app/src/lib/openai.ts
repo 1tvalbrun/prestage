@@ -5,28 +5,26 @@ type OpenAIEnv = Record<string, string | undefined>
 
 export type ModelTier = "fast" | "quality"
 
-const DEFAULT_MODEL = "gpt-4o-mini"
+const DEFAULT_MODEL = "gpt-6-luna"
 
 export const resolveModel = (tier: ModelTier, env: OpenAIEnv = process.env): string =>
   tier === "quality"
     ? env.OPENAI_MODEL_QUALITY ?? env.OPENAI_MODEL_FAST ?? DEFAULT_MODEL
     : env.OPENAI_MODEL_FAST ?? DEFAULT_MODEL
 
-// Reasoning models spend most of their latency and output tokens thinking
-// (measured: default effort made extraction 5-6x slower for identical JSON).
-// Fast-tier calls are extraction/classification — minimal loses nothing.
-// Quality-tier calls are judgment — low matched default's audit quality in
-// testing where minimal hallucinated a citation. Non-reasoning models
-// reject the parameter, so it's only sent where the model family takes it.
-const isReasoningModel = (model: string): boolean =>
-  model.startsWith("gpt-5") || /^o\d/.test(model)
+// Reasoning models spend most of their latency and output tokens thinking,
+// and default to medium effort. Low is where OpenAI says to start when moving
+// from gpt-5's "minimal", which gpt-6 doesn't list. "none" is lower still and
+// supported, but untested here.
+// Non-reasoning models reject the parameter, so it's only sent where the
+// model family takes it.
+const isReasoningModel = (model: string): boolean => /^(gpt-[56]|o\d)/.test(model)
 
-export type ModelSettings = { model: string; reasoning_effort?: "minimal" | "low" }
+export type ModelSettings = { model: string; reasoning_effort?: "low" }
 
 export const modelSettings = (tier: ModelTier, env: OpenAIEnv = process.env): ModelSettings => {
   const model = resolveModel(tier, env)
-  if (!isReasoningModel(model)) return { model }
-  return { model, reasoning_effort: tier === "quality" ? "low" : "minimal" }
+  return isReasoningModel(model) ? { model, reasoning_effort: "low" } : { model }
 }
 
 // Dynamic import keeps the SDK out of client bundles that share src/lib.

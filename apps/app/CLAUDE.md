@@ -26,13 +26,14 @@ Use CSS custom properties: var(--color-primary), var(--font-display) etc.
 
 ## Key Decisions
 - Convex handles database, server functions, and real-time updates
-- OpenAI: gpt-4o-mini by default everywhere; OPENAI_MODEL_FAST (orchestration)
-  and OPENAI_MODEL_QUALITY (audit, report) override it — set them in the
+- OpenAI: gpt-6-luna by default everywhere; OPENAI_MODEL_FAST (orchestration,
+  intake; gpt-6-luna) and OPENAI_MODEL_QUALITY (audit, report; gpt-6.1-terra)
+  override it — set them in the
   Convex deployment env, which actions read (not .env.local)
 - Runway GWM Avatars: one AvatarProvider session per room (1-on-1 with the
   chosen counterpart); avatar personality lives on the Runway Character, with
   per-session personality/startScript overrides from /api/avatar/connect
-- Clerk auth, invite-only (Restricted mode): Google + email sign-in. Every
+- Clerk auth, invite-only (Waitlist mode): Google + email sign-in. Every
   public Convex function calls requireIdentity (convex/guard.ts); Next
   middleware (src/proxy.ts) gates pages and API routes
 - Data is scoped per user: ideas/simulations/rooms/reports carry the Clerk

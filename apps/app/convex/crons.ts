@@ -3,8 +3,12 @@ import { internal } from "./_generated/api"
 
 const crons = cronJobs()
 
-// Uploaded files are deleted by extraction within minutes; anything older
-// than a day is an orphan from an abandoned intake (materials.sweepOrphans).
+// Uploaded files are deleted as soon as they are read; a file or its text
+// older than a day is left from an abandoned intake (materials.sweepOrphans).
 crons.interval("sweep orphaned files", { hours: 1 }, internal.materials.sweepOrphans, {})
+
+// Removes deleted accounts from the update emails when the first try, right
+// after the deletion, didn't get through (updateEmails.removePending).
+crons.interval("retry update email removals", { hours: 1 }, internal.updateEmails.removePending, {})
 
 export default crons

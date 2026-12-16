@@ -13,14 +13,14 @@ import {
 import { STALE_SESSION_MS } from "./session.ts"
 
 test("openai cost prices known models per million tokens", () => {
-  // gpt-5-nano: $0.05/M input, $0.40/M output
-  assert.equal(openAiCostUsd("gpt-5-nano", 1_000_000, 1_000_000), 0.45)
-  // gpt-5-mini: $0.25/M input, $2.00/M output
-  assert.equal(openAiCostUsd("gpt-5-mini", 1_000_000, 500_000), 1.25)
+  // gpt-6-luna: $0.10/M input, $0.50/M output
+  assert.equal(openAiCostUsd("gpt-6-luna", 1_000_000, 1_000_000), 0.6)
+  // gpt-6.1-terra: $1.00/M input, $5.00/M output
+  assert.equal(openAiCostUsd("gpt-6.1-terra", 1_000_000, 500_000), 3.5)
 })
 
 test("openai cost on a realistic orchestrator call is a fraction of a cent", () => {
-  const cost = openAiCostUsd("gpt-5-nano", 900, 60)
+  const cost = openAiCostUsd("gpt-6-luna", 900, 60)
   assert.ok(cost > 0)
   assert.ok(cost < 0.001)
 })
@@ -30,7 +30,7 @@ test("openai cost for an unknown model records zero rather than guessing", () =>
 })
 
 test("openai cost with zero tokens is zero", () => {
-  assert.equal(openAiCostUsd("gpt-5-nano", 0, 0), 0)
+  assert.equal(openAiCostUsd("gpt-6-luna", 0, 0), 0)
 })
 
 test("runway cost matches the verified maxed-out session: $1.02 for one connect, 5 minutes", () => {

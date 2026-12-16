@@ -121,7 +121,7 @@ possible recording; the privacy policy says the same.
 
 - Stack: Next.js 16, TypeScript strict, Tailwind CSS v4 (theme in
   `src/app/globals.css`, no tailwind config file), shadcn/ui, Convex (database,
-  server functions, realtime, crons), Clerk (auth, invite-only Restricted mode,
+  server functions, realtime, crons), Clerk (auth, invite-only Waitlist mode,
   Google and email code sign-in), Runway Characters via
   `@runwayml/avatars-react`, AssemblyAI streaming transcription, OpenAI for the
   read, audit, orchestration, and debrief. Deployed on Vercel.

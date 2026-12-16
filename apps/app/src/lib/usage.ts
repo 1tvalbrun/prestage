@@ -1,11 +1,11 @@
 // Provider rates behind the usage meter. Prices verified against the
-// official pricing pages on 2026-08-18; update here when providers change
-// them. Unknown OpenAI models record zero cost (tokens are still stored),
-// so a model swap surfaces as a rate gap instead of a silent wrong bill.
+// official pricing pages (OpenAI 2026-12-15, the others 2026-08-18); update
+// here when providers change them. Unknown OpenAI models record zero cost
+// (tokens are still stored), so a model swap surfaces as a rate gap instead
+// of a silent wrong bill.
 export const OPENAI_RATES: Record<string, { inputPerMTok: number; outputPerMTok: number }> = {
-  "gpt-5-nano": { inputPerMTok: 0.05, outputPerMTok: 0.4 },
-  "gpt-5-mini": { inputPerMTok: 0.25, outputPerMTok: 2 },
-  "gpt-4o-mini": { inputPerMTok: 0.15, outputPerMTok: 0.6 },
+  "gpt-6-luna": { inputPerMTok: 0.1, outputPerMTok: 0.5 },
+  "gpt-6.1-terra": { inputPerMTok: 1, outputPerMTok: 5 },
 }
 
 export const openAiCostUsd = (
