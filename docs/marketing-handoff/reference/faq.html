@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prestage — FAQ (reference prototype)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;display=swap">
+<style>
+body{margin:0;background:#0b0c0e}
+a{color:#2459E0}a:hover{color:#1A44B0}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em}
+.serif{font-family:'Newsreader',Georgia,serif}
+summary{list-style:none}summary::-webkit-details-marker{display:none}
+.pm{transition:transform .2s ease}details[open] .pm{transform:rotate(45deg)}
+summary:focus-visible{outline:2px solid #2459E0;outline-offset:4px;border-radius:8px}
+</style>
+<style>body{min-height:100vh;display:grid;place-items:center}</style>
+</head>
+<body>
+<div style="width: 1440px; height: 900px; overflow-y: auto; overflow-x: hidden; background: #F5F4F0; font-family: 'Inter', system-ui, sans-serif; color: #111318">
+ <nav aria-label="Main" style="position: sticky; top: 0px; z-index: 5; height: 64px; box-sizing: border-box; padding: 0 84px; display: flex; align-items: center; justify-content: space-between; background: #FFFFFF; border-bottom: 1px solid #E4E2DC; box-shadow: 0 6px 20px rgba(17,19,24,.05)">
+   <a href="index.html" style="display: flex; align-items: center; gap: 10px; color: #111318; font-weight: 600; font-size: 16px; text-decoration: none"><span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 6px; background: #111318; display: flex; align-items: center; justify-content: center"><span style="width: 11px; height: 3px; border-radius: 2px; background: #E2614A"></span></span>Prestage</a>
+   <div style="display: flex; align-items: center; gap: 28px; font-size: 14px">
+    <a href="index.html" style="color: #3F444D; text-decoration: none">How it works</a>
+    <a href="faq.html" aria-current="page" style="color: #111318; font-weight: 600; text-decoration: none">FAQ</a>
+    <a href="#" style="color: #3F444D; text-decoration: none">Sign in</a>
+    <a href="#" style="height: 40px; padding: 0 16px; border-radius: 10px; background: #2459E0; color: #fff; display: flex; align-items: center; font-weight: 600; font-size: 14px; text-decoration: none">Request access</a>
+   </div>
+ </nav>
+
+ <main style="padding: 112px 84px 96px">
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 48px; padding-bottom: 56px">
+   <div style="display: flex; flex-direction: column; gap: 14px">
+    <div class="mono" style="font-size: 11px; color: #6B7079">FAQ</div>
+    <h1 class="serif" style="margin: 0; font-size: 72px; line-height: 1.02; font-weight: 400; letter-spacing: -0.02em; color: #111318">Questions, answered.</h1>
+   </div>
+   <p style="margin: 0; width: 360px; font-size: 17px; line-height: 1.55; color: #4E545E">Something we didn't cover? Write to <a href="#">hello@prestageprep.ai</a>.</p>
+  </div>
+   <div style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; padding: 40px 0px; border-top: 1px solid #E4E2DC">
+    <div class="mono" style="grid-column: span 3; font-size: 11px; color: #6B7079; padding-top: 6px">The experience</div>
+    <div style="grid-column: 4 / span 9; display: flex; flex-direction: column; gap: 12px">
+     <details style="border-radius: 14px; background: #FFFFFF; border: 1px solid #E4E2DC; padding: 0px 24px">
+      <summary style="height: 64px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-size: 18px; font-weight: 600; color: #111318">Is it a real person?<span style="width: 32px; height: 32px; border-radius: 8px; background: #F3F2EE; display: flex; align-items: center; justify-content: center; flex: none"><svg class="pm" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M1 7h12" stroke="#111318" stroke-width="1.6" stroke-linecap="round"></path></svg></span></summary>
+      <p style="margin: 0px; padding: 0px 0px 22px; max-width: 680px; font-size: 16px; line-height: 1.6; color: #4E545E">No. Your counterpart is an AI-generated character that talks with you live, face to face. It's built to feel real so the pressure does too.</p>
+     </details>
+     <details style="border-radius: 14px; background: #FFFFFF; border: 1px solid #E4E2DC; padding: 0px 24px">
+      <summary style="height: 64px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-size: 18px; font-weight: 600; color: #111318">What do I need?<span style="width: 32px; height: 32px; border-radius: 8px; background: #F3F2EE; display: flex; align-items: center; justify-content: center; flex: none"><svg class="pm" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M1 7h12" stroke="#111318" stroke-width="1.6" stroke-linecap="round"></path></svg></span></summary>
+      <p style="margin: 0px; padding: 0px 0px 22px; max-width: 680px; font-size: 16px; line-height: 1.6; color: #4E545E">A computer with a camera and a microphone, and a recent browser. [Confirm supported browsers and devices before launch.]</p>
+     </details>
+     <details style="border-radius: 14px; background: #FFFFFF; border: 1px solid #E4E2DC; padding: 0px 24px">
+      <summary style="height: 64px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-size: 18px; font-weight: 600; color: #111318">How long is a session?<span style="width: 32px; height: 32px; border-radius: 8px; background: #F3F2EE; display: flex; align-items: center; justify-content: center; flex: none"><svg class="pm" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M1 7h12" stroke="#111318" stroke-width="1.6" stroke-linecap="round"></path></svg></span></summary>
+      <p style="margin: 0px; padding: 0px 0px 22px; max-width: 680px; font-size: 16px; line-height: 1.6; color: #4E545E">[Session length by plan. Confirm before launch.]</p>
+     </details>
+     <details style="border-radius: 14px; background: #FFFFFF; border: 1px solid #E4E2DC; padding: 0px 24px">
+      <summary style="height: 64px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-size: 18px; font-weight: 600; color: #111318">Which rooms can I practice?<span style="width: 32px; height: 32px; border-radius: 8px; background: #F3F2EE; display: flex; align-items: center; justify-content: center; flex: none"><svg class="pm" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M1 7h12" stroke="#111318" stroke-width="1.6" stroke-linecap="round"></path></svg></span></summary>
+      <p style="margin: 0px; padding: 0px 0px 22px; max-width: 680px; font-size: 16px; line-height: 1.6; color: #4E545E">Job interviews, founder pitches, sales pitches and audit prep.</p>
+     </details>
+    </div>
+   </div>
+   <div style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; padding: 40px 0px; border-top: 1px solid #E4E2DC">
+    <div class="mono" style="grid-column: span 3; font-size: 11px; color: #6B7079; padding-top: 6px">Your materials</div>
+    <div style="grid-column: 4 / span 9; display: flex; flex-direction: column; gap: 12px">
+     <details style="border-radius: 14px; background: #FFFFFF; border: 1px solid #E4E2DC; padding: 0px 24px">
+      <summary style="height: 64px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-size: 18px; font-weight: 600; color: #111318">What happens to my resume or deck?<span style="width: 32px; height: 32px; border-radius: 8px; background: #F3F2EE; display: flex; align-items: center; justify-content: center; flex: none"><svg class="pm" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M1 7h12" stroke="#111318" stroke-width="1.6" stroke-linecap="round"></path></svg></span></summary>
+      <p style="margin: 0px; padding: 0px 0px 22px; max-width: 680px; font-size: 16px; line-height: 1.6; color: #4E545E">Your counterpart reads it to prepare and to cite its questions. [How it's stored, who can see it, and how to delete it. Confirm before launch.]</p>
+     </details>
+     <details style="border-radius: 14px; background: #FFFFFF; border: 1px solid #E4E2DC; padding: 0px 24px">
+      <summary style="height: 64px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-size: 18px; font-weight: 600; color: #111318">Can it be wrong?<span style="width: 32px; height: 32px; border-radius: 8px; background: #F3F2EE; display: flex; align-items: center; justify-content: center; flex: none"><svg class="pm" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M1 7h12" stroke="#111318" stroke-width="1.6" stroke-linecap="round"></path></svg></span></summary>
+      <p style="margin: 0px; padding: 0px 0px 22px; max-width: 680px; font-size: 16px; line-height: 1.6; color: #4E545E">Yes. It's a practice simulation, not professional advice. Every point in the debrief shows the words or materials it came from, so you can check it yourself.</p>
+     </details>
+    </div>
+   </div>
+   <div style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; padding: 40px 0px; border-top: 1px solid #E4E2DC">
+    <div class="mono" style="grid-column: span 3; font-size: 11px; color: #6B7079; padding-top: 6px">Plans</div>
+    <div style="grid-column: 4 / span 9; display: flex; flex-direction: column; gap: 12px">
+     <details style="border-radius: 14px; background: #FFFFFF; border: 1px solid #E4E2DC; padding: 0px 24px">
+      <summary style="height: 64px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-size: 18px; font-weight: 600; color: #111318">What does it cost?<span style="width: 32px; height: 32px; border-radius: 8px; background: #F3F2EE; display: flex; align-items: center; justify-content: center; flex: none"><svg class="pm" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M1 7h12" stroke="#111318" stroke-width="1.6" stroke-linecap="round"></path></svg></span></summary>
+      <p style="margin: 0px; padding: 0px 0px 22px; max-width: 680px; font-size: 16px; line-height: 1.6; color: #4E545E">Start free. Paid plans are for when you want more sessions. [Final pricing at launch.]</p>
+     </details>
+     <details style="border-radius: 14px; background: #FFFFFF; border: 1px solid #E4E2DC; padding: 0px 24px">
+      <summary style="height: 64px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-size: 18px; font-weight: 600; color: #111318">Can my team use it?<span style="width: 32px; height: 32px; border-radius: 8px; background: #F3F2EE; display: flex; align-items: center; justify-content: center; flex: none"><svg class="pm" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M1 7h12" stroke="#111318" stroke-width="1.6" stroke-linecap="round"></path></svg></span></summary>
+      <p style="margin: 0px; padding: 0px 0px 22px; max-width: 680px; font-size: 16px; line-height: 1.6; color: #4E545E">Reach out at hello@prestageprep.ai and tell us what your team is preparing for.</p>
+     </details>
+    </div>
+   </div>
+  <div style="margin-top: 32px; border-radius: 20px; background: #0D0F13; padding: 48px 56px; display: flex; align-items: center; justify-content: space-between">
+   <div style="display: flex; flex-direction: column; gap: 10px">
+    <h2 class="serif" style="margin: 0; font-size: 40px; line-height: 1.1; font-weight: 400; color: #F3F4F6">The interview before the interview.</h2>
+    <span class="mono" style="font-size: 11px; color: #8A919C">Invite-only beta</span>
+   </div>
+   <a href="#" style="height: 52px; padding: 0 24px; border-radius: 12px; background: #2459E0; color: #fff; display: flex; align-items: center; font-weight: 600; font-size: 16px; text-decoration: none">Request access</a>
+  </div>
+ </main>
+
+ <footer style="padding: 40px 84px 56px; border-top: 1px solid #E4E2DC; display: flex; justify-content: space-between; font-size: 12px; color: #6B7079">
+  <span class="mono">AI-generated practice simulation. It can be wrong. Not professional advice.</span><span>© 2026 Prestage</span>
+ </footer>
+</div>
+<script>
+// Prototype only: lane picker selection. In production this is React state.
+(function(){
+  var labels=['interview practice','founder pitches','sales pitches','audit prep'];
+  document.querySelectorAll('[data-lane]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var lane=btn.getAttribute('data-lane');
+      document.querySelectorAll('[data-ring]').forEach(function(r){r.style.display=r.getAttribute('data-ring')===lane?'':'none';});
+      document.querySelectorAll('[data-cta]').forEach(function(c){c.textContent='Request access for '+labels[+lane];});
+    });
+  });
+})();
+</script>
+</body>
+</html>

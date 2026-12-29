@@ -8,6 +8,8 @@ Status: the mailbox and the operator commands are on the Go-live checklist
 lands. Response deadlines are **[COUNSEL: e.g. 30 or 45 days]**. Until counsel sets them,
 aim to finish within 7 days.
 
+Run every `npx convex` command below from `apps/app`, where the Convex project lives.
+
 ## 1. Log the request
 
 Record it as soon as it arrives:
@@ -44,7 +46,7 @@ Never act on a request you cannot tie to the account.
 
 - **Access:** Settings, then "Download my data" *(after step 0.13)*. It builds a JSON file of
   everything tied to the account and gives a download link valid for 7 days.
-- **Deletion:** Settings, then "Delete my account and data" (`src/app/(app)/settings/page.tsx`).
+- **Deletion:** Settings, then "Delete my account and data" (`apps/app/src/app/(app)/settings/page.tsx`).
 - **Consent change:** Settings, then "Your data" *(after step 0.3b and the go-live flag)*.
 
 ### 3b. Operator-run (the person can't sign in)
@@ -72,6 +74,12 @@ run without it.
   `npx convex run --prod deletion:requestForUser '{"clerkId":"<id>","operator":"<you>","reason":"<request id>"}'`
   - This runs the same batched cascade as the Settings button. Its final step deletes the
     Clerk user too.
+  - It also takes the person off the update emails, without you passing the address. Just
+    before deleting the Clerk user, the final step reads the account's primary email from
+    Clerk and queues its removal from Resend. The Settings button queues it at the request
+    instead, and a job never queues it twice. The address is not logged, and it is held only
+    in the `emailRemovals` queue until Resend confirms. A row there older than an hour
+    means Resend is refusing the removal; the Convex logs give the status.
   - Check completion with
     `npx convex run --prod deletion:status '{"clerkId":"<id>","operator":"<you>","reason":"<request id>"}'`.
     Each check is logged too.
@@ -87,11 +95,17 @@ run without it.
       stuck, without waiting for the hourly check.
     - `clerk`: the Convex data is gone, and the Clerk deletion is in flight.
     - `clerk_failed`: the Convex data is gone but the Clerk user is not. Read `error`
-      (also in the Convex logs as `[deletion.deleteClerkUser]`), fix the cause (usually a
-      missing or wrong `CLERK_SECRET_KEY`), then run
+      (also in the Convex logs as `[deletion.deleteClerkUser]`). It is either the email
+      lookup ("Clerk refused the lookup") or the delete ("Clerk refused the delete"), or
+      "Request to Clerk failed" for either. Fix the cause (usually a missing or wrong
+      `CLERK_SECRET_KEY`), then run
       `npx convex run --prod deletion:retryClerk '{"clerkId":"<id>","operator":"<you>","reason":"<request id>"}'`.
+      A failed lookup stops the step before the delete, so the retry can still find the
+      address.
     - `done`: everything is gone, including the Clerk user.
-    - Last resort for the Clerk user: `clerk users delete <id>`.
+    - Last resort for the Clerk user: `clerk users delete <id>`. Deleting it by hand skips
+      the email lookup, so if the job never queued a removal, also delete the person's
+      contact in Resend by hand.
   - Do not report completion to the requester until status is `done`.
 - **Correction:** the brief (`practices.scope`) is immutable by design, so a correction is a
   new practice. For a profile field, Clerk is the source of the name and email.

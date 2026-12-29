@@ -4,7 +4,7 @@ Every piece of personal data Prestage collects or processes: where it comes from
 lives, why, how long it stays, who can touch it, whether it can ever be used for training,
 and how it is deleted.
 
-**Rule (CLAUDE.md):** any change that adds or alters collected data, a stored field, or a
+**Rule (apps/app/CLAUDE.md):** any change that adds or alters collected data, a stored field, or a
 vendor updates this file in the same step.
 
 **Current state:** `main` at `b16b3a0` plus whatever data-asset steps have landed
@@ -12,7 +12,7 @@ vendor updates this file in the same step.
 
 **Training eligibility today: nothing is eligible.** Every record was collected under
 language limiting use to running the service ("Solely to run the service",
-`src/app/privacy/page.tsx:38`). Until the consent ledger exists and a user answers Yes, all
+`apps/app/src/app/privacy/page.tsx:38`). Until the consent ledger exists and a user answers Yes, all
 data is pre-consent and excluded (plan §1, §14).
 
 **Processor key:**
@@ -27,7 +27,7 @@ No product-analytics vendor: product events stay in Convex (plan decision IX). E
 account moves to a Prestage-owned account under development@prestageprep.ai before go-live
 (plan decision XIII, §9).
 
-**Deletion paths (batched cascade, `convex/deletion.ts`, from step 0.1):**
+**Deletion paths (batched cascade, `apps/app/convex/deletion.ts`, from step 0.1):**
 - **DA** = account deletion: `users.deleteAccount`, or `deletion:requestForUser` from the CLI
 - **DP** = practice deletion: `practices.remove`
 
@@ -37,12 +37,12 @@ account moves to a Prestage-owned account under development@prestageprep.ai befo
 
 | Data item | Source | Table.field | Purpose | Retention | Processors | Training | Deletion |
 |---|---|---|---|---|---|---|---|
-| Clerk user id | automatic (third party: Clerk) | `users.clerkId`; `userId` on practices, sessions, usageEvents, deletionJobs (only while the job runs) | ownership and authorization | until deletion | Cx, Ck | never (identifier) | DA: every row via the registry (`convex/deletionRegistry.ts`), then the Clerk user |
+| Clerk user id | automatic (third party: Clerk) | `users.clerkId`; `userId` on practices, sessions, usageEvents, deletionJobs (only while the job runs) | ownership and authorization | until deletion | Cx, Ck | never (identifier) | DA: every row via the registry (`apps/app/convex/deletionRegistry.ts`), then the Clerk user |
 | Consent proof: terms version and acceptance time, under a salted hash of the user id | automatic | `consentProofs` (written at DA) | prove which terms applied after deletion | **outlives DA** (pending counsel, plan D8a/D8b) | Cx | never | not deleted by design; drop the table if counsel picks D8b |
-| Access log: who ran which operator or cron action, on whom (salted hash), why, and when | automatic (operator CLI, crons) | `accessLog` (`convex/accessLog.ts`, step 0.1b): actor, action, reason, and one target shape (a person's hash, a deletion job id, or table names); the time is `_creationTime` | prove who touched whose data (plan §10.3) | **outlives DA** by design; retention `[COUNSEL]` (plan §9) | Cx | never | not deleted; exempt in the registry. No content, no raw Clerk id; reasons refuse email addresses and Clerk ids |
-| Deletion job: status, row count, progress time, error text, Clerk id or its keyed hash | automatic | `deletionJobs` | run, resume, and report the cascade | the raw Clerk id only until `done` (while `running`, `clerk`, `clerk_failed`, or `failed`); at `done` it is replaced by the HMAC keyed by `CONSENT_PROOF_SALT` | Cx | never | the hashed row remains after DA |
+| Access log: who ran which operator or cron action, on whom (salted hash), why, and when | automatic (operator CLI, crons) | `accessLog` (`apps/app/convex/accessLog.ts`, step 0.1b): actor, action, reason, and one target shape (a person's hash, a deletion job id, or table names); the time is `_creationTime` | prove who touched whose data (plan §10.3) | **outlives DA** by design; retention `[COUNSEL]` (plan §9) | Cx | never | not deleted; exempt in the registry. No content, no raw Clerk id; reasons refuse email addresses and Clerk ids |
+| Deletion job: status, row count, progress time, error text, Clerk id or its keyed hash, and whether the address was queued for removal from the update emails (`emailQueued`, a flag; the address is not kept on the job) | automatic | `deletionJobs` | run, resume, and report the cascade | the raw Clerk id only until `done` (while `running`, `clerk`, `clerk_failed`, or `failed`); at `done` it is replaced by the HMAC keyed by `CONSENT_PROOF_SALT` | Cx | never | the hashed row remains after DA |
 | Display name | third party (Clerk, at onboarding) | `users.displayName` (`users.ts:40`) | greeting; internal usage summary | until DA | Cx, Ck | never | DA (row deleted at the request; the Clerk copy at the cascade's end) |
-| Email address | third party (Clerk) | not stored in Convex; Clerk only | sign-in | until DA | Ck | never | DA: the Clerk user is deleted as the cascade's final step, best-effort, logged on failure (`convex/deletion.ts`, step 0.1). The live Privacy page says so since the 2026-11-03 correction (`privacy/page.tsx:73-74`) |
+| Email address | third party (Clerk) | not stored in Convex; Clerk only | sign-in | until DA | Ck | never | DA: the Clerk user is deleted as the cascade's final step, best-effort, logged on failure (`apps/app/convex/deletion.ts`, step 0.1). The live Privacy page says so since the 2026-11-03 correction (`privacy/page.tsx:73-74`) |
 | Lanes enabled, default lane | user | `users.lanes`, `users.defaultLane` | which practice types to offer | until DA | Cx | never | DA |
 | Terms acceptance (time, version) | automatic | `users.termsAcceptedAt`, `users.termsVersion` (`users.ts:43-44`) | clickwrap record | until DA | Cx | never | DA |
 | Session cookies | automatic (Clerk) | browser cookies | stay signed in | Clerk session lifetime | Ck | never | sign-out / Clerk |
@@ -95,14 +95,14 @@ account moves to a Prestage-owned account under development@prestageprep.ai befo
 
 | Data item | Source | Where it goes | Purpose | Retention | Training | Notes |
 |---|---|---|---|---|---|---|
-| Microphone audio (intake pitch and room) | user | AA streaming, browser-direct (`src/lib/founderTranscription.ts:210-221`); Rw over LiveKit in the room | transcription; the live conversation | per vendor (plan §5); AA set to its shortest retention on the paid Prestage account before go-live (plan decision XII) | Rw: per vendor (unconfirmed). AA: model-training opt-out on the paid Prestage account before go-live (decision XII) | no notice on the intake pitch (plan D10). The AA token is minted by `/api/transcribe/token` today; from step 0.2, by a Convex action, only for a live room the caller owns (decision VIII) |
+| Microphone audio (intake pitch and room) | user | AA streaming, browser-direct (`apps/app/src/lib/founderTranscription.ts:210-221`); Rw over LiveKit in the room | transcription; the live conversation | per vendor (plan §5); AA set to its shortest retention on the paid Prestage account before go-live (plan decision XII) | Rw: per vendor (unconfirmed). AA: model-training opt-out on the paid Prestage account before go-live (decision XII) | no notice on the intake pitch (plan D10). The AA token is minted by `/api/transcribe/token` today; from step 0.2, by a Convex action, only for a live room the caller owns (decision VIII) |
 | Camera video | user | **nowhere**: a local self-view only (`UserTile.tsx:33`); `AvatarProvider video={false}` (`RoomShell.tsx:904`) | self-view | not retained | n/a | |
 | Spoken intake pitch transcript | user | OA (`practices.extractScope`) | brief autofill | held in React state, then dropped (`new/page.tsx:123-137`); kept from step 0.4 | not eligible | |
 | Deck text for autofill | derived from upload | OA (`ingest.scopeFromUpload`) | brief autofill | dropped (`ingest.ts:84-99`) | not eligible | re-extracted into `materials.text` if submitted |
-| Composed avatar briefing (brief, gap titles, sealed blueprint, continuity, transcript digest) | automatic | Rw (`convex/avatars.ts:181-245`) | run the counterpart | per Runway | per Runway (unconfirmed) | logged from step 0.2 |
+| Composed avatar briefing (brief, gap titles, sealed blueprint, continuity, transcript digest) | automatic | Rw (`apps/app/convex/avatars.ts:181-245`) | run the counterpart | per Runway | per Runway (unconfirmed) | logged from step 0.2 |
 | Prompts and raw model output | automatic | OA | every model call | per OpenAI | OpenAI API data, per its terms (unconfirmed, plan §5) | stored from step 0.2 in `aiCalls`: the full payload for 30 days, then deleted unless the call was training-eligible at capture; the metadata row (kind, model, prompt version, sizes, latency, cost link, success) until DP/DA (plan §10.2, decision IV). Payloads live in Convex file storage, gzip-compressed, and hold material text by reference (material id and hash), never a second copy (decision X) |
-| Server logs | automatic | Cx logs, Vc logs | debugging | per vendor (unknown) | never | the one content-bearing log (`src/lib/debrief.ts`, unparseable action items) logs a count only from step 0.1. From 0.1c the avatar connect route logs one outcome line per attempt (outcome, status-check count, Runway statuses seen, elapsed ms): no ids, no content |
-| Export PDFs | automatic | Vc route `src/app/api/export/route.ts` | user download | generated on demand, not stored | never | |
+| Server logs | automatic | Cx logs, Vc logs | debugging | per vendor (unknown) | never | the one content-bearing log (`apps/app/src/lib/debrief.ts`, unparseable action items) logs a count only from step 0.1. From 0.1c the avatar connect route logs one outcome line per attempt (outcome, status-check count, Runway statuses seen, elapsed ms): no ids, no content |
+| Export PDFs | automatic | Vc route `apps/app/src/app/api/export/route.ts` | user download | generated on demand, not stored | never | |
 
 ## Planned (proposed in plan §10, not yet built)
 

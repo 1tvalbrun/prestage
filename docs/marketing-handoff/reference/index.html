@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prestage — landing (reference prototype)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;display=swap">
+<style>
+body{margin:0;background:#0b0c0e}
+a{color:#2459E0}a:hover{color:#1A44B0}
+.scroller{scrollbar-width:thin}
+.track{view-timeline:--story block}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em}
+section,#how,#trust{scroll-margin-top:72px}
+.serif{font-family:'Newsreader',Georgia,serif}
+.btn-primary{display:inline-flex;align-items:center;gap:8px;height:52px;padding:0 24px;border-radius:12px;background:#2459E0;color:#fff;font-weight:600;font-size:16px;text-decoration:none}
+.btn-primary:hover{background:#1A44B0;color:#fff}
+.btn-ghost{display:inline-flex;align-items:center;gap:8px;height:52px;padding:0 22px;border-radius:12px;border:1px solid #D9D7D1;background:#fff;color:#111318;font-weight:500;font-size:16px;text-decoration:none}
+.btn-ghost:hover{border-color:#B9B6AE;color:#111318}
+.fallback{display:none}
+
+/* ---- scroll-driven shot ---- */
+.bg{animation:bg linear both;animation-timeline:--story}
+.hero-left{animation:heroOut linear both;animation-timeline:--story}
+.frame{animation:frameMove linear both;animation-timeline:--story}
+.hero-cap{animation:fadeEarly linear both;animation-timeline:--story}
+.room-cap,.room-name,.rec{animation:roomIn linear both;animation-timeline:--story}
+.chrome{animation:chromeIn linear both;animation-timeline:--story}
+.t1{animation:t1 linear both;animation-timeline:--story}
+.t2{animation:t2 linear both;animation-timeline:--story}
+.t3{animation:t3 linear both;animation-timeline:--story}
+.n1{animation:n1 linear both;animation-timeline:--story}
+.n2{animation:n2 linear both;animation-timeline:--story}
+.reveal{animation:reveal linear both;animation-timeline:--story}
+.cite{animation:cite linear both;animation-timeline:--story}
+.cap-chip{animation:capChip linear both;animation-timeline:--story}
+.room{animation:roomDive linear both;animation-timeline:--story}
+.resume{animation:resumeIn linear both;animation-timeline:--story}
+.r-chip{animation:rChip linear both;animation-timeline:--story}
+.paper{animation:paperMove linear both,paperShadow linear both;animation-timeline:--story,--story}
+.brief-card{animation:cardIn linear both;animation-timeline:--story}
+.e-left{animation:eIn linear both;animation-timeline:--story}
+.e-cta{animation:ctaIn linear both;animation-timeline:--story}
+.bg,.hero-left,.frame,.hero-cap,.room-cap,.room-name,.rec,.chrome,.t1,.t2,.t3,.n1,.n2,.reveal,.cite,.cap-chip,.room,.resume,.r-chip,.paper,.brief-card,.e-left,.e-cta{animation-range:contain 0% contain 46.3636%}
+
+/* ---- beat 4: every room ---- */
+.bg2{animation:bg2 linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.escene{animation:escene linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.lanes{animation:lanesIn linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.lframe{animation:lframe linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.ln1{animation:ln1 linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.ln2{animation:ln2 linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.ln3{animation:ln3 linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.ln4{animation:ln4 linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.li1{animation:li1 linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.li2{animation:li2 linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.li3{animation:li3 linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.li4{animation:li4 linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.lane-col{animation:laneCol linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.ftag{animation:ftag linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.pk-head{animation:pkHead linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.pk1{animation:pk1 linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.pk2{animation:pk2 linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.pk3{animation:pk3 linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.pk4{animation:pk4 linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.pk-cta{animation:pkCta linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+
+@keyframes bg2{0%,56.36%{opacity:0}56.55%,89.09%{opacity:1}94.55%,100%{opacity:0}}
+@keyframes escene{0%,48.18%{transform:translate(0px,0px) scale(1);opacity:1;animation-timing-function:cubic-bezier(.55,0,.85,.35)}56.36%{transform:translate(-80px,298px) scale(53.125);opacity:1}56.55%,100%{transform:translate(-80px,298px) scale(53.125);opacity:0}}
+@keyframes lanesIn{0%,48.1%{opacity:0}48.18%,100%{opacity:1}}
+@keyframes lframe{
+ 0%,48.18%{left:784px;top:136px;width:32px;height:32px;border-radius:16px;animation-timing-function:cubic-bezier(.55,0,.85,.35)}
+ 56.36%{left:-130px;top:-400px;width:1700px;height:1700px;border-radius:850px;animation-timing-function:cubic-bezier(.2,.7,.3,1)}
+ 59.09%,100%{left:96px;top:104px;width:600px;height:692px;border-radius:20px}}
+@keyframes ln1{0%,65.45%{opacity:1}66.82%,100%{opacity:0}}
+@keyframes ln2{0%,65.45%{opacity:0}66.82%,72.73%{opacity:1}74.09%,100%{opacity:0}}
+@keyframes ln3{0%,72.73%{opacity:0}74.09%,80%{opacity:1}81.36%,100%{opacity:0}}
+@keyframes ln4{0%,80%{opacity:0}81.36%,100%{opacity:1}}
+@keyframes li1{0%,65.45%{color:#FFFFFF;border-bottom-color:#FFFFFF}66.82%,100%{color:#5B6470;border-bottom-color:rgba(255,255,255,0)}}
+@keyframes li2{0%,65.45%{color:#5B6470;border-bottom-color:rgba(255,255,255,0)}66.82%,72.73%{color:#FFFFFF;border-bottom-color:#FFFFFF}74.09%,100%{color:#5B6470;border-bottom-color:rgba(255,255,255,0)}}
+@keyframes li3{0%,72.73%{color:#5B6470;border-bottom-color:rgba(255,255,255,0)}74.09%,80%{color:#FFFFFF;border-bottom-color:#FFFFFF}81.36%,100%{color:#5B6470;border-bottom-color:rgba(255,255,255,0)}}
+@keyframes li4{0%,80%{color:#5B6470;border-bottom-color:rgba(255,255,255,0)}81.36%,100%{color:#FFFFFF;border-bottom-color:#FFFFFF}}
+@keyframes laneCol{0%,58.18%{opacity:0;transform:translateY(12px)}60%,100%{opacity:1;transform:translateY(0px)}}
+@keyframes ftag{0%,59.09%{opacity:0}60%,100%{opacity:1}}
+@keyframes pkHead{0%,92.73%{opacity:0;transform:translateY(16px)}96.36%,100%{opacity:1;transform:translateY(0px)}}
+@keyframes pk1{0%,91.82%{opacity:0;transform:translateY(24px);visibility:hidden}93.64%,100%{opacity:1;transform:translateY(0px);visibility:visible}}
+@keyframes pk2{0%,92.73%{opacity:0;transform:translateY(24px);visibility:hidden}94.55%,100%{opacity:1;transform:translateY(0px);visibility:visible}}
+@keyframes pk3{0%,93.64%{opacity:0;transform:translateY(24px);visibility:hidden}95.45%,100%{opacity:1;transform:translateY(0px);visibility:visible}}
+@keyframes pk4{0%,94.55%{opacity:0;visibility:hidden}96.36%,100%{opacity:1;visibility:visible}}
+@keyframes pkCta{0%,95.45%{opacity:0;transform:translateY(12px);visibility:hidden}97.27%,100%{opacity:1;transform:translateY(0px);visibility:visible}}
+
+
+/* the lane screen lives inside the Audit card; the camera pulls back onto the page */
+.world{animation:worldCam linear both,worldBg linear both;animation-timeline:--story,--story;animation-range:contain 0% contain 100%}
+.lstage{animation:lstageBg linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.c4{animation:c4r linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+@keyframes worldCam{0%,86.5%{transform:translate(-3984px,-1860px) scale(4);animation-timing-function:cubic-bezier(.65,0,.35,1)}98%,100%{transform:translate(0px,0px) scale(1)}}
+@keyframes worldBg{0%,56.36%{background-color:rgba(245,244,240,0)}56.45%,100%{background-color:#F5F4F0}}
+@keyframes lstageBg{0%,56.36%{background-color:rgba(13,15,19,0)}56.45%,100%{background-color:#0D0F13}}
+@keyframes c4r{0%,86.5%{border-radius:0px}98%,100%{border-radius:14px}}
+
+/* ---- after the shot: plain sections with a light entrance ---- */
+.rv{animation:rvUp linear both;animation-timeline:view();animation-range:entry 0% entry 45%}
+@keyframes rvUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0px)}}
+
+@keyframes bg{0%,4%{background-color:#F5F4F0}14%{background-color:#0D0F13}55.9%{background-color:#0D0F13}56.1%{background-color:#FFFFFF}74%{background-color:#FFFFFF}84%,100%{background-color:#F5F4F0}}
+@keyframes heroOut{0%,3%{opacity:1;transform:translateY(0);visibility:visible}11%{opacity:0;transform:translateY(-48px);visibility:visible}11.1%,100%{opacity:0;transform:translateY(-48px);visibility:hidden}}
+@keyframes frameMove{
+ 0%,3%{left:776px;top:120px;width:584px;height:700px;border-radius:24px;animation-timing-function:cubic-bezier(.65,0,.35,1)}
+ 16%{left:0px;top:0px;width:1440px;height:900px;border-radius:0px;animation-timing-function:cubic-bezier(.65,0,.35,1)}
+ 30%,100%{left:248px;top:68px;width:856px;height:712px;border-radius:16px}}
+@keyframes fadeEarly{0%,5%{opacity:1}12%,100%{opacity:0}}
+@keyframes roomIn{0%,24%{opacity:0;transform:translateY(8px)}30%,100%{opacity:1;transform:translateY(0)}}
+@keyframes chromeIn{0%,18%{opacity:0;transform:scale(1.06)}30%,100%{opacity:1;transform:scale(1)}}
+@keyframes t1{0%,30%{opacity:0;transform:translateY(8px)}32%,100%{opacity:1;transform:translateY(0)}}
+@keyframes t2{0%,32%{opacity:0;transform:translateY(8px)}34%,100%{opacity:1;transform:translateY(0)}}
+@keyframes t3{0%,34%{opacity:0;transform:translateY(8px)}36%,100%{opacity:1;transform:translateY(0)}}
+@keyframes n1{0%,36%{opacity:0;transform:translateY(8px)}38%,100%{opacity:1;transform:translateY(0)}}
+@keyframes n2{0%,37.5%{opacity:0;transform:translateY(8px)}39.5%,100%{opacity:1;transform:translateY(0)}}
+@keyframes reveal{0%,28%{opacity:0}33%,100%{opacity:1}}
+@keyframes cite{0%,40%{border-color:#2A303A;color:#8A919C;background-color:rgba(255,255,255,0)}44%,100%{border-color:#FFFFFF;color:#0D0F13;background-color:#FFFFFF}}
+@keyframes capChip{
+ 0%,40%{background-color:rgba(255,255,255,0);color:#FFFFFF;box-shadow:0 0 0 0 #FFFFFF}
+ 44%,50%{background-color:#FFFFFF;color:#0D0F13;box-shadow:0 0 0 0 #FFFFFF}
+ 56%,100%{background-color:#FFFFFF;color:#0D0F13;box-shadow:0 0 0 90px #FFFFFF}}
+@keyframes roomDive{
+ 0%,44%{transform:translate(0px,0px) scale(1);opacity:1;animation-timing-function:cubic-bezier(.55,0,.85,.35)}
+ 56%{transform:translate(-8.02px,-199px) scale(14);opacity:1}
+ 56.2%,100%{transform:translate(-8.02px,-199px) scale(14);opacity:0}}
+@keyframes resumeIn{
+ 0%,56%{opacity:0;transform:translate(-8.02px,-199px) scale(21.41)}
+ 56.2%{opacity:1;transform:translate(-8.02px,-199px) scale(21.41);animation-timing-function:cubic-bezier(.15,.65,.35,1)}
+ 70%,100%{opacity:1;transform:translate(0px,0px) scale(1)}}
+@keyframes rChip{0%,66%{background-color:rgba(252,231,168,0)}70%,100%{background-color:#FCE7A8}}
+@keyframes paperShadow{0%,66%{box-shadow:0 0 0 0 rgba(17,19,24,0)}72%,100%{box-shadow:0 1px 2px rgba(17,19,24,.06),0 16px 48px rgba(17,19,24,.10)}}
+@keyframes paperMove{0%,74%{transform:translate(0px,0px) scale(1);animation-timing-function:cubic-bezier(.65,0,.35,1)}86%,100%{transform:translate(183.48px,-55px) scale(.6)}}
+@keyframes cardIn{0%,80%{opacity:0;transform:translateY(12px)}88%,100%{opacity:1;transform:translateY(0)}}
+@keyframes eIn{0%,82%{opacity:0;transform:translateY(16px)}90%,100%{opacity:1;transform:translateY(0)}}
+@keyframes ctaIn{0%,90%{opacity:0;transform:translateY(12px)}95%,100%{opacity:1;transform:translateY(0)}}
+
+@supports not (animation-timeline: scroll()){
+ .track{height:900px !important}
+ .fallback{display:block}
+}
+</style>
+<style>body{min-height:100vh;display:grid;place-items:center}</style>
+</head>
+<body>
+<div class="scroller" style="width: 1440px; height: 900px; overflow-y: auto; overflow-x: hidden; position: relative; background: #F5F4F0; font-family: 'Inter', system-ui, sans-serif; color: #111318">
+<div class="track" style="height: 11900px; position: relative">
+<div class="stage" style="position: sticky; top: 0px; width: 1440px; height: 900px; overflow: hidden">
+
+<div class="bg" style="position: absolute; inset: 0px; background: #F5F4F0"></div>
+
+<!-- ============ THE ROOM (the hero card becomes this) ============ -->
+<div class="room" style="position: absolute; inset: 0px; transform-origin: 728.02px 649px">
+
+ <div class="chrome" style="position: absolute; inset: 0px; opacity: 0; transform-origin: 720px 450px">
+  <!-- top bar -->
+  <div style="position: absolute; left: 0px; top: 0px; width: 1440px; height: 56px; box-sizing: border-box; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #1E232B; background: #0F1217">
+   <div style="display: flex; align-items: center; gap: 10px; color: #F3F4F6; font-weight: 600; font-size: 15px">
+    <span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 6px; background: #F3F4F6; display: flex; align-items: center; justify-content: center"><span style="width: 11px; height: 3px; border-radius: 2px; background: #E2614A"></span></span>
+    Prestage
+   </div>
+   <div class="mono" style="font-size: 11px; color: #8A919C">Session 1 · <span style="color: #D7DBE1">Product Analyst · Kestrel Apps</span> · Interview</div>
+   <a href="#" style="height: 34px; padding: 0 14px; border: 1px solid #2A303A; border-radius: 8px; display: flex; align-items: center; color: #D7DBE1; font-size: 13px; text-decoration: none">Leave room</a>
+  </div>
+
+  <!-- left rail -->
+  <div style="position: absolute; left: 0px; top: 56px; width: 232px; height: 844px; box-sizing: border-box; padding: 12px 16px; background: #0F1217; display: flex; flex-direction: column; gap: 12px">
+   <div style="height: 132px; border-radius: 10px; background: #1C2129; position: relative; display: flex; align-items: center; justify-content: center">
+    <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="16" r="8" fill="none" stroke="#5B6470" stroke-width="2"></circle><path d="M8 40c2-8 8-12 14-12s12 4 14 12" fill="none" stroke="#5B6470" stroke-width="2"></path></svg>
+    <span class="mono" style="position: absolute; left: 8px; bottom: 6px; font-size: 9px; color: #C9CED6">You · Candidate</span>
+   </div>
+   <button type="button" style="height: 36px; border-radius: 8px; border: 1px solid #2A303A; background: transparent; color: #D7DBE1; font: 500 13px Inter, sans-serif">Mute</button>
+   <div class="mono" style="font-size: 10px; color: #8A919C; margin-top: 8px">If you're stuck, start with</div>
+   <div style="padding: 10px 12px; border-radius: 6px; background: #1A1F27; color: #C9CED6; font-size: 12px">The baseline was…</div>
+   <div style="padding: 10px 12px; border-radius: 6px; background: #1A1F27; color: #C9CED6; font-size: 12px">We measured it by…</div>
+   <div style="padding: 10px 12px; border-radius: 6px; background: #1A1F27; color: #C9CED6; font-size: 12px">What I'd do differently…</div>
+  </div>
+
+  <!-- right panel -->
+  <div style="position: absolute; left: 1120px; top: 56px; width: 320px; height: 844px; box-sizing: border-box; padding: 20px; background: #0F1217; border-left: 1px solid #1E232B; display: flex; flex-direction: column; gap: 16px">
+   <div class="mono" style="display: flex; justify-content: space-between; font-size: 10px; color: #8A919C"><span>Live transcript</span><span>3 turns</span></div>
+   <div class="t1" style="opacity: 0; display: flex; flex-direction: column; gap: 6px">
+    <div class="mono" style="display: flex; justify-content: space-between; font-size: 9px; color: #8A919C"><span>Cole Merritt</span><span>00:04</span></div>
+    <div style="font-size: 13px; line-height: 1.5; color: #E6E8EC">Thanks for coming in. I went through your resume and the role notes before we started.</div>
+   </div>
+   <div class="t2" style="opacity: 0; display: flex; flex-direction: column; gap: 6px">
+    <div class="mono" style="display: flex; justify-content: space-between; font-size: 9px; color: #7EA2FF"><span>You</span><span>00:11</span></div>
+    <div style="font-size: 13px; line-height: 1.5; color: #C9CED6">Happy to be here. I've spent the last three years on growth analytics at Kestrel, mostly onboarding and retention.</div>
+   </div>
+   <div class="t3" style="opacity: 0; display: flex; flex-direction: column; gap: 8px">
+    <div class="mono" style="display: flex; justify-content: space-between; font-size: 9px; color: #8A919C"><span>Cole Merritt</span><span>00:31</span></div>
+    <div style="font-size: 13px; line-height: 1.5; color: #E6E8EC">I see you increased retention by 30%. I'm curious, how did you measure that?</div>
+    <span class="cite mono" style="align-self: flex-start; font-size: 9px; padding: 4px 8px; border-radius: 5px; border: 1px solid #2A303A; color: #8A919C">↳ Cites your resume · Experience, line 3</span>
+   </div>
+   <div style="height: 1px; background: #1E232B; margin-top: 4px"></div>
+   <div class="mono" style="display: flex; justify-content: space-between; font-size: 10px; color: #8A919C"><span>Live notes</span><span>2</span></div>
+   <div class="n1" style="opacity: 0; display: flex; gap: 8px; font-size: 12px; line-height: 1.5; color: #C9CED6"><span style="color: #F2B84B; font-weight: 600">?</span><span>Expect follow-ups on the baseline and how the cohort was defined.</span></div>
+   <div class="n2" style="opacity: 0; display: flex; gap: 8px; font-size: 12px; line-height: 1.5; color: #C9CED6"><span style="color: #F2B84B; font-weight: 600">?</span><span>Have the time window ready: the resume says 90-day retention.</span></div>
+   <div style="margin-top: auto; font-family: Newsreader, Georgia, serif; font-style: italic; font-size: 12px; color: #6E7581">AI-generated observations. Review critically.</div>
+  </div>
+
+  <!-- bottom bar -->
+  <div style="position: absolute; left: 248px; top: 792px; width: 856px; height: 52px; display: flex; align-items: center; justify-content: space-between">
+   <span class="reveal mono" style="opacity: 0; font-size: 11px; color: #C9CED6">He's AI. <span style="color: #8A919C">The question is real.</span></span>
+   <a href="#" style="height: 38px; padding: 0 16px; border-radius: 8px; background: #E2614A; color: #fff; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; text-decoration: none">End session →</a>
+  </div>
+ </div>
+
+ <!-- the face frame: hero card → full bleed → room video -->
+ <div class="frame" style="position: absolute; left: 776px; top: 120px; width: 584px; height: 700px; border-radius: 24px; overflow: hidden; background: #2A2724">
+  <img src="images/counterpart-face.jpg" alt="An AI interviewer looking straight at the camera" style="position: absolute; inset: 0px; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%">
+  <div style="position: absolute; left: 0px; right: 0px; bottom: 0px; height: 60%; background: linear-gradient(to top, rgba(10,11,14,.82), rgba(10,11,14,0))"></div>
+
+  <!-- hero caption (wraps, card-sized) -->
+  <div class="hero-cap" style="position: absolute; left: 36px; right: 36px; bottom: 36px; display: flex; flex-direction: column; gap: 14px">
+   <svg width="34" height="14" viewBox="0 0 34 14" aria-hidden="true"><rect x="0" y="5" width="3" height="4" rx="1.5" fill="#fff"></rect><rect x="6" y="2" width="3" height="10" rx="1.5" fill="#fff"></rect><rect x="12" y="0" width="3" height="14" rx="1.5" fill="#fff"></rect><rect x="18" y="3" width="3" height="8" rx="1.5" fill="#fff"></rect><rect x="24" y="5" width="3" height="4" rx="1.5" fill="#fff"></rect><rect x="30" y="6" width="3" height="2" rx="1" fill="#fff"></rect></svg>
+   <div style="font-size: 24px; line-height: 1.4; font-weight: 500; color: #fff">“I see you increased retention by 30%. I'm curious, how did you measure that?”</div>
+  </div>
+
+  <!-- room overlays -->
+  <div class="rec mono" style="opacity: 0; position: absolute; left: 20px; top: 18px; display: flex; align-items: center; gap: 8px; font-size: 11px; color: #fff"><span style="width: 7px; height: 7px; border-radius: 50%; background: #E2614A"></span>Recording 00:34</div>
+  <div class="room-cap" style="opacity: 0; position: absolute; left: 36px; top: 562px; width: 784px; font-size: 26px; line-height: 38px; font-weight: 500; color: #fff; white-space: nowrap; font-kerning: none; font-feature-settings: 'kern' 0, 'calt' 0; text-shadow: 0 1px 12px rgba(0,0,0,.35)">
+   <div>I see you increased retention by <span class="cap-chip" style="display: inline-block; width: 3em; text-align: center; font-weight: 600; border-radius: 6px; text-shadow: none">30%</span>.</div>
+   <div>I'm curious, how did you measure that?</div>
+  </div>
+  <div class="room-name" style="opacity: 0; position: absolute; left: 36px; top: 652px; display: flex; align-items: baseline; gap: 14px">
+   <span style="font-size: 20px; font-weight: 600; color: #fff">Cole Merritt</span>
+   <span class="mono" style="font-size: 10px; color: #C9CED6">Hiring manager · Speaking</span>
+  </div>
+ </div>
+</div>
+
+<!-- ============ HERO (first frame) ============ -->
+<div class="hero-left" style="position: absolute; inset: 0px; pointer-events: none">
+ <nav style="position: absolute; left: 96px; right: 80px; top: 28px; height: 48px; display: flex; align-items: center; justify-content: space-between; pointer-events: auto">
+  <a href="#" style="display: flex; align-items: center; gap: 10px; color: #111318; font-weight: 600; font-size: 17px; text-decoration: none">
+   <span aria-hidden="true" style="width: 24px; height: 24px; border-radius: 7px; background: #111318; display: flex; align-items: center; justify-content: center"><span style="width: 12px; height: 3px; border-radius: 2px; background: #E2614A"></span></span>
+   Prestage
+  </a>
+  <div style="display: flex; align-items: center; gap: 32px; font-size: 15px">
+   <a href="#" style="color: #3F444D; text-decoration: none">How it works</a>
+   <a href="#" style="color: #3F444D; text-decoration: none">Use cases</a>
+   <a href="#" style="color: #3F444D; text-decoration: none">Sign in</a>
+   <a href="#" style="height: 40px; padding: 0 16px; border-radius: 10px; background: #111318; color: #fff; display: flex; align-items: center; font-weight: 600; font-size: 14px; text-decoration: none">Request access</a>
+  </div>
+ </nav>
+
+ <div style="position: absolute; left: 96px; top: 176px; width: 620px; display: flex; flex-direction: column; gap: 28px; pointer-events: auto">
+  <div style="display: flex; gap: 8px; flex-wrap: wrap">
+   <span style="height: 34px; padding: 0 14px; border-radius: 999px; background: #E6ECFD; border: 1px solid #C9D6FB; color: #1A44B0; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500"><span style="width: 6px; height: 6px; border-radius: 50%; background: #2459E0"></span>Interview</span>
+   <span style="height: 34px; padding: 0 14px; border-radius: 999px; background: #fff; border: 1px solid #DEDCD6; color: #3F444D; display: inline-flex; align-items: center; gap: 8px; font-size: 14px"><span style="width: 6px; height: 6px; border-radius: 50%; background: #B9B6AE"></span>Sales</span>
+   <span style="height: 34px; padding: 0 14px; border-radius: 999px; background: #fff; border: 1px solid #DEDCD6; color: #3F444D; display: inline-flex; align-items: center; gap: 8px; font-size: 14px"><span style="width: 6px; height: 6px; border-radius: 50%; background: #B9B6AE"></span>Founder</span>
+   <span style="height: 34px; padding: 0 14px; border-radius: 999px; background: #fff; border: 1px solid #DEDCD6; color: #3F444D; display: inline-flex; align-items: center; gap: 8px; font-size: 14px"><span style="width: 6px; height: 6px; border-radius: 50%; background: #B9B6AE"></span>Audit</span>
+  </div>
+  <h1 class="serif" style="margin: 0; font-size: 76px; line-height: 1.02; font-weight: 400; letter-spacing: -0.02em; color: #111318">What's the question you haven't prepared for?</h1>
+  <p style="margin: 0; width: 520px; font-size: 20px; line-height: 1.5; color: #4E545E">Rehearse your next interview, pitch, sale or audit with a live AI counterpart who has read your materials. Then get an honest debrief of what held and what didn't.</p>
+  <div style="display: flex; gap: 12px">
+   <a href="#" class="btn-primary">Request access</a>
+   <a href="#" class="btn-ghost"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.8v10.4L12 7z" fill="#111318"></path></svg>Watch a session</a>
+  </div>
+  <div class="mono" style="font-size: 11px; color: #6B7079; display: flex; align-items: center; gap: 10px"><span style="width: 18px; height: 1px; background: #B9B6AE"></span>Every question traces back to your materials</div>
+ </div>
+</div>
+
+
+<div class="escene" style="position: absolute; inset: 0px; transform-origin: 800px 152px">
+<!-- ============ THE RESUME (you come out of the 30%) ============ -->
+<div class="resume" style="position: absolute; inset: 0px; opacity: 0; transform-origin: 728.02px 649px">
+
+ <div class="brief-card" style="opacity: 0; position: absolute; left: 760px; top: 112px; width: 560px; height: 740px; box-sizing: border-box; border-radius: 18px; background: #FFFFFF; border: 1px solid #E4E2DC; box-shadow: 0 20px 60px rgba(17,19,24,.08)">
+  <div style="position: absolute; left: 24px; right: 24px; top: 22px; height: 36px; display: flex; align-items: center; gap: 12px">
+   <img src="images/counterpart-face.jpg" alt="" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover; object-position: 50% 30%; flex: none">
+   <div style="display: flex; flex-direction: column; gap: 2px">
+    <span style="font-size: 14px; font-weight: 600; color: #111318">What the interviewer will read</span>
+    <span style="font-size: 12px; color: #6B7079">Assembled from your materials</span>
+   </div>
+  </div>
+  <div style="position: absolute; left: 24px; right: 24px; bottom: 18px; font-family: Newsreader, Georgia, serif; font-style: italic; font-size: 14px; color: #5B616B">Only what you put here makes it in; gaps become questions, not guesses.</div>
+ </div>
+
+ <div class="paper" style="position: absolute; left: 610.52px; top: 251px; width: 820px; height: 1000px; background: #FFFFFF; border-radius: 6px; transform-origin: 0px 0px; font-size: 17px; line-height: 28px; color: #2A2E35">
+  <div style="position: absolute; left: 72px; top: 60px; font-size: 30px; line-height: 36px; font-weight: 600; color: #111318">Jordan Ellis</div>
+  <div style="position: absolute; left: 72px; top: 102px; font-size: 14px; color: #6B7079">Product Analyst · Austin, TX · jordan@example.com</div>
+  <div style="position: absolute; left: 72px; right: 72px; top: 146px; height: 1px; background: #E4E2DC"></div>
+  <div class="mono" style="position: absolute; left: 72px; top: 166px; font-size: 11px; color: #6B7079">Experience</div>
+  <div style="position: absolute; left: 72px; right: 72px; top: 196px; display: flex; justify-content: space-between"><span style="font-weight: 600; color: #111318">Senior Product Analyst · Kestrel Apps</span><span style="color: #6B7079; font-size: 15px">2022 – Present</span></div>
+  <div style="position: absolute; left: 72px; width: 676px; top: 244px; display: flex; gap: 12px"><span style="width: 8px">•</span><span style="flex: 1">Owned weekly retention and activation reporting for the product, design and lifecycle teams</span></div>
+  <div style="position: absolute; left: 72px; width: 676px; top: 314px; display: flex; gap: 12px"><span style="width: 8px">•</span><span style="flex: 1">Defined the company's first cohort-based retention metric with data engineering</span></div>
+  <div style="position: absolute; left: 72px; width: 676px; top: 384px; display: flex; gap: 12px"><span style="width: 8px">•</span><span style="flex: 1"><span class="r-chip" style="display: inline-block; width: 3em; text-align: center; font-weight: 600; color: #0D0F13; border-radius: 4px">30%</span> increase in 90-day retention after rebuilding onboarding with the lifecycle team</span></div>
+  <div style="position: absolute; left: 72px; width: 676px; top: 454px; display: flex; gap: 12px"><span style="width: 8px">•</span><span style="flex: 1">Ran 40+ onboarding and pricing experiments; wrote the team's experiment readout template</span></div>
+  <div style="position: absolute; left: 72px; right: 72px; top: 536px; display: flex; justify-content: space-between"><span style="font-weight: 600; color: #111318">Product Analyst · Halden Health</span><span style="color: #6B7079; font-size: 15px">2019 – 2022</span></div>
+  <div style="position: absolute; left: 72px; width: 676px; top: 584px; display: flex; gap: 12px"><span style="width: 8px">•</span><span style="flex: 1">Built the appointment funnel model used in quarterly planning</span></div>
+  <div style="position: absolute; left: 72px; width: 676px; top: 626px; display: flex; gap: 12px"><span style="width: 8px">•</span><span style="flex: 1">Cut monthly reporting time from three days to one with automated SQL pipelines</span></div>
+  <div class="mono" style="position: absolute; left: 72px; top: 712px; font-size: 11px; color: #6B7079">Skills</div>
+  <div style="position: absolute; left: 72px; right: 72px; top: 740px; color: #4E545E">SQL, Python, Amplitude, Looker, experiment design, cohort analysis</div>
+ </div>
+</div>
+
+<!-- ============ PULL BACK: what it read ============ -->
+<div class="e-left" style="opacity: 0; position: absolute; left: 120px; top: 236px; width: 560px; display: flex; flex-direction: column; gap: 24px">
+ <div class="mono" style="font-size: 11px; color: #6B7079">Before the first question</div>
+ <h2 class="serif" style="margin: 0; font-size: 56px; line-height: 1.05; font-weight: 400; letter-spacing: -0.015em; color: #111318">Your counterpart only asks what your materials can back up.</h2>
+ <p style="margin: 0; width: 500px; font-size: 18px; line-height: 1.55; color: #4E545E">Upload your resume and the job description. It reads everything before the first question, and every question traces back to a line you gave it.</p>
+ <div class="e-cta" style="display: flex; gap: 12px; margin-top: 8px">
+  <a href="#" class="btn-primary">Request access</a>
+  <a href="#" class="btn-ghost">See how a session works</a>
+ </div>
+</div>
+
+</div>
+
+<!-- ============ EVERY ROOM: the lane screen is the Audit card; the camera pulls back onto Pick your room ============ -->
+<div class="lanes" style="position: absolute; inset: 0px; opacity: 0">
+ <div class="world" style="position: absolute; left: 0px; top: 0px; width: 1440px; height: 900px; transform-origin: 0px 0px">
+  <div style="position: absolute; left: 84px; top: 236px; width: 440px; display: flex; flex-direction: column; gap: 18px">
+   <div class="mono" style="font-size: 11px; color: #6B7079">Pick your room</div>
+   <h2 class="serif" style="margin: 0; font-size: 52px; line-height: 1.05; font-weight: 400; letter-spacing: -0.015em; color: #111318">Interviews were just the first room.</h2>
+   <p style="margin: 0; font-size: 17px; line-height: 1.55; color: #4E545E">Pitch investors, win a buyer, face an auditor. Same room, grounded in your materials.</p>
+   <div style="display: flex; margin-top: 12px"><a href="#" class="btn-primary"><span data-cta>Request access for interview practice</span></a></div>
+   <span class="mono" style="font-size: 11px; color: #6B7079">Invite-only beta</span>
+  </div>
+
+  <button type="button" data-lane="0" aria-label="Interview room" style="position: absolute; left: 612px; top: 156px; width: 360px; height: 290px; padding: 0px; border: 0px; background: transparent; text-align: left; cursor: pointer; font: inherit; color: inherit">
+   <span class="cx" style="position: absolute; left: 0px; top: 0px; width: 360px; height: 225px; overflow: hidden; border-radius: 14px; display: block">
+    <div style="position: absolute; left: 0px; top: 0px; width: 1440px; height: 900px; background: #0D0F13; transform-origin: 0px 0px; transform: scale(0.25); font-family: Inter, system-ui, sans-serif">
+     <div style="position: absolute; left: 96px; top: 104px; width: 600px; height: 692px; border-radius: 20px; overflow: hidden; background: #1E2127">
+      <div style="position: absolute; inset: 0px;"><img src="images/counterpart-face.jpg" alt="" style="position: absolute; inset: 0px; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%"></div>
+      <div style="position: absolute; left: 0px; right: 0px; bottom: 0px; height: 40%; background: linear-gradient(to top, rgba(10,11,14,.7), rgba(10,11,14,0))"></div>
+      <div style="position: absolute; left: 28px; right: 28px; bottom: 28px; height: 30px"><div style="position: absolute; left: 0px; bottom: 0px; display: flex; align-items: baseline; gap: 12px; white-space: nowrap"><span style="font-size: 20px; font-weight: 600; color: #fff">Cole Merritt</span><span class="mono" style="font-size: 10px; color: #C9CED6">Hiring manager</span></div></div>
+     </div>
+     <div style="position: absolute; left: 760px; top: 104px; width: 584px; height: 640px">
+      <div class="mono" style="display: flex; gap: 28px; font-size: 12px"><span style="padding-bottom: 6px; border-bottom: 2px solid #FFFFFF; color: #FFFFFF">Interview</span><span style="padding-bottom: 6px; border-bottom: 2px solid transparent; color: #5B6470">Founder</span><span style="padding-bottom: 6px; border-bottom: 2px solid transparent; color: #5B6470">Sales</span><span style="padding-bottom: 6px; border-bottom: 2px solid transparent; color: #5B6470">Audit</span></div>
+      <div style="position: absolute; left: 0px; top: 56px; width: 560px; height: 20px"><div class="mono" style="position: absolute; left: 0px; top: 0px; font-size: 11px; color: #8A919C">Hiring manager · read your resume</div></div>
+      <div style="position: absolute; left: 0px; top: 88px; width: 560px; height: 170px"><div style="position: absolute; left: 0px; top: 0px; width: 560px; font-size: 30px; line-height: 1.35; font-weight: 500; color: #fff">“You've run over 40 experiments. Which one changed your mind the most?”</div></div>
+      <div style="position: absolute; left: 0px; top: 276px; width: 560px; height: 352px; border-radius: 14px; background: #FFFFFF; overflow: hidden; font-size: 16px; line-height: 28px">
+       <div style="position: absolute; left: 24px; right: 24px; top: 72px; height: 1px; background: #E4E2DC"></div>
+       <div style="position: absolute; left: 20px; right: 20px; top: 172px; height: 40px; border-radius: 6px; background: #FCE7A8"></div>
+       <div style="position: absolute; inset: 0px;">
+       <div style="position: absolute; left: 24px; top: 22px; display: flex; flex-direction: column; gap: 4px"><span class="mono" style="font-size: 10px; color: #6B7079">Resume</span><span style="font-size: 15px; font-weight: 600; color: #111318">Jordan Ellis · Product Analyst</span></div>
+       <div style="position: absolute; left: 32px; right: 24px; top: 92px; color: #4E545E">Senior Product Analyst · Kestrel Apps, 2022 – Present</div>
+       <div style="position: absolute; left: 32px; right: 24px; top: 128px; color: #4E545E">30% increase in 90-day retention after rebuilding onboarding</div>
+       <div style="position: absolute; left: 32px; right: 24px; top: 178px; color: #111318; font-weight: 600">Ran 40+ onboarding and pricing experiments</div>
+       <div style="position: absolute; left: 32px; right: 24px; top: 228px; color: #4E545E">Owned weekly retention and activation reporting</div>
+       <div style="position: absolute; left: 32px; right: 24px; top: 264px; color: #4E545E">Product Analyst · Halden Health, 2019 – 2022</div>
+       <div style="position: absolute; left: 32px; right: 24px; top: 300px; color: #4E545E">Built the appointment funnel model used in planning</div>
+      </div>
+      </div>
+     </div>
+    </div>
+   </span>
+   <span data-ring="0" style="position: absolute; left: -6px; top: -6px; width: 366px; height: 231px; border: 3px solid #2459E0; border-radius: 18px; pointer-events: none"></span>
+   <span style="position: absolute; left: 0px; top: 240px; font-size: 18px; font-weight: 600; color: #111318">Interview</span>
+   <span style="position: absolute; left: 0px; top: 266px; font-size: 13px; color: #5B616B">Hiring manager · reads your resume</span>
+  </button>
+  <button type="button" data-lane="1" aria-label="Founder room" style="position: absolute; left: 996px; top: 156px; width: 360px; height: 290px; padding: 0px; border: 0px; background: transparent; text-align: left; cursor: pointer; font: inherit; color: inherit">
+   <span class="cx" style="position: absolute; left: 0px; top: 0px; width: 360px; height: 225px; overflow: hidden; border-radius: 14px; display: block">
+    <div style="position: absolute; left: 0px; top: 0px; width: 1440px; height: 900px; background: #0D0F13; transform-origin: 0px 0px; transform: scale(0.25); font-family: Inter, system-ui, sans-serif">
+     <div style="position: absolute; left: 96px; top: 104px; width: 600px; height: 692px; border-radius: 20px; overflow: hidden; background: #1E2127">
+      <div style="position: absolute; inset: 0px;"><div style="position: absolute; inset: 0px; background: linear-gradient(160deg, #4A4F58, #23262C)"><svg viewBox="0 0 200 200" aria-hidden="true" style="position: absolute; left: 50%; bottom: 0px; width: 58%; transform: translateX(-50%)"><circle cx="100" cy="80" r="34" fill="#6A707A" fill-opacity=".55"></circle><path d="M28 200c8-52 40-72 72-72s64 20 72 72z" fill="#6A707A" fill-opacity=".55"></path></svg><span class="mono" style="position: absolute; left: 16px; top: 14px; font-size: 10px; color: #C9CED6">Placeholder · investor portrait</span></div></div>
+      <div style="position: absolute; left: 0px; right: 0px; bottom: 0px; height: 40%; background: linear-gradient(to top, rgba(10,11,14,.7), rgba(10,11,14,0))"></div>
+      <div style="position: absolute; left: 28px; right: 28px; bottom: 28px; height: 30px"><div style="position: absolute; left: 0px; bottom: 0px; display: flex; align-items: baseline; gap: 12px; white-space: nowrap"><span style="font-size: 20px; font-weight: 600; color: #fff">Investor</span><span class="mono" style="font-size: 10px; color: #C9CED6">Founder pitch</span></div></div>
+     </div>
+     <div style="position: absolute; left: 760px; top: 104px; width: 584px; height: 640px">
+      <div class="mono" style="display: flex; gap: 28px; font-size: 12px"><span style="padding-bottom: 6px; border-bottom: 2px solid transparent; color: #5B6470">Interview</span><span style="padding-bottom: 6px; border-bottom: 2px solid #FFFFFF; color: #FFFFFF">Founder</span><span style="padding-bottom: 6px; border-bottom: 2px solid transparent; color: #5B6470">Sales</span><span style="padding-bottom: 6px; border-bottom: 2px solid transparent; color: #5B6470">Audit</span></div>
+      <div style="position: absolute; left: 0px; top: 56px; width: 560px; height: 20px"><div class="mono" style="position: absolute; left: 0px; top: 0px; font-size: 11px; color: #8A919C">Investor · read your deck</div></div>
+      <div style="position: absolute; left: 0px; top: 88px; width: 560px; height: 170px"><div style="position: absolute; left: 0px; top: 0px; width: 560px; font-size: 30px; line-height: 1.35; font-weight: 500; color: #fff">“Your model reaches break-even in month 14. Walk me through what gets you there.”</div></div>
+      <div style="position: absolute; left: 0px; top: 276px; width: 560px; height: 352px; border-radius: 14px; background: #FFFFFF; overflow: hidden; font-size: 16px; line-height: 28px">
+       <div style="position: absolute; left: 24px; right: 24px; top: 72px; height: 1px; background: #E4E2DC"></div>
+       <div style="position: absolute; left: 20px; right: 20px; top: 172px; height: 40px; border-radius: 6px; background: #FCE7A8"></div>
+       <div style="position: absolute; inset: 0px;">
+       <div style="position: absolute; left: 24px; top: 22px; display: flex; flex-direction: column; gap: 4px"><span class="mono" style="font-size: 10px; color: #6B7079">Pitch deck · Slide 9</span><span style="font-size: 15px; font-weight: 600; color: #111318">Tidewell · Seed round</span></div>
+       <div style="position: absolute; left: 32px; right: 24px; top: 92px; color: #4E545E">Revenue model: $49 per clinic seat, billed monthly</div>
+       <div style="position: absolute; left: 32px; right: 24px; top: 128px; color: #4E545E">Year 1 target: 120 clinics at 85% gross margin</div>
+       <div style="position: absolute; left: 32px; right: 24px; top: 178px; color: #111318; font-weight: 600">Break-even in month 14 at 410 paying clinics</div>
+       <div style="position: absolute; left: 32px; right: 24px; top: 228px; color: #4E545E">Use of funds: 60% product, 25% sales, 15% ops</div>
+       <div style="position: absolute; left: 32px; right: 24px; top: 264px; color: #4E545E">Raising $1.5M on a SAFE</div>
+       <div style="position: absolute; left: 32px; right: 24px; top: 300px; color: #4E545E">Runway: 22 months at planned hiring</div>
+      </div>
+      </div>
+     </div>
+    </div>
+   </span>
+   <span data-ring="1" style="display: none; position: absolute; left: -6px; top: -6px; width: 366px; height: 231px; border: 3px solid #2459E0; border-radius: 18px; pointer-events: none"></span>
+   <span style="position: absolute; left: 0px; top: 240px; font-size: 18px; font-weight: 600; color: #111318">Founder</span>
+   <span style="position: absolute; left: 0px; top: 266px; font-size: 13px; color: #5B616B">Investor · reads your deck</span>
+  </button>
+  <button type="button" data-lane="2" aria-label="Sales room" style="position: absolute; left: 612px; top: 465px; width: 360px; height: 290px; padding: 0px; border: 0px; background: transparent; text-align: left; cursor: pointer; font: inherit; color: inherit">
+   <span class="cx" style="position: absolute; left: 0px; top: 0px; width: 360px; height: 225px; overflow: hidden; border-radius: 14px; display: block">
+    <div style="position: absolute; left: 0px; top: 0px; width: 1440px; height: 900px; background: #0D0F13; transform-origin: 0px 0px; transform: scale(0.25); font-family: Inter, system-ui, sans-serif">
+     <div style="position: absolute; left: 96px; top: 104px; width: 600px; height: 692px; border-radius: 20px; overflow: hidden; background: #1E2127">
+      <div style="position: absolute; inset: 0px;"><div style="position: absolute; inset: 0px; background: linear-gradient(160deg, #48525A, #22282D)"><svg viewBox="0 0 200 200" aria-hidden="true" style="position: absolute; left: 50%; bottom: 0px; width: 58%; transform: translateX(-50%)"><circle cx="100" cy="80" r="34" fill="#6A707A" fill-opacity=".55"></circle><path d="M28 200c8-52 40-72 72-72s64 20 72 72z" fill="#6A707A" fill-opacity=".55"></path></svg><span class="mono" style="position: absolute; left: 16px; top: 14px; font-size: 10px; color: #C9CED6">Placeholder · buyer portrait</span></div></div>
+      <div style="position: absolute; left: 0px; right: 0px; bottom: 0px; height: 40%; background: linear-gradient(to top, rgba(10,11,14,.7), rgba(10,11,14,0))"></div>
+      <div style="position: absolute; left: 28px; right: 28px; bottom: 28px; height: 30px"><div style="position: absolute; left: 0px; bottom: 0px; display: flex; align-items: baseline; gap: 12px; white-space: nowrap"><span style="font-size: 20px; font-weight: 600; color: #fff">Buyer</span><span class="mono" style="font-size: 10px; color: #C9CED6">Sales pitch</span></div></div>
+     </div>
+     <div style="position: absolute; left: 760px; top: 104px; width: 584px; height: 640px">
+      <div class="mono" style="display: flex; gap: 28px; font-size: 12px"><span style="padding-bottom: 6px; border-bottom: 2px solid transparent; color: #5B6470">Interview</span><span style="padding-bottom: 6px; border-bottom: 2px solid transparent; color: #5B6470">Founder</span><span style="padding-bottom: 6px; border-bottom: 2px solid #FFFFFF; color: #FFFFFF">Sales</span><span style="padding-bottom: 6px; border-bottom: 2px solid transparent; color: #5B6470">Audit</span></div>
+      <div style="position: absolute; left: 0px; top: 56px; width: 560px; height: 20px"><div class="mono" style="position: absolute; left: 0px; top: 0px; font-size: 11px; color: #8A919C">Buyer · read your proposal</div></div>
+      <div style="position: absolute; left: 0px; top: 88px; width: 560px; height: 170px"><div style="position: absolute; left: 0px; top: 0px; width: 560px; font-size: 30px; line-height: 1.35; font-weight: 500; color: #fff">“You're proposing a 60-day pilot. What would we need to see by day 30?”</div></div>
+      <div style="position: absolute; left: 0px; top: 276px; width: 560px; height: 352px; border-radius: 14px; background: #FFFFFF; overflow: hidden; font-size: 16px; line-height: 28px">
+       <div style="position: absolute; left: 24px; right: 24px; top: 72px; height: 1px; background: #E4E2DC"></div>
+       <div style="position: absolute; left: 20px; right: 20px; top: 172px; height: 40px; border-radius: 6px; background: #FCE7A8"></div>
+       <div style="position: absolute; inset: 0px;">
+       <div style="position: absolute; left: 24px; top: 22px; display: flex; flex-direction: column; gap: 4px"><span class="mono" style="font-size: 10px; color: #6B7079">Proposal</span><span style="font-size: 15px; font-weight: 600; color: #111318">Ridgeline · Pilot for Northside PT</span></div>
+       <div style="position: absolute; left: 32px; right: 24px; top: 92px; color: #4E545E">Scope: online booking, reminders and digital intake</div>
+       <div style="position: absolute; left: 32px; right: 24px; top: 128px; color: #4E545E">Three locations, 14 front-desk staff</div>
+       <div style="position: absolute; left: 32px; right: 24px; top: 178px; color: #111318; font-weight: 600">60-day paid pilot at the busiest location</div>
+       <div style="position: absolute; left: 32px; right: 24px; top: 228px; color: #4E545E">Success measures: no-show rate and check-in time</div>
+       <div style="position: absolute; left: 32px; right: 24px; top: 264px; color: #4E545E">Pilot fee credited toward the annual plan</div>
+       <div style="position: absolute; left: 32px; right: 24px; top: 300px; color: #4E545E">Kickoff within two weeks of signature</div>
+      </div>
+      </div>
+     </div>
+    </div>
+   </span>
+   <span data-ring="2" style="display: none; position: absolute; left: -6px; top: -6px; width: 366px; height: 231px; border: 3px solid #2459E0; border-radius: 18px; pointer-events: none"></span>
+   <span style="position: absolute; left: 0px; top: 240px; font-size: 18px; font-weight: 600; color: #111318">Sales</span>
+   <span style="position: absolute; left: 0px; top: 266px; font-size: 13px; color: #5B616B">Buyer · reads your proposal</span>
+  </button>
+  <button type="button" data-lane="3" aria-label="Audit room" style="position: absolute; left: 996px; top: 465px; width: 360px; height: 290px; padding: 0px; border: 0px; background: transparent; text-align: left; cursor: pointer; font: inherit; color: inherit">
+   <span class="c4" style="position: absolute; left: 0px; top: 0px; width: 360px; height: 225px; overflow: hidden; border-radius: 0px; display: block">
+    <div class="lstage" style="position: absolute; left: 0px; top: 0px; width: 1440px; height: 900px; background: transparent; transform-origin: 0px 0px; transform: scale(0.25); font-family: Inter, system-ui, sans-serif">
+     <div class="lframe" style="position: absolute; left: 96px; top: 104px; width: 600px; height: 692px; border-radius: 20px; overflow: hidden; background: #1E2127">
+      <div class="ln1" style="position: absolute; inset: 0px;"><img src="images/counterpart-face.jpg" alt="" style="position: absolute; inset: 0px; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%"></div>
+<div class="ln2" style="position: absolute; inset: 0px; opacity: 0;"><div style="position: absolute; inset: 0px; background: linear-gradient(160deg, #4A4F58, #23262C)"><svg viewBox="0 0 200 200" aria-hidden="true" style="position: absolute; left: 50%; bottom: 0px; width: 58%; transform: translateX(-50%)"><circle cx="100" cy="80" r="34" fill="#6A707A" fill-opacity=".55"></circle><path d="M28 200c8-52 40-72 72-72s64 20 72 72z" fill="#6A707A" fill-opacity=".55"></path></svg><span class="mono" style="position: absolute; left: 16px; top: 14px; font-size: 10px; color: #C9CED6">Placeholder · investor portrait</span></div></div>
+<div class="ln3" style="position: absolute; inset: 0px; opacity: 0;"><div style="position: absolute; inset: 0px; background: linear-gradient(160deg, #48525A, #22282D)"><svg viewBox="0 0 200 200" aria-hidden="true" style="position: absolute; left: 50%; bottom: 0px; width: 58%; transform: translateX(-50%)"><circle cx="100" cy="80" r="34" fill="#6A707A" fill-opacity=".55"></circle><path d="M28 200c8-52 40-72 72-72s64 20 72 72z" fill="#6A707A" fill-opacity=".55"></path></svg><span class="mono" style="position: absolute; left: 16px; top: 14px; font-size: 10px; color: #C9CED6">Placeholder · buyer portrait</span></div></div>
+<div class="ln4" style="position: absolute; inset: 0px; opacity: 0;"><div style="position: absolute; inset: 0px; background: linear-gradient(160deg, #524C58, #25222A)"><svg viewBox="0 0 200 200" aria-hidden="true" style="position: absolute; left: 50%; bottom: 0px; width: 58%; transform: translateX(-50%)"><circle cx="100" cy="80" r="34" fill="#6A707A" fill-opacity=".55"></circle><path d="M28 200c8-52 40-72 72-72s64 20 72 72z" fill="#6A707A" fill-opacity=".55"></path></svg><span class="mono" style="position: absolute; left: 16px; top: 14px; font-size: 10px; color: #C9CED6">Placeholder · assessor portrait</span></div></div>
+      <div class="ftag" style="position: absolute; left: 0px; right: 0px; bottom: 0px; height: 40%; opacity: 0; background: linear-gradient(to top, rgba(10,11,14,.7), rgba(10,11,14,0))"></div>
+      <div class="ftag" style="position: absolute; left: 28px; right: 28px; bottom: 28px; height: 30px; opacity: 0"><div class="ln1" style="position: absolute; left: 0px; bottom: 0px; display: flex; align-items: baseline; gap: 12px; white-space: nowrap"><span style="font-size: 20px; font-weight: 600; color: #fff">Cole Merritt</span><span class="mono" style="font-size: 10px; color: #C9CED6">Hiring manager</span></div>
+<div class="ln2" style="position: absolute; left: 0px; bottom: 0px; opacity: 0; display: flex; align-items: baseline; gap: 12px; white-space: nowrap"><span style="font-size: 20px; font-weight: 600; color: #fff">Investor</span><span class="mono" style="font-size: 10px; color: #C9CED6">Founder pitch</span></div>
+<div class="ln3" style="position: absolute; left: 0px; bottom: 0px; opacity: 0; display: flex; align-items: baseline; gap: 12px; white-space: nowrap"><span style="font-size: 20px; font-weight: 600; color: #fff">Buyer</span><span class="mono" style="font-size: 10px; color: #C9CED6">Sales pitch</span></div>
+<div class="ln4" style="position: absolute; left: 0px; bottom: 0px; opacity: 0; display: flex; align-items: baseline; gap: 12px; white-space: nowrap"><span style="font-size: 20px; font-weight: 600; color: #fff">Priya Nair</span><span class="mono" style="font-size: 10px; color: #C9CED6">Assessor</span></div></div>
+     </div>
+     <div class="lane-col" style="position: absolute; left: 760px; top: 104px; width: 584px; height: 640px; opacity: 0">
+      <div class="mono" style="display: flex; gap: 28px; font-size: 12px"><span class="li1" style="padding-bottom: 6px; border-bottom: 2px solid transparent; color: #5B6470">Interview</span><span class="li2" style="padding-bottom: 6px; border-bottom: 2px solid transparent; color: #5B6470">Founder</span><span class="li3" style="padding-bottom: 6px; border-bottom: 2px solid transparent; color: #5B6470">Sales</span><span class="li4" style="padding-bottom: 6px; border-bottom: 2px solid transparent; color: #5B6470">Audit</span></div>
+      <div style="position: absolute; left: 0px; top: 56px; width: 560px; height: 20px"><div class="ln1 mono" style="position: absolute; left: 0px; top: 0px; font-size: 11px; color: #8A919C">Hiring manager · read your resume</div>
+<div class="ln2 mono" style="position: absolute; left: 0px; top: 0px; opacity: 0; font-size: 11px; color: #8A919C">Investor · read your deck</div>
+<div class="ln3 mono" style="position: absolute; left: 0px; top: 0px; opacity: 0; font-size: 11px; color: #8A919C">Buyer · read your proposal</div>
+<div class="ln4 mono" style="position: absolute; left: 0px; top: 0px; opacity: 0; font-size: 11px; color: #8A919C">Assessor · read your policy</div></div>
+      <div style="position: absolute; left: 0px; top: 88px; width: 560px; height: 170px"><div class="ln1" style="position: absolute; left: 0px; top: 0px; width: 560px; font-size: 30px; line-height: 1.35; font-weight: 500; color: #fff">“You've run over 40 experiments. Which one changed your mind the most?”</div>
+<div class="ln2" style="position: absolute; left: 0px; top: 0px; width: 560px; opacity: 0; font-size: 30px; line-height: 1.35; font-weight: 500; color: #fff">“Your model reaches break-even in month 14. Walk me through what gets you there.”</div>
+<div class="ln3" style="position: absolute; left: 0px; top: 0px; width: 560px; opacity: 0; font-size: 30px; line-height: 1.35; font-weight: 500; color: #fff">“You're proposing a 60-day pilot. What would we need to see by day 30?”</div>
+<div class="ln4" style="position: absolute; left: 0px; top: 0px; width: 560px; opacity: 0; font-size: 30px; line-height: 1.35; font-weight: 500; color: #fff">“Your policy says quarterly access reviews. Can you walk me through the last one?”</div></div>
+      <div style="position: absolute; left: 0px; top: 276px; width: 560px; height: 352px; border-radius: 14px; background: #FFFFFF; overflow: hidden; font-size: 16px; line-height: 28px">
+       <div style="position: absolute; left: 24px; right: 24px; top: 72px; height: 1px; background: #E4E2DC"></div>
+       <div style="position: absolute; left: 20px; right: 20px; top: 172px; height: 40px; border-radius: 6px; background: #FCE7A8"></div>
+       <div class="ln1" style="position: absolute; inset: 0px;">
+       <div style="position: absolute; left: 24px; top: 22px; display: flex; flex-direction: column; gap: 4px"><span class="mono" style="font-size: 10px; color: #6B7079">Resume</span><span style="font-size: 15px; font-weight: 600; color: #111318">Jordan Ellis · Product Analyst</span></div>
+       <div style="position: absolute; left: 32px; right: 24px; top: 92px; color: #4E545E">Senior Product Analyst · Kestrel Apps, 2022 – Present</div>
+       <div style="position: absolute; left: 32px; right: 24px; top: 128px; color: #4E545E">30% increase in 90-day retention after rebuilding onboarding</div>
+       <div style="position: absolute; left: 32px; right: 24px; top: 178px; color: #111318; font-weight: 600">Ran 40+ onboarding and pricing experiments</div>
+       <div style="position: absolute; left: 32px; right: 24px; top: 228px; color: #4E545E">Owned weekly retention and activation reporting</div>
+       <div style="position: absolute; left: 32px; right: 24px; top: 264px; color: #4E545E">Product Analyst · Halden Health, 2019 – 2022</div>
+       <div style="position: absolute; left: 32px; right: 24px; top: 300px; color: #4E545E">Built the appointment funnel model used in planning</div>
+      </div>
+<div class="ln2" style="position: absolute; inset: 0px; opacity: 0;">
+       <div style="position: absolute; left: 24px; top: 22px; display: flex; flex-direction: column; gap: 4px"><span class="mono" style="font-size: 10px; color: #6B7079">Pitch deck · Slide 9</span><span style="font-size: 15px; font-weight: 600; color: #111318">Tidewell · Seed round</span></div>
+       <div style="position: absolute; left: 32px; right: 24px; top: 92px; color: #4E545E">Revenue model: $49 per clinic seat, billed monthly</div>
+       <div style="position: absolute; left: 32px; right: 24px; top: 128px; color: #4E545E">Year 1 target: 120 clinics at 85% gross margin</div>
+       <div style="position: absolute; left: 32px; right: 24px; top: 178px; color: #111318; font-weight: 600">Break-even in month 14 at 410 paying clinics</div>
+       <div style="position: absolute; left: 32px; right: 24px; top: 228px; color: #4E545E">Use of funds: 60% product, 25% sales, 15% ops</div>
+       <div style="position: absolute; left: 32px; right: 24px; top: 264px; color: #4E545E">Raising $1.5M on a SAFE</div>
+       <div style="position: absolute; left: 32px; right: 24px; top: 300px; color: #4E545E">Runway: 22 months at planned hiring</div>
+      </div>
+<div class="ln3" style="position: absolute; inset: 0px; opacity: 0;">
+       <div style="position: absolute; left: 24px; top: 22px; display: flex; flex-direction: column; gap: 4px"><span class="mono" style="font-size: 10px; color: #6B7079">Proposal</span><span style="font-size: 15px; font-weight: 600; color: #111318">Ridgeline · Pilot for Northside PT</span></div>
+       <div style="position: absolute; left: 32px; right: 24px; top: 92px; color: #4E545E">Scope: online booking, reminders and digital intake</div>
+       <div style="position: absolute; left: 32px; right: 24px; top: 128px; color: #4E545E">Three locations, 14 front-desk staff</div>
+       <div style="position: absolute; left: 32px; right: 24px; top: 178px; color: #111318; font-weight: 600">60-day paid pilot at the busiest location</div>
+       <div style="position: absolute; left: 32px; right: 24px; top: 228px; color: #4E545E">Success measures: no-show rate and check-in time</div>
+       <div style="position: absolute; left: 32px; right: 24px; top: 264px; color: #4E545E">Pilot fee credited toward the annual plan</div>
+       <div style="position: absolute; left: 32px; right: 24px; top: 300px; color: #4E545E">Kickoff within two weeks of signature</div>
+      </div>
+<div class="ln4" style="position: absolute; inset: 0px; opacity: 0;">
+       <div style="position: absolute; left: 24px; top: 22px; display: flex; flex-direction: column; gap: 4px"><span class="mono" style="font-size: 10px; color: #6B7079">Access control policy · §4.2</span><span style="font-size: 15px; font-weight: 600; color: #111318">Acme Cloud · ISMS</span></div>
+       <div style="position: absolute; left: 32px; right: 24px; top: 92px; color: #4E545E">Access is granted on a least-privilege basis</div>
+       <div style="position: absolute; left: 32px; right: 24px; top: 128px; color: #4E545E">Requests need manager approval in the ticketing system</div>
+       <div style="position: absolute; left: 32px; right: 24px; top: 178px; color: #111318; font-weight: 600">Access reviews are performed quarterly by system owners</div>
+       <div style="position: absolute; left: 32px; right: 24px; top: 228px; color: #4E545E">Terminated users are removed within 24 hours</div>
+       <div style="position: absolute; left: 32px; right: 24px; top: 264px; color: #4E545E">Exceptions are logged and reviewed by Security</div>
+       <div style="position: absolute; left: 32px; right: 24px; top: 300px; color: #4E545E">Policy owner: Head of IT · reviewed annually</div>
+      </div>
+      </div>
+     </div>
+    </div>
+   </span>
+   <span data-ring="3" style="display: none; position: absolute; left: -6px; top: -6px; width: 366px; height: 231px; border: 3px solid #2459E0; border-radius: 18px; pointer-events: none"></span>
+   <span style="position: absolute; left: 0px; top: 240px; font-size: 18px; font-weight: 600; color: #111318">Audit</span>
+   <span style="position: absolute; left: 0px; top: 266px; font-size: 13px; color: #5B616B">Assessor · reads your policy</span>
+  </button>
+ </div>
+</div>
+
+<div class="fallback mono" style="position: absolute; left: 96px; bottom: 24px; font-size: 11px; color: #6B7079">Open in Chrome, Edge or Safari 26+ to play the scroll animation.</div>
+
+</div>
+</div>
+<!-- ================= AFTER THE SHOT: the page just reads ================= -->
+<div style="position: relative; background: #F5F4F0">
+ <!-- returning header: a floating white bar that reads on light and dark sections -->
+ <nav aria-label="Main" style="position: sticky; top: 0px; z-index: 5; height: 64px; box-sizing: border-box; padding: 0 84px; display: flex; align-items: center; justify-content: space-between; background: #FFFFFF; border-bottom: 1px solid #E4E2DC; box-shadow: 0 6px 20px rgba(17,19,24,.05)">
+   <a href="#" style="display: flex; align-items: center; gap: 10px; color: #111318; font-weight: 600; font-size: 16px; text-decoration: none"><span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 6px; background: #111318; display: flex; align-items: center; justify-content: center"><span style="width: 11px; height: 3px; border-radius: 2px; background: #E2614A"></span></span>Prestage</a>
+   <div style="display: flex; align-items: center; gap: 28px; font-size: 14px">
+    <a href="#how" style="color: #3F444D; text-decoration: none">How it works</a>
+    <a href="#trust" style="color: #3F444D; text-decoration: none">Trust</a>
+    <a href="faq.html" style="color: #3F444D; text-decoration: none">FAQ</a>
+    <a href="#" style="color: #3F444D; text-decoration: none">Sign in</a>
+    <a href="#" style="height: 40px; padding: 0 16px; border-radius: 10px; background: #2459E0; color: #fff; display: flex; align-items: center; font-weight: 600; font-size: 14px; text-decoration: none"><span data-cta>Request access for interview practice</span></a>
+   </div>
+ </nav>
+
+ <!-- the debrief -->
+ <section style="padding: 120px 84px 96px; display: flex; flex-direction: column; gap: 48px">
+  <div class="rv" style="display: flex; justify-content: space-between; align-items: flex-end; gap: 48px">
+   <div style="display: flex; flex-direction: column; gap: 14px; width: 720px">
+    <div class="mono" style="font-size: 11px; color: #6B7079">The debrief</div>
+    <h2 class="serif" style="margin: 0; font-size: 52px; line-height: 1.05; font-weight: 400; letter-spacing: -0.015em; color: #111318">No scores. Just what held, what didn't, and what to do next.</h2>
+   </div>
+   <p style="margin: 0; width: 420px; font-size: 18px; line-height: 1.55; color: #4E545E">Every point quotes your own words back to you, so you can see exactly where it came from.</p>
+  </div>
+
+  <div class="rv" style="border-radius: 20px; background: #FFFFFF; border: 1px solid #E4E2DC; box-shadow: 0 20px 60px rgba(17,19,24,.06); padding: 48px 56px; display: flex; flex-direction: column; gap: 36px">
+   <div style="display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; align-items: center; gap: 10px"><span class="mono" style="font-size: 10px; color: #6B7079">The debrief · Product Analyst interview</span><span class="mono" style="font-size: 10px; padding: 3px 8px; border-radius: 4px; background: #FCEFD2; color: #7A5A12">Second round</span></div>
+    <div class="serif" style="font-size: 32px; line-height: 1.3; color: #111318; width: 900px">“Alright. Send me the cohort breakdown and I'll set up the next round.”</div>
+    <div style="display: flex; align-items: center; gap: 10px; font-size: 14px; color: #5B616B"><img src="images/counterpart-face.jpg" alt="" style="width: 24px; height: 24px; border-radius: 50%; object-fit: cover; object-position: 50% 30%"><span style="color: #111318; font-weight: 500">Cole Merritt</span> spoken at the end of your session</div>
+   </div>
+   <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px">
+    <div style="display: flex; flex-direction: column; gap: 16px">
+     <div class="mono" style="display: flex; justify-content: space-between; font-size: 10px; color: #6B7079"><span>Under pressure</span><span>Only your actual words count</span></div>
+     <div style="display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: #111318"><span style="color: #1F8A4C">✓</span>What held up</div>
+     <div class="serif" style="font-style: italic; font-size: 18px; line-height: 1.5; color: #111318">“We counted anyone active in week twelve, and compared that against the cohort from the quarter before the change.”</div>
+     <div style="font-size: 13px; color: #5B616B">A clear definition and a real baseline. That's what the question was testing.</div>
+     <div style="display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: #111318; margin-top: 8px"><span style="color: #C2412D">✕</span>What didn't</div>
+     <div style="font-size: 15px; line-height: 1.5; color: #3F444D">No answer yet for how seasonality affected the comparison.</div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 12px">
+     <div class="mono" style="display: flex; justify-content: space-between; font-size: 10px; color: #6B7079"><span>Added to your list</span><span>Uncheck to drop</span></div>
+     <div style="border: 1px solid #E4E2DC; border-radius: 12px; overflow: hidden">
+      <div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid #EFEDE8; font-size: 15px; color: #111318"><span style="width: 18px; height: 18px; border-radius: 50%; background: #2459E0; color: #fff; font-size: 11px; display: flex; align-items: center; justify-content: center">✓</span><span style="flex: 1">Prepare the cohort breakdown by signup month</span><span class="mono" style="font-size: 10px; padding: 2px 6px; border-radius: 4px; background: #FCEFD2; color: #7A5A12">High</span></div>
+      <div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid #EFEDE8; font-size: 15px; color: #111318"><span style="width: 18px; height: 18px; border-radius: 50%; background: #2459E0; color: #fff; font-size: 11px; display: flex; align-items: center; justify-content: center">✓</span><span style="flex: 1">Have an answer ready on seasonality</span><span class="mono" style="font-size: 10px; padding: 2px 6px; border-radius: 4px; background: #FCEFD2; color: #7A5A12">High</span></div>
+      <div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid #EFEDE8; font-size: 15px; color: #111318"><span style="width: 18px; height: 18px; border-radius: 50%; background: #2459E0; color: #fff; font-size: 11px; display: flex; align-items: center; justify-content: center">✓</span><span style="flex: 1">Lead with "I" for the parts you owned</span><span class="mono" style="font-size: 10px; padding: 2px 6px; border-radius: 4px; background: #EEF0F3; color: #3F444D">Med</span></div>
+      <div style="padding: 12px 16px; font-size: 13px; color: #5B616B; background: #FAFAF8">✓ Cole follows up on these next session.</div>
+     </div>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <!-- how it works -->
+ <section id="how" style="padding: 112px 84px; border-top: 1px solid #E4E2DC; display: flex; flex-direction: column; gap: 40px">
+  <div class="rv" style="display: flex; justify-content: space-between; align-items: flex-end; gap: 48px">
+   <div style="display: flex; flex-direction: column; gap: 14px; width: 720px">
+    <div class="mono" style="font-size: 11px; color: #6B7079">How it works</div>
+    <h2 class="serif" style="margin: 0; font-size: 52px; line-height: 1.05; font-weight: 400; letter-spacing: -0.015em; color: #111318">Five steps from nervous to ready.</h2>
+   </div>
+   <p style="margin: 0; width: 420px; font-size: 18px; line-height: 1.55; color: #4E545E">Everything your counterpart says traces back to what you gave it in step one.</p>
+  </div>
+  <div class="rv"><div class="mono" style="display: flex; align-items: center; gap: 14px; font-size: 11px; color: #6B7079"><span style="display: inline-flex; align-items: center; gap: 8px; white-space: nowrap"><span style="width: 6px; height: 6px; border-radius: 50%; background: #2459E0"></span>Brief</span><span style="flex: 1; height: 1px; background: #D9D7D1"></span><span style="display: inline-flex; align-items: center; gap: 8px; white-space: nowrap"><span style="width: 6px; height: 6px; border-radius: 50%; background: #2459E0"></span>Pre-read</span><span style="flex: 1; height: 1px; background: #D9D7D1"></span><span style="display: inline-flex; align-items: center; gap: 8px; white-space: nowrap"><span style="width: 6px; height: 6px; border-radius: 50%; background: #2459E0"></span>Counterpart</span><span style="flex: 1; height: 1px; background: #D9D7D1"></span><span style="display: inline-flex; align-items: center; gap: 8px; white-space: nowrap"><span style="width: 6px; height: 6px; border-radius: 50%; background: #2459E0"></span>Room</span><span style="flex: 1; height: 1px; background: #D9D7D1"></span><span style="display: inline-flex; align-items: center; gap: 8px; white-space: nowrap"><span style="width: 6px; height: 6px; border-radius: 50%; background: #2459E0"></span>Debrief</span></div></div>
+  <div class="rv" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px">
+    <div style="grid-column: span 3; border-radius: 20px; background: #FFFFFF; border: 1px solid #E4E2DC; padding: 16px 16px 28px; display: flex; flex-direction: column; gap: 24px">
+     <div style="border-radius: 12px; background: #F3F2EE; height: 236px; box-sizing: border-box; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px; overflow: hidden">
+      <span style="font-size: 13px; font-weight: 600; color: #111318">What you're asking them to say yes to</span>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap"><span style="height: 28px; padding: 0 11px; border-radius: 999px; font-size: 12px; display: inline-flex; align-items: center; background: #fff; border: 1px solid #DEDCD6; color: #3F444D">A first call</span><span style="height: 28px; padding: 0 11px; border-radius: 999px; font-size: 12px; display: inline-flex; align-items: center; background: #E6ECFD; border: 1px solid #C9D6FB; color: #1A44B0">A second round</span><span style="height: 28px; padding: 0 11px; border-radius: 999px; font-size: 12px; display: inline-flex; align-items: center; background: #fff; border: 1px solid #DEDCD6; color: #3F444D">An offer</span></div>
+      <span style="font-size: 13px; font-weight: 600; color: #111318; margin-top: 6px">Questions you expect</span>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap"><span style="height: 28px; padding: 0 11px; border-radius: 999px; font-size: 12px; display: inline-flex; align-items: center; background: #E6ECFD; border: 1px solid #C9D6FB; color: #1A44B0">Your metrics</span><span style="height: 28px; padding: 0 11px; border-radius: 999px; font-size: 12px; display: inline-flex; align-items: center; background: #fff; border: 1px solid #DEDCD6; color: #3F444D">Why you're leaving</span><span style="height: 28px; padding: 0 11px; border-radius: 999px; font-size: 12px; display: inline-flex; align-items: center; background: #E6ECFD; border: 1px solid #C9D6FB; color: #1A44B0">Ownership</span><span style="height: 28px; padding: 0 11px; border-radius: 999px; font-size: 12px; display: inline-flex; align-items: center; background: #fff; border: 1px solid #DEDCD6; color: #3F444D">Salary</span></div>
+     </div>
+     <div style="padding: 0 12px; display: flex; flex-direction: column; gap: 8px">
+      <span class="mono" style="font-size: 11px; color: #6B7079">01 · Brief</span>
+      <span style="font-size: 22px; font-weight: 600; letter-spacing: -0.01em; color: #111318">Tell it what's at stake.</span>
+      <span style="font-size: 15px; line-height: 1.55; color: #4E545E">Upload your resume, deck or policy, pick what you're asking for, or just talk it through in a minute.</span>
+     </div>
+    </div>
+    <div style="grid-column: span 3; border-radius: 20px; background: #FFFFFF; border: 1px solid #E4E2DC; padding: 16px 16px 28px; display: flex; flex-direction: column; gap: 24px">
+     <div style="border-radius: 12px; background: #F3F2EE; height: 236px; box-sizing: border-box; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px; overflow: hidden; gap: 8px">
+      <div class="mono" style="display: flex; justify-content: space-between; font-size: 10px; color: #6B7079"><span>The gap map</span><span>2 open</span></div>
+      <div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; background: #fff; font-size: 13px; color: #111318"><span style="width: 8px; height: 8px; border-radius: 50%; background: #1F8A4C; flex: none"></span><span style="flex: 1">30% lift in 90-day retention</span><span class="mono" style="font-size: 9px; color: #6B7079">Resume · line 3</span></div>
+      <div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; background: #fff; font-size: 13px; color: #111318"><span style="width: 8px; height: 8px; border-radius: 50%; background: #1F8A4C; flex: none"></span><span style="flex: 1">40+ onboarding experiments</span><span class="mono" style="font-size: 9px; color: #6B7079">Resume · line 4</span></div>
+      <div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; background: #fff; font-size: 13px; color: #111318"><span style="width: 8px; height: 8px; border-radius: 50%; background: #D99A1E; flex: none"></span><span style="flex: 1">How the cohort was defined</span><span class="mono" style="font-size: 9px; color: #6B7079">Will ask</span></div>
+      <div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; background: #fff; font-size: 13px; color: #111318"><span style="width: 8px; height: 8px; border-radius: 50%; background: #D99A1E; flex: none"></span><span style="flex: 1">Seasonality in the comparison</span><span class="mono" style="font-size: 9px; color: #6B7079">Will ask</span></div>
+     </div>
+     <div style="padding: 0 12px; display: flex; flex-direction: column; gap: 8px">
+      <span class="mono" style="font-size: 11px; color: #6B7079">02 · Pre-read</span>
+      <span style="font-size: 22px; font-weight: 600; letter-spacing: -0.01em; color: #111318">It reads everything first.</span>
+      <span style="font-size: 15px; line-height: 1.55; color: #4E545E">Your counterpart maps what your materials back up and what they leave open. The open parts become its questions.</span>
+     </div>
+    </div>
+    <div style="grid-column: span 2; border-radius: 20px; background: #FFFFFF; border: 1px solid #E4E2DC; padding: 16px 16px 28px; display: flex; flex-direction: column; gap: 24px">
+     <div style="border-radius: 12px; background: #F3F2EE; height: 236px; box-sizing: border-box; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px; overflow: hidden; justify-content: center; gap: 14px">
+      <div style="display: flex; align-items: center; gap: 12px"><img src="images/counterpart-face.jpg" alt="" style="width: 52px; height: 52px; border-radius: 50%; object-fit: cover; object-position: 50% 30%"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600; color: #111318">Cole Merritt</span><span class="mono" style="font-size: 10px; color: #6B7079">Hiring manager</span></div></div>
+      <span style="font-size: 13px; line-height: 1.5; color: #3F444D">Comes for <b style="color: #111318">ownership and proof</b>: what you did, how you measured it.</span>
+      <span class="serif" style="font-style: italic; font-size: 15px; line-height: 1.45; color: #111318">“I've read your resume. Let's go one level past it.”</span>
+     </div>
+     <div style="padding: 0 12px; display: flex; flex-direction: column; gap: 8px">
+      <span class="mono" style="font-size: 11px; color: #6B7079">03 · Counterpart</span>
+      <span style="font-size: 22px; font-weight: 600; letter-spacing: -0.01em; color: #111318">Meet who you're facing.</span>
+      <span style="font-size: 15px; line-height: 1.55; color: #4E545E">Their role, what they care about, and what they'll push on.</span>
+     </div>
+    </div>
+    <div style="grid-column: span 2; border-radius: 20px; background: #0D0F13; border: 1px solid #0D0F13; padding: 16px 16px 28px; display: flex; flex-direction: column; gap: 24px">
+     <div style="border-radius: 12px; height: 236px; position: relative; overflow: hidden; background: #1E2127">
+      <img src="images/counterpart-face.jpg" alt="" style="position: absolute; inset: 0px; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%">
+      <div style="position: absolute; left: 0px; right: 0px; bottom: 0px; height: 60%; background: linear-gradient(to top, rgba(10,11,14,.85), rgba(10,11,14,0))"></div>
+      <span class="mono" style="position: absolute; left: 14px; top: 12px; display: flex; align-items: center; gap: 6px; font-size: 9px; color: #fff"><span style="width: 6px; height: 6px; border-radius: 50%; background: #E2614A"></span>Recording 01:12</span>
+      <span style="position: absolute; left: 16px; right: 16px; bottom: 14px; font-size: 13px; line-height: 1.45; color: #fff">“Which one changed your mind the most?”</span>
+     </div>
+     <div style="padding: 0 12px; display: flex; flex-direction: column; gap: 8px">
+      <span class="mono" style="font-size: 11px; color: #8A919C">04 · Room</span>
+      <span style="font-size: 22px; font-weight: 600; letter-spacing: -0.01em; color: #F3F4F6">Face to face, live.</span>
+      <span style="font-size: 15px; line-height: 1.55; color: #A9AFB8">A real conversation with captions, a transcript and notes as you go.</span>
+     </div>
+    </div>
+    <div style="grid-column: span 2; border-radius: 20px; background: #FFFFFF; border: 1px solid #E4E2DC; padding: 16px 16px 28px; display: flex; flex-direction: column; gap: 24px">
+     <div style="border-radius: 12px; background: #F3F2EE; height: 236px; box-sizing: border-box; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px; overflow: hidden; gap: 10px">
+      <div style="display: flex; gap: 8px; font-size: 13px; color: #111318"><span style="color: #1F8A4C">✓</span><span>Clear baseline and cohort definition</span></div>
+      <div style="display: flex; gap: 8px; font-size: 13px; color: #111318"><span style="color: #C2412D">✕</span><span>No answer on seasonality</span></div>
+      <div style="height: 1px; background: #E4E2DC; margin: 4px 0px"></div>
+      <div style="display: flex; gap: 8px; align-items: center; font-size: 13px; color: #111318"><span style="width: 14px; height: 14px; border-radius: 50%; background: #2459E0; flex: none"></span>Prepare the cohort breakdown</div>
+      <div style="display: flex; gap: 8px; align-items: center; font-size: 13px; color: #111318"><span style="width: 14px; height: 14px; border-radius: 50%; background: #2459E0; flex: none"></span>Have a seasonality answer ready</div>
+      <span style="font-size: 12px; color: #6B7079; margin-top: auto">Cole follows up on these next session.</span>
+     </div>
+     <div style="padding: 0 12px; display: flex; flex-direction: column; gap: 8px">
+      <span class="mono" style="font-size: 11px; color: #6B7079">05 · Debrief</span>
+      <span style="font-size: 22px; font-weight: 600; letter-spacing: -0.01em; color: #111318">Leave with a list.</span>
+      <span style="font-size: 15px; line-height: 1.55; color: #4E545E">What held, what didn't, and to-dos your counterpart follows up on next time.</span>
+     </div>
+    </div>
+  </div>
+ </section>
+
+ <!-- trust -->
+ <section id="trust" style="padding: 112px 84px; border-top: 1px solid #E4E2DC; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; align-items: start">
+  <div class="rv" style="grid-column: span 5; display: flex; flex-direction: column; gap: 14px">
+   <div class="mono" style="font-size: 11px; color: #6B7079">Trust</div>
+   <h2 class="serif" style="margin: 0 0 24px; font-size: 52px; line-height: 1.05; font-weight: 400; letter-spacing: -0.015em; color: #111318">It never makes things up about you.</h2>
+   <div style="display: flex; gap: 16px; padding: 22px 0px; border-top: 1px solid #E4E2DC"><span style="width: 40px; height: 40px; border-radius: 10px; background: #fff; border: 1px solid #E4E2DC; display: flex; align-items: center; justify-content: center; flex: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111318" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 10h10M4 15h7"></path><path d="M15 14l3 3 4-5"></path></svg></span><div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 17px; font-weight: 600; color: #111318">Grounded in your materials</span><span style="font-size: 15px; line-height: 1.55; color: #4E545E">It only asks what it can cite. Gaps become questions, not guesses.</span></div></div>
+   <div style="display: flex; gap: 16px; padding: 22px 0px; border-top: 1px solid #E4E2DC"><span style="width: 40px; height: 40px; border-radius: 10px; background: #fff; border: 1px solid #E4E2DC; display: flex; align-items: center; justify-content: center; flex: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111318" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></span><div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 17px; font-weight: 600; color: #111318">Your materials stay yours</span><span style="font-size: 15px; line-height: 1.55; color: #4E545E">[How uploads are stored, who can see them, and how to delete them. To confirm before launch.]</span></div></div>
+   <div style="display: flex; gap: 16px; padding: 22px 0px; border-top: 1px solid #E4E2DC"><span style="width: 40px; height: 40px; border-radius: 10px; background: #fff; border: 1px solid #E4E2DC; display: flex; align-items: center; justify-content: center; flex: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111318" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg></span><div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 17px; font-weight: 600; color: #111318">Honest about what it is</span><span style="font-size: 15px; line-height: 1.55; color: #4E545E">An AI-generated practice simulation. It can be wrong, and it tells you so.</span></div></div>
+  </div>
+  <div class="rv" style="grid-column: 7 / span 6; border-radius: 20px; background: #FFFFFF; border: 1px solid #E4E2DC; box-shadow: 0 20px 60px rgba(17,19,24,.06); padding: 36px; display: flex; flex-direction: column; gap: 22px">
+   <div class="mono" style="font-size: 10px; color: #6B7079">What it said</div>
+   <div style="display: flex; gap: 14px; align-items: flex-start">
+    <img src="images/counterpart-face.jpg" alt="" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; object-position: 50% 30%; flex: none">
+    <div style="display: flex; flex-direction: column; gap: 10px">
+     <span style="font-size: 19px; line-height: 1.45; font-weight: 500; color: #111318">“You've run over 40 experiments. Which one changed your mind the most?”</span>
+     <span class="mono" style="align-self: flex-start; font-size: 10px; padding: 4px 8px; border-radius: 5px; background: #EEF0F3; color: #3F444D">↳ Cites your resume · line 4</span>
+    </div>
+   </div>
+   <div style="margin-left: 19px; padding-left: 33px; border-left: 2px dashed #D9D7D1; display: flex; flex-direction: column; gap: 8px">
+    <span class="mono" style="font-size: 10px; color: #6B7079">Where it came from</span>
+    <div style="padding: 12px 14px; border-radius: 10px; border: 1px solid #E4E2DC; font-size: 15px; color: #4E545E; display: flex; flex-direction: column; gap: 6px">
+     <span>30% increase in 90-day retention after rebuilding onboarding</span>
+     <span style="padding: 4px 8px; margin: 0 -8px; border-radius: 5px; background: #FCE7A8; color: #111318; font-weight: 600">Ran 40+ onboarding and pricing experiments</span>
+     <span>Owned weekly retention and activation reporting</span>
+    </div>
+   </div>
+   <div style="height: 1px; background: #EFEDE8"></div>
+   <div class="mono" style="font-size: 10px; color: #6B7079">What it didn't have</div>
+   <div style="display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; align-items: center; gap: 10px; font-size: 15px; color: #111318"><span style="width: 8px; height: 8px; border-radius: 50%; background: #D99A1E"></span>Nothing in your materials about seasonality</div>
+    <div style="display: flex; gap: 10px; font-size: 15px; line-height: 1.5; color: #4E545E"><span style="color: #111318; font-weight: 600; white-space: nowrap">So it asked:</span><span>“How did seasonality affect the comparison?”</span></div>
+    <span class="mono" style="font-size: 10px; color: #1F8A4C">A question, never a guess</span>
+   </div>
+  </div>
+ </section>
+
+ <!-- closing: back to the first frame -->
+ <section style="padding: 0px 84px 96px">
+  <div class="rv" style="border-radius: 24px; background: #0D0F13; display: flex; align-items: stretch; overflow: hidden">
+   <div style="position: relative; width: 520px; height: 560px; flex: none">
+    <img src="images/counterpart-face.jpg" alt="The counterpart, waiting" style="position: absolute; inset: 0px; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%">
+    <div style="position: absolute; inset: 0px; background: linear-gradient(160deg, #4A4F58, #23262C)"><svg viewBox="0 0 200 200" aria-hidden="true" style="position: absolute; left: 50%; bottom: 0px; width: 58%; transform: translateX(-50%)"><circle cx="100" cy="80" r="34" fill="#6A707A" fill-opacity=".55"></circle><path d="M28 200c8-52 40-72 72-72s64 20 72 72z" fill="#6A707A" fill-opacity=".55"></path></svg><span class="mono" style="position: absolute; left: 16px; top: 14px; font-size: 10px; color: #C9CED6">Placeholder · investor portrait</span></div>
+    <div style="position: absolute; inset: 0px; background: linear-gradient(160deg, #48525A, #22282D)"><svg viewBox="0 0 200 200" aria-hidden="true" style="position: absolute; left: 50%; bottom: 0px; width: 58%; transform: translateX(-50%)"><circle cx="100" cy="80" r="34" fill="#6A707A" fill-opacity=".55"></circle><path d="M28 200c8-52 40-72 72-72s64 20 72 72z" fill="#6A707A" fill-opacity=".55"></path></svg><span class="mono" style="position: absolute; left: 16px; top: 14px; font-size: 10px; color: #C9CED6">Placeholder · buyer portrait</span></div>
+    <div style="position: absolute; inset: 0px; background: linear-gradient(160deg, #524C58, #25222A)"><svg viewBox="0 0 200 200" aria-hidden="true" style="position: absolute; left: 50%; bottom: 0px; width: 58%; transform: translateX(-50%)"><circle cx="100" cy="80" r="34" fill="#6A707A" fill-opacity=".55"></circle><path d="M28 200c8-52 40-72 72-72s64 20 72 72z" fill="#6A707A" fill-opacity=".55"></path></svg><span class="mono" style="position: absolute; left: 16px; top: 14px; font-size: 10px; color: #C9CED6">Placeholder · assessor portrait</span></div>
+    <div style="position: absolute; left: 0px; right: 0px; bottom: 0px; height: 50%; background: linear-gradient(to top, rgba(10,11,14,.85), rgba(10,11,14,0))"></div>
+    <div style="position: absolute; left: 32px; bottom: 32px; font-size: 24px; font-weight: 500; color: #fff">“Ready when you are.”</div>
+   </div>
+   <div style="flex: 1; padding: 64px; display: flex; flex-direction: column; justify-content: center; gap: 24px">
+    <div class="mono" style="font-size: 11px; color: #8A919C">Invite-only beta</div>
+    <h2 class="serif" style="margin: 0; font-size: 60px; line-height: 1.02; font-weight: 400; letter-spacing: -0.02em; color: #F3F4F6">The interview before the interview.</h2>
+    <p style="margin: 0; font-size: 18px; line-height: 1.55; color: #A9AFB8">Walk in having already heard the hard question.</p>
+    <div style="display: flex; gap: 12px"><a href="#" class="btn-primary"><span data-cta>Request access for interview practice</span></a></div>
+   </div>
+  </div>
+ </section>
+
+ <!-- footer -->
+ <footer style="padding: 40px 84px 56px; border-top: 1px solid #E4E2DC; display: flex; flex-direction: column; gap: 24px">
+  <div style="display: flex; justify-content: space-between; align-items: center">
+   <div style="display: flex; align-items: center; gap: 10px; color: #111318; font-weight: 600; font-size: 16px"><span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 6px; background: #111318; display: flex; align-items: center; justify-content: center"><span style="width: 11px; height: 3px; border-radius: 2px; background: #E2614A"></span></span>Prestage</div>
+   <div style="display: flex; gap: 28px; font-size: 14px"><a href="#" style="color: #3F444D; text-decoration: none">How it works</a><a href="#" style="color: #3F444D; text-decoration: none">Use cases</a><a href="#" style="color: #3F444D; text-decoration: none">Privacy</a><a href="#" style="color: #3F444D; text-decoration: none">Terms</a><a href="#" style="color: #3F444D; text-decoration: none">Contact</a></div>
+  </div>
+  <div style="display: flex; justify-content: space-between; font-size: 12px; color: #6B7079"><span class="mono">AI-generated practice simulation. It can be wrong. Not professional advice.</span><span>© 2026 Prestage</span></div>
+ </footer>
+</div>
+</div>
+<script>
+// Prototype only: lane picker selection. In production this is React state.
+(function(){
+  var labels=['interview practice','founder pitches','sales pitches','audit prep'];
+  document.querySelectorAll('[data-lane]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var lane=btn.getAttribute('data-lane');
+      document.querySelectorAll('[data-ring]').forEach(function(r){r.style.display=r.getAttribute('data-ring')===lane?'':'none';});
+      document.querySelectorAll('[data-cta]').forEach(function(c){c.textContent='Request access for '+labels[+lane];});
+    });
+  });
+})();
+</script>
+</body>
+</html>

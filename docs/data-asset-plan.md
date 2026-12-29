@@ -27,7 +27,7 @@ in place.
 
 | # | Decision | Where it lands |
 |---|---|---|
-| 1 | All draft legal text names Prestage Inc. Today the live pages name **Mayday Media LLC** as operator and data controller. That comes from one constant, `LEGAL_ENTITY` (`src/lib/legal.ts:6`), used at `terms/page.tsx:11, 59, 77`, `privacy/page.tsx:11`, and `LegalShell.tsx:16`. The contact address is `development@mediabymayday.com` (`terms/page.tsx:123-124`, `privacy/page.tsx:13-14, 100-101`). *Amended by B:* the new pages are built now, behind the flag; the live pages stay unchanged until it flips. | §4, step 0.11 |
+| 1 | All draft legal text names Prestage Inc. Today the live pages name **Mayday Media LLC** as operator and data controller. That comes from one constant, `LEGAL_ENTITY` (`apps/app/src/lib/legal.ts:6`), used at `terms/page.tsx:11, 59, 77`, `privacy/page.tsx:11`, and `LegalShell.tsx:16`. The contact address is `development@mediabymayday.com` (`terms/page.tsx:123-124`, `privacy/page.tsx:13-14, 100-101`). *Amended by B:* the new pages are built now, behind the flag; the live pages stay unchanged until it flips. | §4, step 0.11 |
 | 2 | At launch the consent UI shows only two choices: **Training** and **Outcome follow-ups**. Training is a required yes/no at onboarding with neither option preselected, and the app behaves identically either way. Audio retention is a stored field with no UI. The research program is deferred, with no UI and no schema. | §1, §14, step 0.3 |
 | 3 | The in-app outcome card moves into Tier 0 (step 0.12). Email outcomes stay in Tier 1, sent from prestageprep.ai on a Prestage-owned Resend account. | §8, §6 |
 | 4 | Build every non-consent Tier 0 step now, in parallel with counsel review. Only the 0.3 UI copy (step 0.3b) and the 0.11 republish wait on counsel. Anything captured before consent ships is stamped pre-consent and excluded from training. | §1, §6, §7 |
@@ -44,7 +44,7 @@ in place.
 | A | Nothing blocks on incorporation or counsel. Build everything now. Whatever depends on the company existing, approved copy, vendor answers, or billing ships behind `LEGAL_V2_ENABLED` or as a placeholder, and every placeholder is tracked in the Go-live checklist. | conventions, §9 |
 | B | The operator and controller is Prestage Inc. (Delaware C corp). `LEGAL_ENTITY` reads from one config value. The new pages use privacy@prestageprep.ai and support@prestageprep.ai. The current live pages stay unchanged until the flag flips. 0.3b and 0.11 are built fully now, behind the flag, with the DRAFT FOR COUNSEL copy as placeholder text. | §1, §4, steps 0.3b and 0.11 |
 | C | Feedback expands and stays in Tier 0: (1) 0.9 as planned; (2) a session review view that rates any counterpart turn (fair or off-base, optional tag and note); (3) after an outcome is reported, the outcome card asks per didn't-hold item and to-do whether it came up or mattered. That real-world grading signal feeds calibration. | §8, §9, §13 |
-| D | `docs/data-map.md` lists every piece of personal data collected. A CLAUDE.md rule requires every data, field, or vendor change to update it in the same step. | docs/data-map.md, CLAUDE.md |
+| D | `docs/data-map.md` lists every piece of personal data collected. A CLAUDE.md rule requires every data, field, or vendor change to update it in the same step. | docs/data-map.md, apps/app/CLAUDE.md |
 | E | Download my data: a Tier 0 step for a user-initiated export, built as a background job producing a downloadable file, gated by requireIdentity. Internal-only tables (assessments, aiCalls) are excluded, and that exclusion is a counsel question. | §16, step 0.13 |
 | F | Terms drafts for acceptable use, AI disclaimer, limitation of liability, governing law, eligibility (18+, with a confirmation at onboarding behind the flag), and a billing placeholder. | §4 D12–D17 |
 | G | Legal page hygiene: a visible "Last updated" date, every published version archived and viewable, and Terms and Privacy linked from the footer, the onboarding clickwrap, and Settings. | §4, step 0.11 |
@@ -82,32 +82,32 @@ Answers to the open questions are recorded in §8.
 ### Top risks
 
 1. **The current terms forbid the target use.** Privacy says data is used "Solely to run the
-   service" (`src/app/privacy/page.tsx:38`). Terms grant only "the limited license needed to
-   operate the service" (`src/app/terms/page.tsx:37-39`). Nothing in either covers training,
+   service" (`apps/app/src/app/privacy/page.tsx:38`). Terms grant only "the limited license needed to
+   operate the service" (`apps/app/src/app/terms/page.tsx:37-39`). Nothing in either covers training,
    research, licensing, or transfer of the data itself. Every existing record was collected
    under that promise. Using it for training would require a retroactive terms change, which
    is the pattern FTC staff has warned against.
 2. **Deletion does not match the promise.** `usageEvents` survive both account deletion and
-   practice deletion (`convex/users.ts:70-103`, `convex/practices.ts:455-476`). There is no
-   `by_user` index to find them (`convex/schema.ts:310`). Dev already holds 155 usage rows
+   practice deletion (`apps/app/convex/users.ts:70-103`, `apps/app/convex/practices.ts:455-476`). There is no
+   `by_user` index to find them (`apps/app/convex/schema.ts:310`). Dev already holds 155 usage rows
    pointing at deleted practices. Both deletes also run as a single unbounded transaction,
    which will fail once a user has enough data.
 3. **The most valuable raw signal is discarded at capture.** The spoken intake pitch exists
-   only in React state (`src/app/(flow)/simulation/new/page.tsx:123-137`). Raw model output is
-   never stored; the code says so itself (`src/lib/debrief.ts:164-167`). Avatar audio-onset
+   only in React state (`apps/app/src/app/(flow)/simulation/new/page.tsx:123-137`). Raw model output is
+   never stored; the code says so itself (`apps/app/src/lib/debrief.ts:164-167`). Avatar audio-onset
    timing and user turn end times are measured in the browser and then thrown away
-   (`src/lib/founderTranscription.ts:17-19, 93-96`,
-   `src/components/simulation/room/SessionStatusBridge.tsx:44-53`).
+   (`apps/app/src/lib/founderTranscription.ts:17-19, 93-96`,
+   `apps/app/src/components/simulation/room/SessionStatusBridge.tsx:44-53`).
 4. **Prep artifacts are overwritten in place.** The audit, blueprint, continuity, and Runway
    session id all keep only the latest value (§B). A session therefore cannot be replayed
    against the prep it was actually briefed with.
 5. **No consent state exists beyond one clickwrap version.** `users.termsVersion` is set once
-   and never re-prompted (`convex/users.ts:37-45`). The schema comment says bumping the
-   version re-prompts users (`convex/schema.ts:123`), but no code does that. Nothing is
+   and never re-prompted (`apps/app/convex/users.ts:37-45`). The schema comment says bumping the
+   version re-prompts users (`apps/app/convex/schema.ts:123`), but no code does that. Nothing is
    recorded per practice or per session.
-6. **The processor list is incomplete.** The app is deployed on Vercel (`vercel.json:2`),
-   but Vercel is not on the processor list (`src/app/privacy/page.tsx:46-52`). Convex
-   logs also receive user content: `src/lib/debrief.ts:170-173` logs up to 500 characters of
+6. **The processor list is incomplete.** The app is deployed on Vercel (`apps/app/vercel.json:2`),
+   but Vercel is not on the processor list (`apps/app/src/app/privacy/page.tsx:46-52`). Convex
+   logs also receive user content: `apps/app/src/lib/debrief.ts:170-173` logs up to 500 characters of
    model output.
 
 ### Top gaps against the target state
@@ -134,11 +134,11 @@ training costs essentially nothing, so the plan treats it as permanently exclude
 Legend: **W** = where written. **Overwrite** = replaced in place. **Delete** = deleted by
 what.
 
-#### `users` (`convex/schema.ts:117-126`)
+#### `users` (`apps/app/convex/schema.ts:117-126`)
 
 | Field | Stores | W | Overwrite | Delete |
 |---|---|---|---|---|
-| clerkId | Clerk subject | `convex/users.ts:39` | never | `users.deleteAccount` (`users.ts:102`) |
+| clerkId | Clerk subject | `apps/app/convex/users.ts:39` | never | `users.deleteAccount` (`users.ts:102`) |
 | displayName | Clerk name at onboarding | `users.ts:40` | never (stale if renamed at Clerk) | same |
 | lanes, defaultLane | Lanes enabled | `users.ts:41-42`, `addLane` `users.ts:62` | lanes append-only | same |
 | termsAcceptedAt, termsVersion | One clickwrap record | `users.ts:43-44` | never; no re-accept path exists | same |
@@ -146,7 +146,7 @@ what.
 #### `avatars` (`schema.ts:132-138`)
 
 Persona to Runway Character mapping. Written only by the CLI `avatars.register`, which
-upserts in place (`convex/avatars.ts:31-35`). No user data.
+upserts in place (`apps/app/convex/avatars.ts:31-35`). No user data.
 
 #### `practices` (`schema.ts:143-204`)
 
@@ -194,14 +194,14 @@ path**, and there is no `by_user` index.
 |---|---|---|---|---|
 | practiceId, name, fileType, size | Upload metadata | `practices.ts:59-66` | never | `practices.remove` `practices.ts:470-473`, `deleteAccount` `users.ts:81-88` |
 | storageId | The file, while extracting only | `practices.ts:61` | **cleared after extraction** (`materials.ts:68-69`) | blob deleted at extraction |
-| text | Extracted text, clamped at 80,000 chars (`src/lib/materials.ts:8, 64-66`) | `materials.ts:69` | once | as above |
+| text | Extracted text, clamped at 80,000 chars (`apps/app/src/lib/materials.ts:8, 64-66`) | `materials.ts:69` | once | as above |
 | status, failureReason | Extraction outcome | `materials.ts:69` | once | as above |
 
 #### `_storage`
 
 Upload blobs. Deleted at extraction (`materials.ts:68`). Orphans (abandoned intake uploads,
 autofill-only uploads) are deleted by the hourly sweep once they are 24 hours old
-(`convex/crons.ts:8`, `materials.ts:76-94`). Blobs carry no owner.
+(`apps/app/convex/crons.ts:8`, `materials.ts:76-94`). Blobs carry no owner.
 
 #### Generated, then discarded
 
@@ -209,9 +209,9 @@ autofill-only uploads) are deleted by the hourly sweep once they are 24 hours ol
 |---|---|---|
 | Spoken intake pitch transcript (up to 90s) | React state, passed to `extractScope`, dropped | `TellIt.tsx:10, 30-32`; `new/page.tsx:123-127`; `extractScope` writes nothing but usage (`practices.ts:683-721`) |
 | Extracted scope "heard" from voice, before user edits | `ConfirmBrief` state; only the final edited scope is stored | `ConfirmBrief.tsx:41`; `new/page.tsx:132` |
-| Deck text extracted for autofill | Returned only as scope; the text is dropped in `scopeFromUpload` | `convex/ingest.ts:84-99`. It is re-extracted into `materials.text` **only if** the upload is submitted with the practice (`new/page.tsx:147`) |
-| Which fields were AI-inferred vs typed | Client `inferredKeys` | `src/lib/autofill.ts:16-30` |
-| Raw model output, every call | Parsed, then dropped | `practices.ts:642-661, 905-911`; `blueprints.ts:210-215`; `orchestrator.ts:96-104`; `sessions.ts:497-504, 718-728`; acknowledged at `src/lib/debrief.ts:164-167` |
+| Deck text extracted for autofill | Returned only as scope; the text is dropped in `scopeFromUpload` | `apps/app/convex/ingest.ts:84-99`. It is re-extracted into `materials.text` **only if** the upload is submitted with the practice (`new/page.tsx:147`) |
+| Which fields were AI-inferred vs typed | Client `inferredKeys` | `apps/app/src/lib/autofill.ts:16-30` |
+| Raw model output, every call | Parsed, then dropped | `practices.ts:642-661, 905-911`; `blueprints.ts:210-215`; `orchestrator.ts:96-104`; `sessions.ts:497-504, 718-728`; acknowledged at `apps/app/src/lib/debrief.ts:164-167` |
 | Items the parsers drop | Silent, except one `console.warn` | ungrounded `heldUp` quotes (`debrief.ts:93-96`); unparseable action items (`debrief.ts:169-174`, warn); claims demoted to gaps (`audit.ts:109-122`); caps (`audit.ts:103, 127`); invalid note types (`orchestrator.ts:107-118`); malformed sign-off output (`sessions.ts:502-504`) |
 | Composed Runway personality and startScript | Sent to Runway, never stored | `avatars.ts:181-245` |
 | Rendered prompts (all calls) | Never stored | all call sites in §C |
@@ -235,38 +235,38 @@ autofill-only uploads) are deleted by the hourly sweep once they are 24 hours ol
 | runwaySessionId | Overwritten on each of up to 5 connects. Earlier Runway conversation records lose their only reference. Prod: only 2 of 7 sessions have one at all. | `sessions.ts:278-281, 356-361`; `usage.ts:72` |
 | 240-turn cap | Turns beyond 240 are silently refused. No real session has reached it (max 39 prod, 34 dev). | `sessions.ts:49-52, 238` |
 | Material files | Deleted when extraction settles; only the clamped text is kept. No material versions; a re-upload is a new row. | `materials.ts:64-69`; `schema.ts:312-315` |
-| Material text truncation | Text beyond 80k chars is cut with `[truncated]`. | `src/lib/materials.ts:64-66` |
+| Material text truncation | Text beyond 80k chars is cut with `[truncated]`. | `apps/app/src/lib/materials.ts:64-66` |
 | signOff | Cleared when the conversation continues or the user dismisses it. | `sessions.ts:429, 448` |
 | Terms acceptance | Single version, never re-recorded. | `users.ts:37` |
 
 ### C. AI call map
 
 No call records latency. No prompt carries a version. Prompts live in git; the founder
-prompt module says tests pin its load-bearing lines (`src/domains/founder/prompts.ts:11-14`).
-Model tiers come from `src/lib/openai.ts:10-30`. Prod usage shows `gpt-5-nano` and
+prompt module says tests pin its load-bearing lines (`apps/app/src/domains/founder/prompts.ts:11-14`).
+Model tiers come from `apps/app/src/lib/openai.ts:10-30`. Prod usage shows `gpt-5-nano` and
 `gpt-5-mini` in use (§I).
 
 | Call | Purpose | Tier | Prompt lives | Persisted |
 |---|---|---|---|---|
-| `practices.analyze` (`practices.ts:609-677`) | Read stage: brief to context fields | fast | `src/domains/<lane>/prompts.ts` `analyzeSystem`/`analyzeUser` | parsed `context`; usage (model, tokens). A parse failure throws and reverts to draft (`practices.ts:658, 673`) |
-| `practices.extractScope` (`practices.ts:683-721`) | Voice or deck to partial scope | fast | `prompts.ts` `extractScope` + `DECK_EXTRACTION_CAUTION` (`src/lib/intake.ts:9`) | usage only, **no practiceId** (`practices.ts:709-715`). Input and output go back to the client |
+| `practices.analyze` (`practices.ts:609-677`) | Read stage: brief to context fields | fast | `apps/app/src/domains/<lane>/prompts.ts` `analyzeSystem`/`analyzeUser` | parsed `context`; usage (model, tokens). A parse failure throws and reverts to draft (`practices.ts:658, 673`) |
+| `practices.extractScope` (`practices.ts:683-721`) | Voice or deck to partial scope | fast | `prompts.ts` `extractScope` + `DECK_EXTRACTION_CAUTION` (`apps/app/src/lib/intake.ts:9`) | usage only, **no practiceId** (`practices.ts:709-715`). Input and output go back to the client |
 | `ingest.scopeFromUpload` (`ingest.ts:78-100`) | Deck autofill; calls `extractScope` | fast | same | same; deck text dropped |
-| `generateAudit` (`practices.ts:822-923`) | Evidence audit | quality | `pack.prep.prompt` in `src/domains/{founder,sales,audit}/prompts.ts` | grounded claims, gaps, and closed; usage. Drops are silent |
-| `generateBlueprint` (`blueprints.ts:140-229`) | Interview plan and refine | quality | `src/domains/interview/prompts.ts` (`prep.prompt`, `prep.refine`) | parsed blueprint; usage. Parse failure stores a fixed message, raw output lost |
+| `generateAudit` (`practices.ts:822-923`) | Evidence audit | quality | `pack.prep.prompt` in `apps/app/src/domains/{founder,sales,audit}/prompts.ts` | grounded claims, gaps, and closed; usage. Drops are silent |
+| `generateBlueprint` (`blueprints.ts:140-229`) | Interview plan and refine | quality | `apps/app/src/domains/interview/prompts.ts` (`prep.prompt`, `prep.refine`) | parsed blueprint; usage. Parse failure stores a fixed message, raw output lost |
 | `orchestrator.decide` (`orchestrator.ts:24-129`) | Live note and topic | fast | `prompts.ts` `orchestrate` | note, topic; usage |
-| `sessions.checkSignOff` (`sessions.ts:458-518`) | Sign-off detection | fast | `SIGN_OFF_PROMPT` `src/lib/signOff.ts:74` | `signOff` stamp; usage |
-| `sessions.generateDebrief` (`sessions.ts:600-761`) | Debrief, verdict, continuity | quality | `prompts.ts` `debrief` + `VERDICT_RESTATE_DIRECTIVE` `src/lib/ending.ts:61` | parsed debrief, continuity; usage |
-| `avatars.mint` to Runway `POST /v1/realtime_sessions` (`avatars.ts:220-246`) | Panelist session | n/a (`gwm1_avatars`) | `pack.turnTaking` + `src/domains/<lane>/briefing.ts` + the Character's stored personality (`docs/cast/personalities/*.md`, pushed by `scripts/push-personalities.ts`) + `endingContract` (`src/lib/ending.ts`) | latest Runway id only; connect usage ($0.02 flat); `connectMs` |
+| `sessions.checkSignOff` (`sessions.ts:458-518`) | Sign-off detection | fast | `SIGN_OFF_PROMPT` `apps/app/src/lib/signOff.ts:74` | `signOff` stamp; usage |
+| `sessions.generateDebrief` (`sessions.ts:600-761`) | Debrief, verdict, continuity | quality | `prompts.ts` `debrief` + `VERDICT_RESTATE_DIRECTIVE` `apps/app/src/lib/ending.ts:61` | parsed debrief, continuity; usage |
+| `avatars.mint` to Runway `POST /v1/realtime_sessions` (`avatars.ts:220-246`) | Panelist session | n/a (`gwm1_avatars`) | `pack.turnTaking` + `apps/app/src/domains/<lane>/briefing.ts` + the Character's stored personality (`docs/cast/personalities/*.md`, pushed by `apps/app/scripts/push-personalities.ts`) + `endingContract` (`apps/app/src/lib/ending.ts`) | latest Runway id only; connect usage ($0.02 flat); `connectMs` |
 | `avatars.fetchStoredPersonality` (`avatars.ts:63-85`) | Read the Character personality | n/a | n/a | nothing |
-| AssemblyAI streaming (`src/lib/founderTranscription.ts:202-232`, token `src/app/api/transcribe/token/route.ts`) | User speech to text, browser-direct | Universal-Streaming, `language_codes=en` | n/a | final text plus onset only (§D) |
-| `scripts/eval-signoff.ts` | Offline sign-off eval | fast | `SIGN_OFF_PROMPT` | stdout only |
+| AssemblyAI streaming (`apps/app/src/lib/founderTranscription.ts:202-232`, token `apps/app/src/app/api/transcribe/token/route.ts`) | User speech to text, browser-direct | Universal-Streaming, `language_codes=en` | n/a | final text plus onset only (§D) |
+| `apps/app/scripts/eval-signoff.ts` | Offline sign-off eval | fast | `SIGN_OFF_PROMPT` | stdout only |
 
 Inputs sent: the analyze prompt receives the scope. The audit and blueprint prompts receive
 the scope plus up to 60k chars of material text (`practices.ts:34, 859-869`;
 `blueprints.ts:33, 122-138`). The debrief receives the scope, the last 60k chars of
 transcript, live notes, continuity, and the sealed rubric (`sessions.ts:644-702`). Runway
 receives the scope, top gap titles, continuity, the sealed blueprint, and on reconnect a
-transcript digest (`avatars.ts:181-190`; `src/domains/founder/briefing.ts:40-49`).
+transcript digest (`avatars.ts:181-190`; `apps/app/src/domains/founder/briefing.ts:40-49`).
 
 ### D. Turn data
 
@@ -299,7 +299,7 @@ How speech state is tracked:
 
 ### E. Disclosure and consent audit
 
-Quoted text is current as of terms version `2026-08-03` (`src/lib/legal.ts:4`). One
+Quoted text is current as of terms version `2026-08-03` (`apps/app/src/lib/legal.ts:4`). One
 version string covers both Terms and Privacy (`LegalShell.tsx:16`).
 
 | Topic | Current language |
@@ -364,17 +364,17 @@ Copy inconsistency: Privacy says "ideas" (`privacy/page.tsx:70`), a pre-rename t
 
 | Item | Finding | Citation |
 |---|---|---|
-| `sessions.closeDeliveredAt` | Never written or read; 1 dev doc still carries it, 0 prod | `schema.ts:246-248`; comment-only refs `src/lib/ending.ts:6, 27` |
+| `sessions.closeDeliveredAt` | Never written or read; 1 dev doc still carries it, 0 prod | `schema.ts:246-248`; comment-only refs `apps/app/src/lib/ending.ts:6, 27` |
 | `transcript[].speaker` | Read only as a React key; duplicates `type` | `TranscriptPanel.tsx:88` |
 | `transcript[].speakerName` | Client-supplied, derivable from `type` and `persona.name` | `sessions.ts:213-214` |
-| `transcript[].timestamp` | Client clock, used as server-side ordering fallback and idle evidence | `sessions.ts:285`; `src/lib/transcript.ts:11-12` |
+| `transcript[].timestamp` | Client clock, used as server-side ordering fallback and idle evidence | `sessions.ts:285`; `apps/app/src/lib/transcript.ts:11-12` |
 | `materials.size` | Written, never read | `practices.ts:64` |
 | `sessions.connectMs`, `sessions.micCheck` | Write-only; stated calibration purpose with no reader | `schema.ts:46-48, 265-268` |
 | TERMS_VERSION re-prompt | The comment promises it; no code implements it | `schema.ts:123`; `legal.ts:1-3` |
 | `usageEvents` comment "quota enforcement adds by_user" | No by_user index, so deletion cannot find rows | `schema.ts:298-300` |
 | CLAUDE.md data notes | Refer to `ideas/simulations/rooms/reports` and "inherit ownership from their simulation"; the actual tables are practices and sessions | `CLAUDE.md` Key Decisions |
 | Dev deployment tables | `ideas`, `simulations`, `rooms`, `reports`, `audits` exist (all 0 rows), not in schema | `npx convex data` (dev) |
-| Abandoned sessions | No state; "stale" is derived at read time and a silent room never goes stale | `src/lib/session.ts:1-6` |
+| Abandoned sessions | No state; "stale" is derived at read time and a silent room never goes stale | `apps/app/src/lib/session.ts:1-6` |
 
 ### I. Beta data status
 
@@ -404,7 +404,7 @@ The effort column uses S, M, and L.
 
 - **Auth.** Every public function calls `requireIdentity`. Single-doc reads go through
   `ownedOrNull`. New internal-only tables (aiCalls, assessments, monthlySnapshots) have
-  **no public query at all**. Admin reads use `requireAdmin` in `convex/guard.ts`, built on
+  **no public query at all**. Admin reads use `requireAdmin` in `apps/app/convex/guard.ts`, built on
   `requireIdentity`: it compares `identity.subject` to the `ADMIN_CLERK_ID` Convex env var
   and fails closed when that var is unset.
 - **Ownership.** Every new user-data table carries `userId` (stamped server-side from the
@@ -423,7 +423,7 @@ The effort column uses S, M, and L.
   write never fails the feature.
 - **No regex.** New code uses plain string and length checks: `includes`, `startsWith`,
   `split`, and character loops. If a pattern seems genuinely necessary, stop and ask first.
-- **The legal flag.** One helper, `isLegalV2(env)` in `src/lib/legal.ts`, reads
+- **The legal flag.** One helper, `isLegalV2(env)` in `apps/app/src/lib/legal.ts`, reads
   `LEGAL_V2_ENABLED === "true"`. Every legal value derives from it: `LEGAL_ENTITY`, the
   contact addresses, the version constants, and which page and clickwrap render. The flag is
   read in two runtimes that don't share an env:
@@ -436,7 +436,7 @@ The effort column uses S, M, and L.
   The welcome page learns the flag from an identity-checked Convex query, so it always
   matches what the server will record. Flipping it means setting both envs and redeploying.
   That is item 1 of the checklist.
-- **One AI gateway (§10.1).** Only `convex/ai/gateway.ts` calls OpenAI, creates a Runway
+- **One AI gateway (§10.1).** Only `apps/app/convex/ai/gateway.ts` calls OpenAI, creates a Runway
   session, or mints an AssemblyAI token. It owns timeouts, retries, fallback, model
   selection, logging, cost, and the `authorizeSpend` check.
 - **Every operator, admin, cron, and privacy action is logged (§10.3)** to `accessLog`
@@ -492,7 +492,7 @@ counsel-approved copy.
     reading it always yields false.
   - The research program is deferred. It gets no kind and no schema until it is designed,
     to avoid dead fields.
-- `CONSENT_VERSION` constant in `src/lib/legal.ts`, separate from `TERMS_VERSION` and a new
+- `CONSENT_VERSION` constant in `apps/app/src/lib/legal.ts`, separate from `TERMS_VERSION` and a new
   `PRIVACY_VERSION`, so each document re-versions independently. `PRE_CONSENT = "pre-consent"`
   is the version for any record made before the user chose.
 - `consentSnapshotValidator`: `{ version, training, outcomeFollowups, audioRetention,
@@ -506,7 +506,7 @@ counsel-approved copy.
   snapshot reads it when the identity carries an org claim. No orgs exist yet, so this
   table plus the snapshot field is the entire build.
 
-**Derived rule.** `trainingEligible(snapshot)` is a pure function in `src/lib/consent.ts`:
+**Derived rule.** `trainingEligible(snapshot)` is a pure function in `apps/app/src/lib/consent.ts`:
 
 ```
 snapshot?.training === true && !snapshot.orgNeverTrain && !snapshot.laneExcluded
@@ -515,7 +515,7 @@ snapshot?.training === true && !snapshot.orgNeverTrain && !snapshot.laneExcluded
 
 A missing snapshot means false. This fails closed by construction.
 
-**Lane exclusion is a pack setting (decision 8).** Every `DomainPack` (`src/domains/types.ts`)
+**Lane exclusion is a pack setting (decision 8).** Every `DomainPack` (`apps/app/src/domains/types.ts`)
 gets a required `training: { default: "eligible" | "excluded" }` field. Because it's
 required, a new lane cannot ship without choosing. The audit lane sets `"excluded"`, because
 audit materials routinely contain a third party's (the auditee's) confidential data that the
@@ -574,7 +574,7 @@ training choice and the 18+ confirmation.
   the latest choice.
 - Intake: the per-practice training control. Eligible lanes show "keep this practice out of
   training"; excluded lanes show "include this practice".
-- Re-consent gate: `OnboardingGate` (`src/app/providers.tsx`) compares
+- Re-consent gate: `OnboardingGate` (`apps/app/src/app/providers.tsx`) compares
   `users.termsVersion`, `PRIVACY_VERSION`, and whether the user has a training choice, and
   routes anyone stale to a re-accept screen. The gate is built in 0.11 and is active only
   when the flag is on, because flipping it is the moment existing users accept the new
@@ -638,7 +638,7 @@ is a version. Add `textSha256` so re-uploads of identical text are detectable.
 - Only prompt input is clamped. The audit and blueprint builders (`practices.ts:859-869`,
   `blueprints.ts:122-138`) already clamp per material to the prompt budget. Since queries
   cannot read blobs, the clamp moves into the actions, which read each blob themselves.
-- **Grounding is unchanged.** `groundAudit` (`src/lib/audit.ts:84`) checks citations
+- **Grounding is unchanged.** `groundAudit` (`apps/app/src/lib/audit.ts:84`) checks citations
   against the same clamped text the model was given, not the full stored text. The full
   text in storage is for retention only. *Possible future decision, not part of this work:*
   ground against the full text, so pages past the prompt clamp become citable.
@@ -704,16 +704,16 @@ stores a reference in its place, not a copy:
 
 **One source of truth.** Tokens and cost stay on `usageEvents`. `aiCalls` references them
 through `usageEventId`, and `promptVersion` is added to `usageEvents` as requested. One
-helper, `recordAiCall` in `convex/usage.ts`, replaces `recordUsage` at every call site and
+helper, `recordAiCall` in `apps/app/convex/usage.ts`, replaces `recordUsage` at every call site and
 writes both rows from a single input, so the two can never disagree.
 
 **PROMPT_VERSION.** One constant per prompt module:
 
-- `src/domains/<lane>/prompts.ts` (all prompts in the module share one version)
-- `src/lib/signOff.ts`
-- `src/lib/intake.ts`
-- `src/lib/ending.ts`
-- `src/domains/<lane>/briefing.ts`
+- `apps/app/src/domains/<lane>/prompts.ts` (all prompts in the module share one version)
+- `apps/app/src/lib/signOff.ts`
+- `apps/app/src/lib/intake.ts`
+- `apps/app/src/lib/ending.ts`
+- `apps/app/src/domains/<lane>/briefing.ts`
 
 The Runway personality version is the git hash of `docs/cast/personalities/<lane>.md`,
 recorded by `push-personalities.ts`. That needs an `avatars.personalityVersion` field.
@@ -801,7 +801,7 @@ are dropped; names are derived from `type` and `session.persona`.
   (`TranscriptBridge.tsx:83-90`). Fall back to chunk arrival when there is no edge.
 - **Derived fields.** An internal `finalizeTurns` mutation is scheduled at
   `endedAt + LATE_WRITE_GRACE_MS` (`sessions.ts:56`). It computes latency, overlap, and
-  barge-in once, from one pure function in `src/lib/turnTiming.ts`, sorted by spoken time.
+  barge-in once, from one pure function in `apps/app/src/lib/turnTiming.ts`, sorted by spoken time.
   It also writes a session rollup `timing: { userTurns, userSpokenMs, avatarSpokenMs,
   bargeIns, medianLatencyMs, fullTiming: boolean }` for the dashboard.
 
@@ -861,7 +861,7 @@ measured per-session cost from its aiCalls and usageEvents rows.
 
 **What exists.**
 
-- founder `stage` chips (`src/domains/founder/pack.ts:65`)
+- founder `stage` chips (`apps/app/src/domains/founder/pack.ts:65`)
 - interview `interviewType` and `seniority` (`interview/pack.ts:71, 76`)
 - sales call type and goal (`sales/variant.ts`)
 
@@ -872,7 +872,7 @@ measured per-session cost from its aiCalls and usageEvents rows.
 stage?: string, industry?: string }` on practices.
 
 **Industry (answer 10).** An optional industry chip on every lane, drawn from one shared
-vocabulary in `src/domains/industries.ts`, so coverage can be compared across lanes.
+vocabulary in `apps/app/src/domains/industries.ts`, so coverage can be compared across lanes.
 Interview's existing `industryContext` is free text that feeds prompts
 (`interview/pack.ts:78-83`) and stays as it is. The chip is the category; the text is the
 context.
@@ -1038,7 +1038,7 @@ validator.
 | upgrade, churn | later, with billing |
 
 **Conflict.** Abandonment today is derived at read time, and a silent room never goes stale
-(`src/lib/session.ts:1-6`). Recording `abandoned` requires adding `"abandoned"` to
+(`apps/app/src/lib/session.ts:1-6`). Recording `abandoned` requires adding `"abandoned"` to
 `endedReasonValidator` (widening, additive) plus a cron.
 
 ### 11. Deletion that matches the promise (Partial, M)
@@ -1065,11 +1065,11 @@ As built in step 0.1:
   - For an account: each practice in turn (row first, then its children), then the
     user-keyed leftovers (sessions, usage rows with no practice).
   - For a practice: its children.
-- **The registry** is `convex/deletionRegistry.ts`, pure data: `PRACTICE_TABLES` (deleted
-  by `by_practice`) and `USER_TABLES` (deleted by `by_user`). `convex/deletion.ts` must
+- **The registry** is `apps/app/convex/deletionRegistry.ts`, pure data: `PRACTICE_TABLES` (deleted
+  by `by_practice`) and `USER_TABLES` (deleted by `by_user`). `apps/app/convex/deletion.ts` must
   implement a reader for every listed table; the mapped type makes a missing one a compile
   error.
-  - A test (`src/lib/deletionRegistry.test.ts`) reads the real schema and fails if any
+  - A test (`apps/app/src/lib/deletionRegistry.test.ts`) reads the real schema and fails if any
     table with a `userId` or `practiceId` field is in neither list nor in the explicit,
     reasoned exemption list. A future table cannot be forgotten.
 - **Per-row cleanup.** Material blobs are released. Every session with a Runway id gets a
@@ -1106,7 +1106,7 @@ As built in step 0.1:
   would only add a second shared secret instead. Mitigations: the key is read in one
   internal action (`deletion.deleteClerkUser`), never logged, and rotated along with the
   Vercel copy.
-- **Stop logging content to Convex:** `src/lib/debrief.ts:169-174` logs a count only.
+- **Stop logging content to Convex:** `apps/app/src/lib/debrief.ts:169-174` logs a count only.
 
 **Aggregates.** Keep only `monthlySnapshots` (§13). They contain no userIds, no practiceIds,
 and no text, and they survive deletion. Snapshot cost totals *before* deleting
@@ -1120,7 +1120,7 @@ usageEvents so historical cost reports stay correct.
   - If `CONSENT_PROOF_SALT` is unset, the proof is skipped with a logged error and the
     deletion still proceeds. Deletion is the promise; the proof is not.
   - `subjectHash` is HMAC-SHA-256 of the Clerk userId, keyed by `CONSENT_PROOF_SALT`
-    (Convex env, server-only; `src/lib/subjectHash.ts`). This standard construction was
+    (Convex env, server-only; `apps/app/src/lib/subjectHash.ts`). This standard construction was
     chosen before any proof existed, because it can never change afterward. It is shared by
     consentProofs, deletionJobs, and privacyRequests.
   - No content, no userId, no practice or session ids.
@@ -1179,7 +1179,7 @@ already carries both. No duplicate field is added to `materials`.
 
 ### 13. Data-asset dashboard (Missing, L)
 
-**Route.** `src/app/(app)/admin/page.tsx`. The middleware is defense in depth only; the
+**Route.** `apps/app/src/app/(app)/admin/page.tsx`. The middleware is defense in depth only; the
 real gate is `requireAdmin` on every `admin.*` Convex function. That gate compares the
 caller to the `ADMIN_CLERK_ID` Convex env var and refuses everyone when the var is unset
 (answer 5).
@@ -1254,7 +1254,7 @@ separate, explicit, unchecked opt-in that counsel has reviewed.
 - Update CLAUDE.md's stale table names.
 - Delete the five empty legacy tables on dev from the dashboard.
 - **Later: keep `users.displayName` in sync with Clerk.** It is copied from the token's
-  `name` claim only when the users row is created (`convex/users.ts`), so a name added or
+  `name` claim only when the users row is created (`apps/app/convex/users.ts`), so a name added or
   changed in Clerk afterwards never appears; email-code accounts created without a name
   stay unnamed. Sync it on sign-in. The trigger is sign-up starting to collect a name, or
   any screen beyond the home greeting showing it.
@@ -1262,7 +1262,7 @@ separate, explicit, unchecked opt-in that counsel has reviewed.
 ### 16. Download my data (Missing, M)
 
 **Today** the only exports are two PDFs: one session debrief, or one practice report
-(`src/app/api/export/route.ts:33-119`). There is no account-wide export.
+(`apps/app/src/app/api/export/route.ts:33-119`). There is no account-wide export.
 
 **Schema.** `dataExports`: `{ userId, status: "queued" | "building" | "ready" | "failed" |
 "expired", storageId?, bytes?, completedAt?, expiresAt? }`. Index `by_user`. It is in the
@@ -1301,8 +1301,8 @@ runbook (§18). It runs the same build.
 
 `docs/data-map.md` has one table of every piece of personal data collected: data item,
 source (user, automatic, or third party), table and field, purpose, retention, processors
-with access, training eligibility, and deletion path. It starts as the current state. A
-CLAUDE.md rule requires any change that adds or alters collected data, a field, or a vendor
+with access, training eligibility, and deletion path. It starts as the current state. An
+apps/app/CLAUDE.md rule requires any change that adds or alters collected data, a field, or a vendor
 to update it in the same step.
 
 ### 18. Privacy requests runbook (Missing, S)
@@ -1334,7 +1334,7 @@ separate from Mayday Media LLC, as operator and data controller. Contacts are
 **privacy@prestageprep.ai** (privacy and data requests) and **support@prestageprep.ai**
 (everything else).
 
-Today the live pages name Mayday Media LLC (`src/lib/legal.ts:6`) with a mediabymayday.com
+Today the live pages name Mayday Media LLC (`apps/app/src/lib/legal.ts:6`) with a mediabymayday.com
 address. In step 0.11:
 - `LEGAL_ENTITY` and the contacts derive from `isLegalV2()`.
 - The new pages render this section's drafts as placeholder copy.
@@ -1346,17 +1346,17 @@ address. In step 0.11:
   (`LegalShell.tsx:16`), shared by both pages.
 - **Archive.** Every published version stays viewable at `/terms/<version>` and
   `/privacy/<version>`, rendered from one file per version under
-  `src/app/terms/versions/` and `src/app/privacy/versions/`.
+  `apps/app/src/app/terms/versions/` and `apps/app/src/app/privacy/versions/`.
   - Two archive entries for the current documents: the original `2026-08-03` text, and the
     `2026-11-03` correction to the Privacy page's Clerk sentence (decision I), each
     preserved as published.
   - The archive routes fall under the existing public prefix check
-    (`src/lib/routes.ts:6-9`).
+    (`apps/app/src/lib/routes.ts:6-9`).
 - **Links.** Terms and Privacy are linked from the footer, the onboarding clickwrap
   (already, `welcome/page.tsx:89, 97`), and Settings (already, `settings/page.tsx:106, 110`).
   There is no app-wide footer today; the only footer-like links are on sign-in
   (`sign-in/[[...sign-in]]/page.tsx:84-90`). 0.11 adds the two links to the bottom of the
-  app rail (`src/components/layout/AppRail.tsx`) and to the flow shell, so every signed-in
+  app rail (`apps/app/src/components/layout/AppRail.tsx`) and to the flow shell, so every signed-in
   page carries them.
 
 **Retroactive-change warning.** Items marked ⚠ change the terms for existing users. FTC
@@ -1678,8 +1678,8 @@ counsel, a vendor answer, or billing is behind `LEGAL_V2_ENABLED` or a tracked p
 | 2 | 0.1 | Deletion framework: `by_user` and `by_practice` on usageEvents, `deletionJobs` and the batched cascade, registry and coverage test, `consentProofs` (terms acceptance), Clerk user deletion as the final step, `deletion.requestForUser` and `deletion.status` (CLI), Runway release; stop content logging; `closeDeliveredAt` unset migration (field removal follows in 0.2); dev orphan sweep; CLAUDE.md stale table names | 11, 15 | M | — |
 | 2a | 0.1b | **§10.3** `accessLog` and `logAccess`; the 0.1 operator commands gain `operator` and `reason`; `deletion:status` becomes a mutation; `resumeStalled` logs; retire `purgeStoredFiles` and `backfillRollups`. **Decision VII:** the room's busy copy stops claiming a queue position ("You're next") and shows an honest "busy, try again shortly" state | 10.3, 10.7, 10.8 | S | 0.1 |
 | 2b | 0.1c | **§10.8, found in testing.** The avatar connect route logs one outcome line per attempt: the outcome, the number of Runway status checks, and each status seen, with `queued` counted apart; no ids, no content. A connect the browser aborts stops polling and releases its Runway session at once, and doesn't start the room clock; one aborted before the mint creates no session. The route reads its body before anything else awaits, because Next (16.2 through 16.4) drops the request's error listeners after the middleware, and a disconnect before the body is read throws an uncaught `Error: aborted`. (The name is reused: the earlier 0.1c is now 0.11b.) | 10.8 | S | 0.1b |
-| 3 | 0.2 | **Amended by §10.1–10.2.** AI gateway (`convex/ai/gateway.ts`: timeouts, retries, fallback, `AI_MODELS` config, cost, `authorizeSpend` stub); `aiCalls` plus `recordAiCall` with 30-day payload expiry and the draining `expirePayloads` cron; payloads gzip-compressed in file storage, with material text by reference (decision X); AssemblyAI token mint moves into a Convex action, only for a live owned room (decision VIII); `moderation` kind; PROMPT_VERSION constants and hash-pinned tests; parsers return `dropped[]`; Runway briefing logged; remove `closeDeliveredAt` | 3, 10.1, 10.2 | M–L | 0.1b |
-| 3a | 0.2b | **§10.6** Evaluation harness (`scripts/eval/`), one suite per prompt module, committed result files, unit test gating each `PROMPT_VERSION` and model chain on a passing result | 10.6 | M | 0.2 |
+| 3 | 0.2 | **Amended by §10.1–10.2.** AI gateway (`apps/app/convex/ai/gateway.ts`: timeouts, retries, fallback, `AI_MODELS` config, cost, `authorizeSpend` stub); `aiCalls` plus `recordAiCall` with 30-day payload expiry and the draining `expirePayloads` cron; payloads gzip-compressed in file storage, with material text by reference (decision X); AssemblyAI token mint moves into a Convex action, only for a live owned room (decision VIII); `moderation` kind; PROMPT_VERSION constants and hash-pinned tests; parsers return `dropped[]`; Runway briefing logged; remove `closeDeliveredAt` | 3, 10.1, 10.2 | M–L | 0.1b |
+| 3a | 0.2b | **§10.6** Evaluation harness (`apps/app/scripts/eval/`), one suite per prompt module, committed result files, unit test gating each `PROMPT_VERSION` and model chain on a passing result | 10.6 | M | 0.2 |
 | 3b | 0.2c | **§10.4** `@convex-dev/rate-limiter` per-user safety ceilings (decision VI: 1 live room, 60 room-minutes a day, 20 practices a day, Convex env with code defaults); one live room per user; transcription tokens only for a live owned session; upload count and size caps; sharded daily spend counter, `DAILY_SPEND_CAP_USD` ($50), and the degradation order; `authorizeSpend` made real; Clerk restrictions checklist | 10.4 | M | 0.2 |
 | 3c | 0.2d | **Conditional (decision VII): built only if Runway's answer leaves concurrency short of expected peak rooms.** §10.8 room admission: sharded live-slot counter against `RUNWAY_MAX_CONCURRENT`, `roomQueue` with live position, honest capacity copy (replaces "You're next"), transcription started before the avatar. Also carries §10.8 items 5 and 6 (a capacity check in `avatars.mint` before Runway is called; no silent retry on `queued`), under the same condition: built before launch only if the concurrency limit stays low | 10.8 | M | 0.2c |
 | 4 | 0.3a | Consent backend: `consentEvents`, snapshots, `PRE_CONSENT`, `orgPolicies`, pack `training` setting, `practices.trainingOptIn`, `trainingEligible`, `isLegalV2` and split versions, `ageConfirmedAt`, pre-consent backfill | 1, 14 | M | 0.1 |
@@ -1798,10 +1798,10 @@ locations filled in.
 
 | # | What | Where it lives | Unlocked by |
 |---|---|---|---|
-| 1 | `LEGAL_V2_ENABLED` flag: new Terms and Privacy, new clickwrap (training yes/no, follow-ups, 18+), re-consent gate | Convex env **and** Vercel env, both set to `true`, then redeploy; read via `isLegalV2()` in `src/lib/legal.ts` (0.3a) | incorporation **and** counsel sign-off |
-| 2 | Operator name and contacts (Prestage Inc., privacy@ and support@prestageprep.ai) | `src/lib/legal.ts`, derived from the flag (0.11) | incorporation |
+| 1 | `LEGAL_V2_ENABLED` flag: new Terms and Privacy, new clickwrap (training yes/no, follow-ups, 18+), re-consent gate | Convex env **and** Vercel env, both set to `true`, then redeploy; read via `isLegalV2()` in `apps/app/src/lib/legal.ts` (0.3a) | incorporation **and** counsel sign-off |
+| 2 | Operator name and contacts (Prestage Inc., privacy@ and support@prestageprep.ai) | `apps/app/src/lib/legal.ts`, derived from the flag (0.11) | incorporation |
 | 3 | Mailboxes privacy@, support@, and development@prestageprep.ai actually receiving mail | DNS and mail provider (outside the repo) | Prestage domain mail setup |
-| 4 | Terms and Privacy copy (D1–D17) as placeholder text | `src/app/terms/versions/`, `src/app/privacy/versions/` (0.11) | counsel |
+| 4 | Terms and Privacy copy (D1–D17) as placeholder text | `apps/app/src/app/terms/versions/`, `apps/app/src/app/privacy/versions/` (0.11) | counsel |
 | 5 | Consent UI copy (training, follow-ups, 18+, excluded-lane opt-in, intake voice notice D10) | 0.3b components; one copy module | counsel |
 | 6 | Governing law and venue `[Delaware / Florida]` | D15 in the new Terms | counsel |
 | 7 | Liability floor `$[100]` | D14 in the new Terms | counsel |
@@ -1818,7 +1818,7 @@ locations filled in.
 | 17 | Billing clauses (D17) and checkout clickwrap | new Terms; future checkout | billing |
 | 18 | Vendor DPAs and no-train confirmations | §5 | vendor answers |
 | 19 | **Runway concurrency tier** raised to expected peak rooms; `RUNWAY_MAX_CONCURRENT` set to it if 0.2d is built | Runway plan; Convex env (0.2d) | Runway Builders Program (Tier 5) application, then enterprise sales if needed; answers in §5; **go-live blocker** (decision XI). If the limit stays low, §10.8 items 5 and 6 are built with 0.2d before launch |
-| 20 | Safety ceilings (decision VI): `DAILY_SPEND_CAP_USD` 50, 1 live room per user, 60 room-minutes per user per day, 20 practices per user per day. The remaining buckets (intake extractions per hour, uploads per day and max size, transcription tokens per room) are proposed in 0.2c | Convex env, with the same values as code defaults in `src/lib/limits.ts` (0.2c) | nothing; starting values decided 2026-11-10, adjusted in the Convex env |
+| 20 | Safety ceilings (decision VI): `DAILY_SPEND_CAP_USD` 50, 1 live room per user, 60 room-minutes per user per day, 20 practices per user per day. The remaining buckets (intake extractions per hour, uploads per day and max size, transcription tokens per room) are proposed in 0.2c | Convex env, with the same values as code defaults in `apps/app/src/lib/limits.ts` (0.2c) | nothing; starting values decided 2026-11-10, adjusted in the Convex env |
 | 21 | Clerk restrictions on: bot sign-up protection, block disposable emails, block subaddresses, verified email; the captcha element in any custom sign-up form | Clerk dashboard; sign-up form | public sign-up opening; **launch blocker** |
 | 22 | `AI_MODELS` model chains, each with a passing evaluation result | Convex env (0.2, 0.2b) | evaluation results |
 | 23 | OpenAI usage tier sufficient for peak tokens per minute | OpenAI org settings | vendor answer (§5) |
@@ -1826,7 +1826,7 @@ locations filled in.
 | 25 | Sentry project on the free Developer plan, opened under development@prestageprep.ai, with replay off, bodies off, and PII scrubbing on; the DSN set in Vercel and Convex **at the flag flip (row 1), never before**; alert rules routed | Vercel env, Convex dashboard integration (0.11b) | 0.11 pages live (D6 discloses Sentry); Convex plan supports exception reporting |
 | 26 | Convex dashboard and deploy-key access limited to named people; staff-access policy written | Convex team settings; internal policy (0.1b) | nothing |
 | 27 | `accessLog` retention period | §10.3 | counsel |
-| 28 | Moderation thresholds and the self-harm resources copy | `src/lib/moderation.ts` (0.14) | counsel |
+| 28 | Moderation thresholds and the self-harm resources copy | `apps/app/src/lib/moderation.ts` (0.14) | counsel |
 | 29 | AssemblyAI on a paid, Prestage-owned account (development@prestageprep.ai): model-training opt-out on, shortest retention set, and `ASSEMBLYAI_API_KEY` swapped to that account's key (Convex env from 0.2; Vercel env before it) | AssemblyAI account; Convex env | paid AssemblyAI plan (decision XII) |
 | 30 | Vendor account ownership: Runway, AssemblyAI, Convex, Clerk, Vercel, Resend, and OpenAI move from Mayday addresses to development@prestageprep.ai, and Sentry is opened there. Any API key that changes in a move is updated in the Convex and Vercel envs | each vendor's account settings; Convex and Vercel envs | the development@ mailbox (row 3) (decision XIII) |
 | 31 | A separate Runway organization for development, with its own API key and concurrency, so dev testing never takes prod's slot. Today dev and prod share one key and one slot (§10.8, found in testing). Done during row 30's Runway move: prod's organization moves to development@prestageprep.ai, the dev organization is opened beside it, and `RUNWAYML_API_SECRET` is set per deployment (Convex dev and `.env.local` get the dev key; Convex prod and Vercel prod keep the prod key). The dev avatars are re-registered in the dev organization (`avatars:register`) | Runway accounts; Convex dev and prod env, Vercel env, `.env.local` | row 30's Runway move |
@@ -1847,7 +1847,7 @@ inert stub it already is.
   (§6). **Later** means it can wait for a measured trigger, which is named.
 - **Launch blocker** marks what must exist before invite-only access opens to the public.
 
-**The cost picture behind every recommendation** (`src/lib/usage.ts:22-30`):
+**The cost picture behind every recommendation** (`apps/app/src/lib/usage.ts:22-30`):
 - A full 5-minute room costs Runway about **$1.02**: $0.20 per minute plus $0.02 per
   connect. With all 5 connects allowed per session (`usage.ts:72`), it is up to $1.10.
 - AssemblyAI is $0.0025 per streamed minute.
@@ -1868,21 +1868,21 @@ inert stub it already is.
 - None of them sets a timeout or a retry policy. The OpenAI SDK defaults to a **10-minute
   timeout with 2 retries**, so one hung call can hold an action until Convex's own 10-minute
   limit kills it.
-- Model choice is two env vars, and `resolveModel` (`src/lib/openai.ts:10-14`) is the only
+- Model choice is two env vars, and `resolveModel` (`apps/app/src/lib/openai.ts:10-14`) is the only
   shared piece.
 - Runway session creation is in `avatars.mint` (`avatars.ts:220`). The READY poll, consume,
   and cancel calls are in `/api/avatar/connect`.
 - The AssemblyAI token is minted in `/api/transcribe/token` with no limit and no metering
   (§10.4).
 
-**Proposal.** One Convex module, `convex/ai/gateway.ts`, is the only code that calls OpenAI,
+**Proposal.** One Convex module, `apps/app/convex/ai/gateway.ts`, is the only code that calls OpenAI,
 creates a Runway session, or mints an AssemblyAI token. Each call goes through
 `callModel(ctx, { kind, userId, practiceId?, sessionId?, consent, messages, schema? })`, or
 its Runway and AssemblyAI siblings. That one call owns all of the following:
 
 | Concern | Design |
 |---|---|
-| Timeouts | Per `kind`, from one table in `src/lib/ai/policy.ts`:<br>- live calls (`orchestrate`, `sign_off`): about 8 s<br>- fast background calls (`analyze`, `extract_scope`): about 30 s<br>- quality calls (`audit`, `blueprint`, `debrief`, `assessment`): about 120 s<br>The SDK's own retries are turned off (`maxRetries: 0`), so the gateway's policy is the only one. |
+| Timeouts | Per `kind`, from one table in `apps/app/src/lib/ai/policy.ts`:<br>- live calls (`orchestrate`, `sign_off`): about 8 s<br>- fast background calls (`analyze`, `extract_scope`): about 30 s<br>- quality calls (`audit`, `blueprint`, `debrief`, `assessment`): about 120 s<br>The SDK's own retries are turned off (`maxRetries: 0`), so the gateway's policy is the only one. |
 | Retries | Exponential backoff with full jitter, only on 408, 409, 429, 5xx, and network errors. A `Retry-After` header is honored when present. Live calls get **0 retries**: a stale live note is worthless, and the next turn tries again. Background calls get 2. |
 | Fallback | A per-kind model chain from config, e.g. `quality: ["gpt-5-mini", "gpt-4o-mini"]`. On a retryable failure that exhausts its retries, or on a timeout, the next model is tried once. Every fallback is recorded on the aiCall (`fallbackFrom`) and reported (§10.9). **A second provider is Later**: it adds a processor and needs the prompts re-evaluated (§10.6). The trigger is a sustained OpenAI outage, or an availability target that OpenAI alone can't meet. |
 | Model by config | One Convex env var, `AI_MODELS`, a JSON map of kind to model chain. It is parsed with zod at call time and **falls back to the code defaults** when missing or invalid, so a bad edit degrades rather than breaks. A Convex env change applies without a code deploy. It replaces `OPENAI_MODEL_FAST` and `OPENAI_MODEL_QUALITY`; those two stay readable during the switch, then are removed. Reasoning-effort settings stay in `modelSettings`. |
@@ -2063,7 +2063,7 @@ later with billing, as a separate design that sits on top of them (item 6).
      - uploads: a per-day bucket and a per-file size cap on `generateUploadUrl`, values
        proposed in 0.2c
    - **Every value is a Convex env var whose code default is the same value**
-     (`src/lib/limits.ts`): `LIMIT_LIVE_ROOMS` (1), `LIMIT_ROOM_MINUTES_PER_DAY` (60),
+     (`apps/app/src/lib/limits.ts`): `LIMIT_LIVE_ROOMS` (1), `LIMIT_ROOM_MINUTES_PER_DAY` (60),
      `LIMIT_PRACTICES_PER_DAY` (20), and `DAILY_SPEND_CAP_USD` (50). Adjusting one needs no
      code change or deploy. A missing or invalid value falls back to the code default and
      logs an error; it never means "no limit".
@@ -2143,7 +2143,7 @@ later with billing, as a separate design that sits on top of them (item 6).
 - "Clear abuse" means a short list of categories at high scores: sexual content involving
   minors, credible threats of violence, and instructions for serious harm.
   - Self-harm signals route to a resources message, not enforcement.
-  - Thresholds live in `src/lib/moderation.ts` and are reviewed by counsel.
+  - Thresholds live in `apps/app/src/lib/moderation.ts` and are reviewed by counsel.
 - Moderation calls go through the gateway as `kind: "moderation"`, so they are logged,
   timed, and rate-limited like every other call.
 - **Confirm with Runway (§5)** what moderation it applies to the briefing and live
@@ -2180,13 +2180,13 @@ later with billing, as a separate design that sits on top of them (item 6).
 ### 10.6 Prompt quality gates (Now; folded into 0.2b)
 
 **Today.**
-- `scripts/eval-signoff.ts` is the only offline evaluation. It uses labeled fixtures
-  (`scripts/fixtures/signoff.json`) and a written bar: false sign-offs at or below 1%,
+- `apps/app/scripts/eval-signoff.ts` is the only offline evaluation. It uses labeled fixtures
+  (`apps/app/scripts/fixtures/signoff.json`) and a written bar: false sign-offs at or below 1%,
   caught at 95% or better.
 - It prints to stdout and is run by hand.
 
 **Proposal.**
-1. A shared harness, `scripts/eval/run.ts`, with one suite per prompt module:
+1. A shared harness, `apps/app/scripts/eval/run.ts`, with one suite per prompt module:
    - `signoff` (moved from today's script)
    - `extract-scope`, with the honesty rule that a thin pitch produces mostly nulls
    - `audit`, checking grounding: every claim cites real text (`groundAudit` drop rate at
