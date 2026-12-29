@@ -1106,6 +1106,46 @@ As built in step 0.1:
   would only add a second shared secret instead. Mitigations: the key is read in one
   internal action (`deletion.deleteClerkUser`), never logged, and rotated along with the
   Vercel copy.
+- **Open finding (2026-12-29, dev verification): the Clerk waitlist entry survives
+  deletion.** Deleting the Clerk user (`DELETE /v1/users/{id}`) leaves that person's Clerk
+  waitlist entry in place, and the entry holds their email address. Seen on Clerk
+  Development: after a Settings deletion finished (`done`, Clerk user 404, Resend contact
+  gone), the address's entry was still listed, status `completed`. That contradicts both
+  privacy pages ("Your sign-in account at Clerk is deleted too, once the rest of your data
+  is gone", `apps/app/src/app/privacy/page.tsx` and `apps/site/app/privacy/page.tsx`).
+  Every user who joined through the waitlist ends up with a `completed` entry, so this
+  affects every such account. **Go-live row 32 blocks the prod deploy on it.**
+  - **Planned fix.** The Clerk step looks up the person's waitlist entries by address and
+    deletes them, then deletes the Clerk user:
+    - The address comes from the Clerk user lookup (`GET /v1/users/{id}`), which then runs
+      on every path, not only operator requests. It covers every address on the user, not
+      just the primary, and is never stored or logged. The Settings path can't pass the
+      address along instead: scheduled-function arguments are stored, and the deletion
+      tests assert no address appears in them.
+    - Entries are found with `GET /v1/waitlist_entries?query=<address>`, which is a
+      search, so only entries whose `email_address` equals the address (ignoring case)
+      are deleted, with `DELETE /v1/waitlist_entries/{id}`.
+    - A failed lookup or delete is a Clerk failure like the others: `clerk_failed` with
+      the reason, before the user is deleted, so `deletion:retryClerk` redoes the whole
+      step. A 404 on the entry counts as done.
+  - **Test first, before building.** Clerk documents `DELETE /v1/waitlist_entries/{id}`
+    as deleting a *pending* entry. Try it once on Clerk Development against a `completed`
+    entry. The entry left by the 2026-12-29 verification is a ready test case; keep it
+    until this test runs. If it is refused, also try an entry in `invited` and `rejected`
+    status, so the fallbacks below are chosen on facts.
+  - **Fallbacks if Clerk refuses deleting a completed entry:**
+    1. Ask Clerk support (add to §5) whether a completed entry can be deleted through
+       another endpoint or on request, and whether deleting the user is meant to remove
+       it.
+    2. Delete the entry before it completes. When inviting, remove the pending waitlist
+       entry and send a regular Clerk invitation (`POST /v1/invitations`) instead, so a
+       completed entry never exists. Check first that the accepted invitation record
+       doesn't keep the address the same way.
+    3. Make removal a runbook step: the operator asks Clerk support to delete the entry for
+       each account deletion (`docs/privacy-requests.md`). Slow and manual; only as a
+       stopgap.
+    4. Last resort, counsel's call: change both privacy pages to say Clerk keeps the
+       waitlist record, and for how long (DRAFT FOR COUNSEL).
 - **Stop logging content to Convex:** `apps/app/src/lib/debrief.ts:169-174` logs a count only.
 
 **Aggregates.** Keep only `monthlySnapshots` (§13). They contain no userIds, no practiceIds,
@@ -1785,6 +1825,9 @@ so each finishes in one or two batches.
 - ~~N5.~~ Answered: the export includes the sealed blueprint fields (§16).
 - ~~N6.~~ Answered: the export includes usage events as kind and time only, with no cost
   (§16).
+- **N7. Clerk waitlist entry after deletion (open finding, 2026-12-29).** Deleting the
+  Clerk user leaves the waitlist entry and its email address in Clerk. The fix, the test
+  it waits on, and the fallbacks are in §11; go-live row 32 blocks the prod deploy on it.
 - **Possible future decision (not in this work):** ground audit citations against the full
   stored material text instead of the clamped prompt text (§2).
 
@@ -1830,6 +1873,7 @@ locations filled in.
 | 29 | AssemblyAI on a paid, Prestage-owned account (development@prestageprep.ai): model-training opt-out on, shortest retention set, and `ASSEMBLYAI_API_KEY` swapped to that account's key (Convex env from 0.2; Vercel env before it) | AssemblyAI account; Convex env | paid AssemblyAI plan (decision XII) |
 | 30 | Vendor account ownership: Runway, AssemblyAI, Convex, Clerk, Vercel, Resend, and OpenAI move from Mayday addresses to development@prestageprep.ai, and Sentry is opened there. Any API key that changes in a move is updated in the Convex and Vercel envs | each vendor's account settings; Convex and Vercel envs | the development@ mailbox (row 3) (decision XIII) |
 | 31 | A separate Runway organization for development, with its own API key and concurrency, so dev testing never takes prod's slot. Today dev and prod share one key and one slot (§10.8, found in testing). Done during row 30's Runway move: prod's organization moves to development@prestageprep.ai, the dev organization is opened beside it, and `RUNWAYML_API_SECRET` is set per deployment (Convex dev and `.env.local` get the dev key; Convex prod and Vercel prod keep the prod key). The dev avatars are re-registered in the dev organization (`avatars:register`) | Runway accounts; Convex dev and prod env, Vercel env, `.env.local` | row 30's Runway move |
+| 32 | **Clerk waitlist entry removed by account deletion** (open finding, §11 and N7). Today deleting the Clerk user leaves the waitlist entry, with the email address, contradicting both privacy pages. Fixed and verified on dev (the entry gone after a Settings and an operator deletion), or a §11 fallback chosen and its copy approved | `apps/app/convex/deletion.ts` (the Clerk step); Clerk Development for the test; privacy pages if fallback 4 | the §11 test of deleting a completed entry; **prod deploy blocker** for this branch |
 
 ---
 
