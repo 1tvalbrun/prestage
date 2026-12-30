@@ -33,14 +33,6 @@ export const releaseUpload = async (ctx: MutationCtx, storageId: Id<"_storage">)
   await releaseFile(ctx, storageId)
 }
 
-export const releaseUploadsOf = async (ctx: MutationCtx, userId: string) => {
-  const uploads = await ctx.db
-    .query("uploads")
-    .withIndex("by_user", (q) => q.eq("userId", userId))
-    .collect()
-  for (const upload of uploads) await releaseUpload(ctx, upload.storageId)
-}
-
 // The one check on a client-supplied storage id. Unclaimed, already
 // attached, and someone else's all read the same.
 export const ownedUpload = async (
