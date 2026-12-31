@@ -183,7 +183,7 @@ gap is a finding, not a failure, and the palette never says otherwise.
 - One action color (Signal Blue), one curtain color (Curtain Red), no lane colors
 - Three typefaces with strict jobs: Instrument Sans speaks for the interface, Source Serif for anything spoken, Spline Mono for labels
 - Hairline borders and whisper shadows; depth from surface tints
-- Pills for metadata, 10px controls, 20px cards, nothing square except the logo mark
+- Pills for metadata, 10px controls, 20px cards, nothing square
 - Light and dark themes for backstage; the stage ignores the toggle
 
 ## Colors
@@ -196,7 +196,7 @@ keeps the same roles at lower light.
 - **Signal Wash** (`{colors.signal-bg}` on `{colors.signal-line}`): the tinted field behind a selected chip, a citation badge, and text selection. Never a button fill.
 
 ### Secondary
-- **Curtain Red** (`{colors.curtain-red}`, deep `{colors.curtain-red-deep}`): its only fills are the logo dash and the End Session button. As text and small marks it carries form errors, blocker-severity gap dots, the cross on items that didn't hold, and destructive hovers. The shadcn destructive token is an alias of this same value, so field errors are the same red. It never fills a pill on screen and never marks a verdict or a lane.
+- **Curtain Red** (`{colors.curtain-red}`, deep `{colors.curtain-red-deep}`): its only fill is the End Session button. As text and small marks it carries form errors, blocker-severity gap dots, the cross on items that didn't hold, and destructive hovers. The shadcn destructive token is an alias of this same value, so field errors are the same red. It never fills a pill on screen and never marks a verdict or a lane.
 
 ### Tertiary
 - **Amber Verdict** (`{colors.warn}` on `{colors.warn-bg}` with `{colors.warn-line}`): every verdict pill, whatever its tone. Also the mic check's caution state.
@@ -212,7 +212,7 @@ keeps the same roles at lower light.
 ### Named Rules
 **The One Signal Rule.** Signal Blue is the only color that means "act here." A view carries at most one filled blue button. Everything else that wants attention uses weight, tracking, or position.
 
-**The Curtain Rule.** Red fills exist in two places: the logo dash and End Session. Red text and small red marks may carry form errors, blocker gaps, failed items, and destructive hovers. Red never fills a pill on screen, never marks a verdict, and never identifies a lane.
+**The Curtain Rule.** Red fills exist in one place: End Session. Red text and small red marks may carry form errors, blocker gaps, failed items, and destructive hovers. Red never fills a pill on screen, never marks a verdict, and never identifies a lane.
 
 **The Colorless Lane Rule.** Lanes, personas, and roles carry no identity color. Identity comes from the label and the photograph.
 
@@ -320,11 +320,11 @@ dialog actions), fields are 11px, small affordances are 5 to 8px (icon
 buttons, the theme toggle, rail items), cards are 20px, and the lane and
 counterpart cards on home and the meet card are 25px. Anything that names,
 counts, or tags is a full pill: badges, chips, receipts, count bubbles,
-avatars. The logo mark is the one square-ish object: a 22 to 32px rounded
-box in Ink with a Curtain Red dash. Persona portraits are 5:3 landscape
-tiles with 20px corners; initials fallbacks are circles. Borders are one
-pixel everywhere; dashed hairlines mark empty states and add-a-file
-affordances.
+avatars. Persona portraits are 5:3 landscape tiles with 20px corners. On the
+counterpart screen they are 5:2 on phones, and on the meet card from 768px up
+the portrait stands beside the text.
+Initials fallbacks are circles. Borders are one pixel everywhere; dashed
+hairlines mark empty states and add-a-file affordances.
 
 ### Named Rules
 **The Pill Rule.** Metadata is round. If it is a label, a count, a file, a lane, or a verdict, it is a full pill. Rectangles are for content and controls.
@@ -409,10 +409,10 @@ The practice report and session debrief render in react-pdf on A4 with 56pt side
 - **Do** honor reduced motion: infinite animations off, entrances become instant.
 
 ### Don't:
-- **Don't** fill anything red except the logo dash and End Session, and never use red for a verdict or a lane. Red stays text-sized: error copy, a blocker dot, a failed-item cross.
+- **Don't** fill anything red except End Session, and never use red for a verdict or a lane. Red stays text-sized: error copy, a blocker dot, a failed-item cross.
 - **Don't** give a lane, role, or persona its own color.
 - **Don't** bring gradients, grain, glass, or glows backstage. They belong to the room.
 - **Don't** introduce numeric scores, progress bars, meters, or traffic-light status. Verdicts are amber pills with words.
 - **Don't** raise body type above 15.5px or page titles above 26px backstage; the sign-in headline is the one exception.
 - **Don't** grow a shadow on hover. Tint and lift by a pixel instead.
-- **Don't** render the wordmark as anything but plain text inheriting its context, and never pair it with a logo beyond the Ink box with the red dash.
+- **Don't** set the logo as text or redraw it. Use `Wordmark`, which takes its colors from the surface; the name stays plain text in sentences.

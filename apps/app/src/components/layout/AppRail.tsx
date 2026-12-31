@@ -17,8 +17,7 @@ import {
   useDeletePractice,
 } from "@/components/shared/DeletePracticeDialog"
 import { ThemeToggle } from "@/components/shared/ThemeToggle"
-import { LogoMark } from "@/components/shared/LogoMark"
-import { BrandName } from "@/components/shared/BrandName"
+import { Wordmark } from "@/components/shared/Wordmark"
 import { useAutoHideScrollbar } from "@/components/shared/useAutoHideScrollbar"
 import { useClerkAppearance } from "@/components/shared/useClerkAppearance"
 import { useArchivePractice } from "@/components/shared/archivePractice"
@@ -362,11 +361,8 @@ export const AppRail = () => {
         >
           <Menu className="size-5" />
         </button>
-        <Link href="/" className="focus-ring flex items-center gap-2.5 px-1">
-          <LogoMark />
-          <span className="text-[15px] font-semibold tracking-[-.01em]">
-            <BrandName />
-          </span>
+        <Link href="/" className="focus-ring px-1">
+          <Wordmark className="h-[22px]" />
         </Link>
         <Link
           href="/simulation/new"
@@ -395,11 +391,8 @@ export const AppRail = () => {
         )}
       >
         <div className="flex items-center justify-between pb-5 pt-0.5">
-          <Link href="/" className="focus-ring flex items-center gap-2.5 px-2.5">
-            <LogoMark />
-            <span className="text-[15px] font-semibold tracking-[-.01em]">
-              <BrandName />
-            </span>
+          <Link href="/" className="focus-ring px-2.5">
+            <Wordmark className="h-[22px]" />
           </Link>
           <button
             type="button"

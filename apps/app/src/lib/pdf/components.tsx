@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from "@react-pdf/renderer"
+import { Path, StyleSheet, Svg, Text, View } from "@react-pdf/renderer"
+import { PRE_PATHS, STAGE_PATHS, WORDMARK_RATIO, WORDMARK_VIEW_BOX } from "../wordmark"
 import {
   INK,
   INK_2,
@@ -34,6 +35,8 @@ export const PAGE = StyleSheet.create({
   },
 })
 
+const WORDMARK_HEIGHT = 15
+
 const chrome = StyleSheet.create({
   header: {
     position: "absolute",
@@ -47,8 +50,6 @@ const chrome = StyleSheet.create({
     borderBottomColor: INK,
     paddingBottom: 9,
   },
-  wordmark: { fontSize: 11.5, fontWeight: 600, letterSpacing: -0.15 },
-  wordmarkDot: { color: RED },
   docKind: {
     fontFamily: MONO,
     fontSize: 7,
@@ -75,13 +76,18 @@ const chrome = StyleSheet.create({
 export const SheetChrome = ({ docKind, generated }: { docKind: string; generated: string }) => (
   <>
     <View style={chrome.header} fixed>
-      <Text style={chrome.wordmark}>
-        Prestage<Text style={chrome.wordmarkDot}>.</Text>
-      </Text>
+      <Svg viewBox={WORDMARK_VIEW_BOX} height={WORDMARK_HEIGHT} width={WORDMARK_HEIGHT * WORDMARK_RATIO}>
+        {PRE_PATHS.map((d) => (
+          <Path key={d} d={d} fill="#a8a6a0" />
+        ))}
+        {STAGE_PATHS.map((d) => (
+          <Path key={d} d={d} fill="#0a0a0a" />
+        ))}
+      </Svg>
       <Text style={chrome.docKind}>{docKind}</Text>
     </View>
     <View style={chrome.footer} fixed>
-      <Text>Generated {generated} · prestage.app</Text>
+      <Text>Generated {generated} · prestageprep.ai</Text>
       <Text render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`} />
     </View>
   </>
@@ -146,7 +152,7 @@ export const ROW = StyleSheet.create({
     paddingVertical: 6,
   },
   first: { borderTopWidth: 0 },
-  body: { flex: 1, color: INK_2 },
+  body: { flex: 1, color: INK_2, marginRight: 12 },
 })
 
 export const TITLE = StyleSheet.create({

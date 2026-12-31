@@ -37,7 +37,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: "Prestage · Practice before it counts",
   description:
-    "Rehearse your pitch, sale, audit, or interview live with a counterpart who has read your materials and pushes back, and leave with what held, what didn't, and what to fix.",
+    "Rehearse your pitch, sales call, audit, or interview live with a counterpart who has read your materials and pushes back, and leave with what held, what didn't, and what to fix.",
 }
 
 // The waitlist page carries its own headline and intro, and the site's

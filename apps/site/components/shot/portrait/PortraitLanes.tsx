@@ -41,7 +41,7 @@ export function PortraitLanes({ inert }: { inert: boolean }) {
         <div style={{ position: "absolute", left: "20px", top: withSpare(20, 1 / 5), width: "350px", display: "flex", flexDirection: "column", gap: "10px" }}>
           <div className="mono" style={{ fontSize: "10px", color: "#6B7079" }}>Pick your room</div>
           <h2 className="serif" style={{ margin: "0", fontSize: "28px", lineHeight: "1.08", fontWeight: "400", letterSpacing: "-0.015em", textWrap: "balance", color: "#111318" }}>Interviews were just the first room.</h2>
-          <p style={{ margin: "0", fontSize: "14.5px", lineHeight: "1.5", color: "#4E545E" }}>Pitch investors, win a buyer, face an auditor. Same room, grounded in your materials.</p>
+          <p style={{ margin: "0", fontSize: "14.5px", lineHeight: "1.5", color: "#4E545E" }}>Pitch investors, win a buyer, face an auditor. Every room is grounded in your materials.</p>
           <span className="mono" style={{ fontSize: "11px", lineHeight: "1.4", color: "#6B7079" }}>27 counterparts across 9 roles.</span>
         </div>
 

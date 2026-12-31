@@ -42,6 +42,8 @@
   --color-on-surface: var(--on-surface);
   --color-on-surface-2: var(--on-surface-2);
   --color-on-surface-3: var(--on-surface-3);
+  --color-wordmark-pre: var(--wordmark-pre);
+  --color-wordmark-stage: var(--wordmark-stage);
   --color-line: var(--line);
   --color-line-2: var(--line-2);
   --color-ink-4: var(--ink-4);
@@ -167,7 +169,9 @@
   --ink-4: #b4bcc7;
   --line: #e5e9ee;
   --line-2: #d6dce4;
-  --red: #c93a26; /* brand mark only — actions are accent-blue */
+  --wordmark-pre: #a8a6a0;
+  --wordmark-stage: #0a0a0a;
+  --red: #c93a26; /* live and recording dots — actions are accent-blue */
   --red-deep: #a82d1c;
   --red-fg: #c93a26;
   --accent-blue: #0e5fd8;
@@ -232,6 +236,8 @@
   --ink-4: #4a5461;
   --line: #262d36;
   --line-2: #333c47;
+  --wordmark-pre: #5e5d59;
+  --wordmark-stage: #fafaf7;
   --red: #e05540;
   --red-deep: #c94734;
   --red-fg: #e05540;

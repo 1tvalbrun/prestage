@@ -7,7 +7,7 @@ The interview before the interview. You bring a pitch, a sale, an audit, or a jo
 Four lanes, each a domain pack with its own intake, prep, personas, and debrief:
 
 - **Pitch a startup**: a VC, a target customer, or a technical architect. You choose who to face.
-- **Pitch a sale**: a pitch meeting with a buyer who has read your materials, or a two-minute cold call with a prospect who has not.
+- **Practice a sales call**: a pitch meeting with a buyer who has read your materials, or a two-minute cold call with a prospect who has not.
 - **Face an audit**: an assessor who reads your evidence against the controls in scope.
 - **Practice an interview**: an interviewer who builds a role-specific plan first and keeps the questions sealed until the room.
 

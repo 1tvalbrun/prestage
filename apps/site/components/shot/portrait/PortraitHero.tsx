@@ -26,7 +26,7 @@ export function PortraitHero({ inert }: { inert: boolean }) {
 
       <div style={{ position: "absolute", left: "20px", top: "calc(72px + var(--gap))", width: "350px", display: "flex", flexDirection: "column", gap: "14px", pointerEvents: "auto" }}>
         <h1 className="serif" style={{ margin: "0", fontSize: "38px", lineHeight: "1.04", fontWeight: "400", letterSpacing: "-0.02em", textWrap: "balance", color: "#111318" }}>What&apos;s the question you haven&apos;t prepared for?</h1>
-        <p style={{ margin: "0", fontSize: "15.5px", lineHeight: "1.5", color: "#4E545E" }}>Rehearse your next interview, pitch, sale or audit with a live AI counterpart who has read your materials. Then get an honest debrief of what held and what didn&apos;t.</p>
+        <p style={{ margin: "0", fontSize: "15.5px", lineHeight: "1.5", color: "#4E545E" }}>Rehearse your next interview, pitch, sales call or audit with a live AI counterpart who has read your materials. Then get an honest debrief of what held and what didn&apos;t.</p>
       </div>
 
       <div style={{ position: "absolute", left: "20px", top: withSpare(HERO_FRAME.top + HERO_FRAME.height + 16, 1), width: "350px", display: "flex", gap: "10px", pointerEvents: "auto" }}>

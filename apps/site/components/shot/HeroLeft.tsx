@@ -24,7 +24,7 @@ export function HeroLeft({ inert }: { inert: boolean }) {
        <span style={{ height: "34px", padding: "0 14px", borderRadius: "999px", background: "#fff", border: "1px solid #DEDCD6", color: "#3F444D", display: "inline-flex", alignItems: "center", gap: "8px", fontSize: "14px" }}><span style={{ width: "6px", height: "6px", borderRadius: "50%", background: "#B9B6AE" }}></span>Audit</span>
       </div>
       <h1 className="serif" style={{ margin: "0", fontSize: "76px", lineHeight: "1.02", fontWeight: "400", letterSpacing: "-0.02em", color: "#111318" }}>What&apos;s the question you haven&apos;t prepared for?</h1>
-      <p style={{ margin: "0", width: "520px", fontSize: "20px", lineHeight: "1.5", color: "#4E545E" }}>Rehearse your next interview, pitch, sale or audit with a live AI counterpart who has read your materials. Then get an honest debrief of what held and what didn&apos;t.</p>
+      <p style={{ margin: "0", width: "520px", fontSize: "20px", lineHeight: "1.5", color: "#4E545E" }}>Rehearse your next interview, pitch, sales call or audit with a live AI counterpart who has read your materials. Then get an honest debrief of what held and what didn&apos;t.</p>
       <div style={{ display: "flex", gap: "12px" }}>
        <a href={CTA.url()} className="btn-primary">{CTA.label}</a>
        <a href="#how" className="btn-ghost"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.5v10.5M2.5 7.5 7 12l4.5-4.5" fill="none" stroke="#111318" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"></path></svg>See how it works</a>
