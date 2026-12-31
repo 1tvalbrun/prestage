@@ -1,13 +1,14 @@
-// Eased window scrolling for in-page navigation (SectionNavigation.tsx). No library: an ease-in-out
-// curve, a duration that grows with distance, and, for trips across the shot, a jump hidden in a fade.
+// Eased window scrolling. No library: an ease-in-out curve, and any input hands the page back.
+// glideTo is in-page navigation (SectionNavigation.tsx): a duration that grows with distance, and, for
+// trips across the shot, a jump hidden in a fade. playStops plays the shot itself (play-shot.ts).
 
 const MIN_MS = 500;
 const MAX_MS = 1100;
-const EASE = [0.65, 0, 0.35, 1] as const; // cubic-bezier(0.65, 0, 0.35, 1)
+type Curve = readonly [x1: number, y1: number, x2: number, y2: number];
+const EASE: Curve = [0.65, 0, 0.35, 1]; // cubic-bezier(0.65, 0, 0.35, 1)
 
 // The cubic-bezier timing function: progress for a fraction of the duration (x → y).
-function ease(x: number) {
-  const [x1, y1, x2, y2] = EASE;
+function ease(x: number, [x1, y1, x2, y2]: Curve = EASE) {
   const at = (t: number, a: number, b: number) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3;
   let lo = 0;
   let hi = 1;
@@ -17,6 +18,13 @@ function ease(x: number) {
     else hi = mid;
   }
   return at((lo + hi) / 2, y1, y2);
+}
+
+/** Calls `stop` on any wheel, touch, key or pointer input; the returned function stops listening. */
+function onInput(stop: (event: Event) => void) {
+  const inputs = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
+  inputs.forEach((type) => window.addEventListener(type, stop, { passive: true }));
+  return () => inputs.forEach((type) => window.removeEventListener(type, stop));
 }
 
 /** Hides the page content around a jump: `hide` resolves once it's hidden; `show` brings it back. */
@@ -36,18 +44,17 @@ export function glideTo(top: number, { avoid, veil, signal }: { avoid?: { from: 
   return new Promise((resolve) => {
     let frame = 0;
     let done = false;
-    const inputs = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
     const finish = (arrived: boolean) => {
       if (done) return;
       done = true;
       cancelAnimationFrame(frame);
-      inputs.forEach((type) => window.removeEventListener(type, interrupt));
+      stopListening();
       signal.removeEventListener("abort", interrupt);
       if (!arrived && crossesAvoid) veil.show();
       resolve(arrived);
     };
     const interrupt = () => finish(false);
-    inputs.forEach((type) => window.addEventListener(type, interrupt, { passive: true }));
+    const stopListening = onInput(interrupt);
     signal.addEventListener("abort", interrupt);
 
     const easeFrom = (start: number) => {
@@ -77,5 +84,55 @@ export function glideTo(top: number, { avoid, veil, signal }: { avoid?: { from: 
       veil.show();
       easeFrom(start);
     });
+  });
+}
+
+/** A place to scroll to, the time taken to get there (eased by `curve`), and how long to stay. With
+ *  `until`, the stay creeps on to there at an even pace, over scroll that moves nothing but the progress bar. */
+export type Stop = { at: number; travelMs: number; holdMs: number; until?: number; curve?: Curve };
+
+const MAX_FRAME_MS = 500;
+const MODIFIERS = ["Shift", "Alt", "Control", "Meta"];
+
+/**
+ * Eases the window through `stops`, holding at each. `topOf` turns a stop's `at` into a scroll
+ * position; it is asked on every frame, so a resize on the way doesn't shift the stops. Any input,
+ * or `signal` aborting, stops it where it is. Resolves true if it reached the last stop.
+ */
+export function playStops(from: number, stops: Stop[], { topOf, signal }: { topOf: (at: number) => number; signal: AbortSignal }): Promise<boolean> {
+  return new Promise((resolve) => {
+    let frame = 0;
+    let leg = 0;
+    let elapsed = 0; // within the leg
+    let last = performance.now();
+    const finish = (arrived: boolean) => {
+      cancelAnimationFrame(frame);
+      stopListening();
+      signal.removeEventListener("abort", interrupt);
+      resolve(arrived);
+    };
+    const interrupt = () => finish(false);
+    // A modifier waits for its key: stopped at the Shift of Shift+Tab, the Tab would go on to move focus.
+    const stopListening = onInput((event) => {
+      if (!(event instanceof KeyboardEvent && MODIFIERS.includes(event.key))) interrupt();
+    });
+    signal.addEventListener("abort", interrupt);
+
+    const step = (now: number) => {
+      // Capped, so coming back to a tab left in the background resumes instead of leaping ahead.
+      elapsed += Math.min(MAX_FRAME_MS, Math.max(0, now - last));
+      last = now;
+      while (leg < stops.length - 1 && elapsed >= stops[leg].travelMs + stops[leg].holdMs) {
+        elapsed -= stops[leg].travelMs + stops[leg].holdMs;
+        leg++;
+      }
+      const { at, travelMs, holdMs, until = at, curve } = stops[leg];
+      const start = leg === 0 ? from : (stops[leg - 1].until ?? stops[leg - 1].at);
+      const position = elapsed < travelMs ? start + (at - start) * ease(elapsed / travelMs, curve) : at + (until - at) * Math.min(1, (elapsed - travelMs) / (holdMs || 1));
+      window.scrollTo({ top: topOf(position), behavior: "instant" });
+      if (leg === stops.length - 1 && elapsed >= travelMs + holdMs) finish(true);
+      else frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
   });
 }

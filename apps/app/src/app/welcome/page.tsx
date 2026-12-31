@@ -7,7 +7,7 @@ import { api } from "@convex/_generated/api"
 import { cn } from "@/lib/utils"
 import { ALL_PACKS } from "@/domains/registry"
 import { Disclosure } from "@/components/shared/Disclosure"
-import { BrandName } from "@/components/shared/BrandName"
+import { Wordmark } from "@/components/shared/Wordmark"
 
 // First-run onboarding: pick a lane, accept the terms, enter. Success needs
 // no navigation here; the users row appearing flips the OnboardingGate,
@@ -35,10 +35,8 @@ const WelcomePage = () => {
   return (
     <main className="flex min-h-dvh items-center justify-center bg-surface px-5 py-10">
       <form onSubmit={handleSubmit} className="w-full max-w-[480px]">
-        <p className="text-[26px] font-semibold tracking-[-.02em]">
-          <BrandName />
-        </p>
-        <p className="mt-1 font-mono text-[11px] uppercase tracking-[.09em] text-on-surface-3">
+        <Wordmark className="h-7" />
+        <p className="mt-2 font-mono text-[11px] uppercase tracking-[.09em] text-on-surface-3">
           Invited testing · one thing before you start
         </p>
 

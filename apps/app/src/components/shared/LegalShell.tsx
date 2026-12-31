@@ -1,7 +1,7 @@
 import Link from "next/link"
 import { ReactNode } from "react"
 import { LEGAL_ENTITY } from "@/lib/legal"
-import { BrandName } from "@/components/shared/BrandName"
+import { Wordmark } from "@/components/shared/Wordmark"
 
 // Shared chrome for /terms and /privacy, the public pages readable signed out.
 export const LegalShell = ({
@@ -14,8 +14,8 @@ export const LegalShell = ({
   children: ReactNode
 }) => (
   <main className="mx-auto w-full max-w-[680px] px-5 py-12">
-    <Link href="/" className="focus-ring font-display text-[22px] font-bold tracking-[-.02em]">
-      <BrandName />
+    <Link href="/" className="focus-ring inline-block">
+      <Wordmark className="h-6" />
     </Link>
     <h1 className="mt-8 font-display text-[32px] font-bold leading-[1.1] tracking-[-.02em]">
       {title}

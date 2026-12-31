@@ -25,6 +25,7 @@ export function ScrollFallback() {
         if (!(animation instanceof CSSAnimation) || animation.timeline !== document.timeline) continue;
         const target = (animation.effect as KeyframeEffect | null)?.target;
         if (!target) continue;
+        if (animation.animationName === "scrollCueNudge") continue; // plays on its own clock, not the scroll's
         if (animation.animationName === "navIn") {
           // entry calc(100% - from) → entry calc(100% - to): the block's top travelling from `from` to `to` below the viewport top
           const style = getComputedStyle(target);

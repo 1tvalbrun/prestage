@@ -53,7 +53,7 @@ Four lanes, each a domain pack with its own intake, prep, personas, and
 debrief:
 
 - Pitch a startup: choose a VC, a target customer, or a technical architect.
-- Pitch a sale: a pitch meeting with a buyer who has read the materials, or a
+- Practice a sales call: a pitch meeting with a buyer who has read the materials, or a
   two-minute cold call with a prospect who has not. The cold call is its own
   shape: no pre-read, no closing read, no cross-session memory, and its own
   verdicts (Booked, Follow-up granted, Brushed off). A booked call carries the
@@ -168,9 +168,10 @@ Target: WCAG AA, as set in `docs/engineering-standards.md`.
 
 ## Brand Commitments
 
-- Name: Prestage, rendered as a plain wordmark that inherits the surrounding
-  text style (`src/components/shared/BrandName.tsx`). The earlier working name
-  Redline is retired and must not appear.
+- Name: Prestage. The logo is the wordmark from the logo pack
+  (`src/components/shared/Wordmark.tsx`), the same one the site uses; in
+  sentences the name is plain text. The earlier working name Redline is
+  retired and must not appear.
 - Tagline: "The interview before the interview."
 - Domain: prestageprep.ai, social handle prestageprep. The app name stays
   Prestage, never Prestage Prep.
@@ -191,9 +192,8 @@ Target: WCAG AA, as set in `docs/engineering-standards.md`.
 - Cast photography for every persona in `public/avatars/`.
 - Type: Instrument (sans and display), Source Serif (signature quotes), Spline
   Mono (labels); tokens in `src/app/globals.css`.
-- No logo asset file exists. The in-app mark is drawn in CSS in
-  `src/components/shared/LogoMark.tsx`: an ink box with a red dash, shown
-  beside the wordmark in the rail, the flow header, and sign-in.
+- Logo: the wordmark in `src/lib/wordmark.ts`, and the icon as the tab and
+  Apple touch icons (`src/app/icon.png`, `src/app/apple-icon.png`).
 - Absent, and must not be fabricated: any other logo or mark, tester quotes
   or testimonials, customer or partner logos, usage numbers, outcome claims,
   press, pricing.

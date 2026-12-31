@@ -56,8 +56,8 @@ function DocText({ lane, className, style }: { lane: Lane; className?: string; s
   return (
     <div className={className} style={{ position: "absolute", inset: "0px", ...style }}>
       <div style={{ position: "absolute", left: "24px", top: "22px", display: "flex", flexDirection: "column", gap: "4px" }}>
-        <span className="mono" style={{ fontSize: "10px", color: "#6B7079" }}>{lane.doc.label}</span>
-        <span style={{ fontSize: "15px", fontWeight: "600", color: "#111318" }}>{lane.doc.title}</span>
+        <span className="mono" style={{ fontSize: "10px", lineHeight: "16px", color: "#6B7079" }}>{lane.doc.label}</span>
+        <span style={{ fontSize: "15px", lineHeight: "20px", fontWeight: "600", color: "#111318" }}>{lane.doc.title}</span>
       </div>
       {lane.doc.lines.map((line, i) => (
         <div key={line} style={{ position: "absolute", left: "32px", right: "24px", top: `${LINE_TOPS[i]}px`, ...(i === 2 ? { color: "#111318", fontWeight: "600" } : { color: "#4E545E" }) }}>

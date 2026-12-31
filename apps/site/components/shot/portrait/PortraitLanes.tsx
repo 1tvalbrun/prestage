@@ -2,6 +2,7 @@ import { RoomCta } from "@/components/lane-context";
 import { RoomCard, type CardLayout } from "../RoomCard";
 import { CANVAS, CARD_THUMB, px, withSpare } from "./geometry";
 import { PortraitLaneScreen, PortraitLiveLaneScreen } from "./PortraitLaneScreen";
+import { ScrollCue } from "./ScrollCue";
 
 // Two columns of cards centred in the column, then the CTA and the disclosure side by side. A taller
 // screen's spare height goes a fifth into each gap: above the copy, above each row of cards, above
@@ -13,7 +14,9 @@ const FIRST_COLUMN = (CANVAS.width - 2 * CARD_THUMB.width - GAP.column) / 2;
 const COLUMNS = [FIRST_COLUMN, FIRST_COLUMN + CARD_THUMB.width + GAP.column];
 const FIRST_ROW_TOP = 204; // below the copy
 const ROWS = [{ top: FIRST_ROW_TOP, spare: 2 / 5 }, { top: FIRST_ROW_TOP + CARD_HEIGHT + GAP.row, spare: 3 / 5 }];
-const FOOT = { top: ROWS[1].top + CARD_HEIGHT + GAP.foot, spare: 4 / 5 };
+const FOOT = { top: ROWS[1].top + CARD_HEIGHT + GAP.foot, height: 48, spare: 4 / 5 };
+// Centred in what is left below that, or in this much of it when the browser bars are hidden.
+const CUE_MAX_HEIGHT = 56;
 
 export const PORTRAIT_CARDS: CardLayout = {
   positions: {
@@ -38,7 +41,7 @@ export function PortraitLanes({ inert }: { inert: boolean }) {
         <div style={{ position: "absolute", left: "20px", top: withSpare(20, 1 / 5), width: "350px", display: "flex", flexDirection: "column", gap: "10px" }}>
           <div className="mono" style={{ fontSize: "10px", color: "#6B7079" }}>Pick your room</div>
           <h2 className="serif" style={{ margin: "0", fontSize: "28px", lineHeight: "1.08", fontWeight: "400", letterSpacing: "-0.015em", textWrap: "balance", color: "#111318" }}>Interviews were just the first room.</h2>
-          <p style={{ margin: "0", fontSize: "14.5px", lineHeight: "1.5", color: "#4E545E" }}>Pitch investors, win a buyer, face an auditor. Same room, grounded in your materials.</p>
+          <p style={{ margin: "0", fontSize: "14.5px", lineHeight: "1.5", color: "#4E545E" }}>Pitch investors, win a buyer, face an auditor. Every room is grounded in your materials.</p>
           <span className="mono" style={{ fontSize: "11px", lineHeight: "1.4", color: "#6B7079" }}>27 counterparts across 9 roles.</span>
         </div>
 
@@ -47,6 +50,7 @@ export function PortraitLanes({ inert }: { inert: boolean }) {
           <RoomCta inPicker />
           <span className="mono" style={{ fontSize: "11px", lineHeight: "1.35", color: "#6B7079" }}>Counterparts are AI-generated characters, not real people.</span>
         </div>
+        <ScrollCue style={{ position: "absolute", left: "20px", top: withSpare(FOOT.top + FOOT.height, FOOT.spare), bottom: "0px", width: "350px", maxHeight: px(CUE_MAX_HEIGHT) }} />
 
         {([0, 1, 2] as const).map((laneId) => (
           <RoomCard key={laneId} laneId={laneId} layout={PORTRAIT_CARDS}>

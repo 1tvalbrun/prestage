@@ -12,9 +12,9 @@
    scripts/zoom-overlays/generate.mjs.
 
    PortraitVideos.tsx plays and pauses the counterpart videos from these timings (its ROOM, BRIEF,
-   LANE and PICKER ranges), and
-   SectionNavigation.tsx keeps its glides off the shot from where the hero starts to change: if a
-   beat moves, update those too.
+   LANE and PICKER ranges),
+   SectionNavigation.tsx keeps its glides off the shot from where the hero starts to change, and
+   lib/play-shot.ts holds where each beat's text can be read: if a beat moves, update those too.
 
    Do not retime: the percentages are tuned against each other. */
 
@@ -286,6 +286,26 @@ html[data-canvas=portrait] .stage:has(> .shot-portrait){height:100dvh!important;
 /* WebKit must get the division (see .shot-canvas). */
 @supports (width:calc(100cqw / 390px * 1px)){.shot-canvas.shot-portrait{--scale:min(100cqw / 390px,100svh / 750px)}}
 
+/* The portrait track is the desktop's with two beats given more scroll: the dive through the 30% to the
+   resume, twice as much (desktop 20.4% → 32.45%; portrait 17.36% → 37.877%), and the zoom into
+   the avatar and out to the lane, half as much again (48.18% → 59.09%; 51.259% → 65.186%).
+   STRETCHES in lib/track-progress.ts is the same mapping. Rules that only move before, between or after
+   the two keep the desktop's percentages and play in a shorter range (below); rules that span or
+   play in one are portrait-only and written in the portrait track's percentages. */
+@media (orientation: portrait), (hover: none) and (pointer: coarse) and (max-height: 600px){
+ html:not([data-canvas=desktop]) .track:has(.shot-portrait){height:13860px!important}
+}
+html[data-canvas=portrait] .track:has(.shot-portrait){height:13860px!important}
+.shot-portrait{--before-dive:contain 0% contain 39.455%;--after-dive:contain 10.258% contain 49.714%;--between-zooms:contain 10.258% contain 95.358%;--after-zoom:contain 14.9% contain 100%}
+.shot-portrait :is(.hero-left,.frame,.hero-cap,.room-cap,.rec,.chrome,.t3,.n1,.n2,.reveal,.cite){animation-range:var(--before-dive)}
+.shot-portrait :is(.bg,.room,.cap-chip,.resume,.r-chip){animation-range:contain 0% contain 100%}
+.shot-portrait :is(.brief-card,.e-left,.e-cta){animation-range:var(--after-dive)}
+.shot-portrait .paper{animation-range:var(--after-dive),contain 0% contain 100%}
+.shot-portrait :is(.lanes,.e-cta a){animation-range:var(--between-zooms)}
+.shot-portrait :is(.ln1,.ln2,.ln3,.ln4,.ftag,.world,.room-thumb:not(.c4)),.shot-portrait .room-thumb .lane-photo::after{animation-range:var(--after-zoom)}
+.shot-portrait .room-card{animation-range:var(--after-zoom)}
+.shot-portrait .c4{animation-range:var(--after-zoom),var(--between-zooms),var(--after-zoom),var(--after-zoom)}
+
 /* Portrait beats, on the desktop's timing. The hero card (4:5) moves straight into the room's
    frame, with no full-bleed step: the photo (HERO_PORTRAIT) is cropped from the top, so a frame at
    least as wide as 4:5 always shows her whole head and both earrings, where a phone-shaped full
@@ -297,47 +317,69 @@ html[data-canvas=portrait] .stage:has(> .shot-portrait){height:100dvh!important;
  30%,100%{left:12px;top:84px;width:366px;height:372px;border-radius:16px}}
 /* The dive. Each side scales about its own 30% chip (centre, top of the glyphs; room: 186.078, 355
    at 21px; resume: 79, 508 at 14px) and carries it to the same spot (195, 300), at ×6 and ×9: the
-   same 126px type, so at the swap (56.2%) both sides show the same chip. Smaller than the desktop's
+   same 126px type, so at the swap (26.83% → 26.987%) both sides show the same chip. Smaller than the desktop's
    ×14/×21.41, which would put the "30%" wider than the canvas. The resume's y is then trimmed by
    -5.75px, so the drawn glyphs line up (their line boxes round differently). Measured at 390×750;
-   if the room's caption or the resume's lines move, measure again. */
-.shot-portrait .room{transform-origin:186.078px 355px;animation-name:roomDivePortrait,roomShown}
-.shot-portrait .resume{transform-origin:79px 508px;animation-name:resumeInPortrait,resumeShown}
+   if the room's caption or the resume's lines move, measure again.
+   One soft start and end over the whole of it, looking even in between: in steps t of the dive the
+   room's scale is 6^(e(t) / e(swap)) and the resume's 9^((1 - e(t)) / (1 - e(swap))), e = 3t² − 2t³, so
+   it passes the swap at one speed. The keyframes are that curve, with its slopes; the stand-in chip's
+   (swapChip) are the same ones. */
+.shot-portrait .room{transform-origin:186.078px 355px;animation-name:roomDivePortrait,roomShownPortrait}
+@keyframes roomShownPortrait{26.987%,100%{visibility:hidden}}
+.shot-portrait .resume{transform-origin:79px 508px;animation-name:resumeInPortrait,resumeShownPortrait}
+@keyframes resumeShownPortrait{0%,26.83%{visibility:hidden}26.986%,61.701%{visibility:visible}61.943%,100%{visibility:hidden}}
 @keyframes roomDivePortrait{
- 0%,44%{transform:translate(0px,0px) scale(1);opacity:1;animation-timing-function:cubic-bezier(.55,0,.85,.35)}
- 56%{transform:translate(8.922px,-55px) scale(6);opacity:1}
- 56.2%,100%{transform:translate(8.922px,-55px) scale(6);opacity:0}}
+ 0%,17.36%{opacity:1;transform:translate(0px,0px) scale(1);animation-timing-function:cubic-bezier(.3333,0.0000,.6667,0.3122)}
+ 19.728%{opacity:1;transform:translate(0.287px,-1.771px) scale(1.161037);animation-timing-function:cubic-bezier(.3333,0.1950,.6667,0.4949)}
+ 22.095%{opacity:1;transform:translate(1.301px,-8.018px) scale(1.728894);animation-timing-function:cubic-bezier(.3333,0.2148,.6667,0.5146)}
+ 24.462%{opacity:1;transform:translate(3.684px,-22.708px) scale(3.064393);animation-timing-function:cubic-bezier(.3333,0.2208,.6667,0.5253)}
+ 26.83%{opacity:1;transform:translate(8.922px,-55px) scale(6)}
+ 26.987%,100%{opacity:0;transform:translate(8.922px,-55px) scale(6)}}
 @keyframes resumeInPortrait{
- 0%,56%{opacity:0;transform:translate(116px,-213.75px) scale(9)}
- 56.2%{opacity:1;transform:translate(116px,-213.75px) scale(9);animation-timing-function:cubic-bezier(.15,.65,.35,1)}
- 70%,100%{opacity:1;transform:translate(0px,0px) scale(1)}}
+ 0%,26.83%{opacity:0;transform:translate(116px,-213.75px) scale(9)}
+ 26.987%{opacity:1;transform:translate(116px,-213.75px) scale(9);animation-timing-function:cubic-bezier(.3333,0.4516,.6667,0.7657)}
+ 29.165%{opacity:1;transform:translate(54.519px,-100.461px) scale(4.759957);animation-timing-function:cubic-bezier(.3333,0.4648,.6667,0.7725)}
+ 31.343%{opacity:1;transform:translate(23.532px,-43.361px) scale(2.622866);animation-timing-function:cubic-bezier(.3333,0.4732,.6667,0.7782)}
+ 33.521%{opacity:1;transform:translate(8.632px,-15.906px) scale(1.595309);animation-timing-function:cubic-bezier(.3333,0.4948,.6667,0.8003)}
+ 35.699%{opacity:1;transform:translate(1.954px,-3.6px) scale(1.134728);animation-timing-function:cubic-bezier(.3333,0.6827,.6667,1.0000)}
+ 37.877%,100%{opacity:1;transform:translate(0px,0px) scale(1)}}
 /* The sharp stand-in for the chip (.swap-chip, PortraitShotLayers.tsx), at the swap's spot (195, 300)
-   and scale 1 from 56% to 56.2%. Its box is the room chip's box (−31.5, −2, 63×29 from its pin point)
+   and scale 1 from 26.83% to 26.987%. Its box is the room chip's box (−31.5, −2, 63×29 from its pin point)
    ×6, placed at (195, 300); that box and these keyframes are derived from each other. Before, it
    follows the room's chip (from ×1/6 about the room's origin); after, the resume's (to ×1/9); the
    real chips' glyphs are hidden meanwhile. */
-.shot-portrait .swap-chip{animation:swapChip linear both,swapChipShown linear both;animation-timeline:--story,--story;animation-range:contain 0% contain 46.3636%}
+.shot-portrait .swap-chip{animation:swapChip linear both,swapChipShown linear both;animation-timeline:--story,--story;animation-range:contain 0% contain 100%}
 @keyframes swapChip{
- 0%,44%{transform:translate(-8.922px,55px) scale(.166667);animation-timing-function:cubic-bezier(.55,0,.85,.35)}
- 56%{transform:translate(0px,0px) scale(1)}
- 56.2%{transform:translate(0px,0px) scale(1);animation-timing-function:cubic-bezier(.15,.65,.35,1)}
- 70%,100%{transform:translate(-116px,208.639px) scale(.111111)}}
-@keyframes swapChipShown{0%,43.99%{visibility:hidden}44%,69.99%{visibility:visible}70%,100%{visibility:hidden}}
+ 0%,17.36%{transform:translate(-8.922px,55px) scale(0.166667);animation-timing-function:cubic-bezier(.3333,0.0000,.6667,0.3122)}
+ 19.728%{transform:translate(-8.635px,53.229px) scale(0.193506);animation-timing-function:cubic-bezier(.3333,0.1950,.6667,0.4949)}
+ 22.095%{transform:translate(-7.621px,46.982px) scale(0.288149);animation-timing-function:cubic-bezier(.3333,0.2148,.6667,0.5146)}
+ 24.462%{transform:translate(-5.238px,32.292px) scale(0.510732);animation-timing-function:cubic-bezier(.3333,0.2208,.6667,0.5253)}
+ 26.83%{transform:translate(0px,0px) scale(1)}
+ 26.987%{transform:translate(0px,0px) scale(1);animation-timing-function:cubic-bezier(.3333,0.4516,.6667,0.7657)}
+ 29.165%{transform:translate(-61.481px,110.58px) scale(0.528884);animation-timing-function:cubic-bezier(.3333,0.4648,.6667,0.7725)}
+ 31.343%{transform:translate(-92.468px,166.315px) scale(0.29143);animation-timing-function:cubic-bezier(.3333,0.4732,.6667,0.7782)}
+ 33.521%{transform:translate(-107.368px,193.113px) scale(0.177257);animation-timing-function:cubic-bezier(.3333,0.4948,.6667,0.8003)}
+ 35.699%{transform:translate(-114.046px,205.125px) scale(0.126081);animation-timing-function:cubic-bezier(.3333,0.6827,.6667,1.0000)}
+ 37.877%,100%{transform:translate(-116px,208.639px) scale(0.111111)}}
+@keyframes swapChipShown{0%,17.356%{visibility:hidden}17.36%,37.869%{visibility:visible}37.877%,100%{visibility:hidden}}
 .shot-portrait .room .cap-chip{animation-name:capChipPortrait}
 @keyframes capChipPortrait{
- 0%,40%{background-color:rgba(255,255,255,0);color:#FFFFFF;box-shadow:0 0 0 0 #FFFFFF}
- 43.99%{color:#0D0F13}
- 44%,50%{background-color:#FFFFFF;color:rgba(13,15,19,0);box-shadow:0 0 0 0 #FFFFFF}
- 56%,100%{background-color:#FFFFFF;color:rgba(13,15,19,0);box-shadow:0 0 0 90px #FFFFFF}}
-.shot-portrait .r-chip{animation-name:rChip,rChipInk}
-@keyframes rChipInk{0%,69.99%{color:rgba(13,15,19,0)}70%,100%{color:#0D0F13}}
+ 0%,15.782%{background-color:rgba(255,255,255,0);color:#FFFFFF;box-shadow:0 0 0 0 #FFFFFF}
+ 17.356%{color:#0D0F13}
+ 17.36%,22.095%{background-color:#FFFFFF;color:rgba(13,15,19,0);box-shadow:0 0 0 0 #FFFFFF}
+ 26.83%,100%{background-color:#FFFFFF;color:rgba(13,15,19,0);box-shadow:0 0 0 90px #FFFFFF}}
+.shot-portrait .r-chip{animation-name:rChipPortrait,rChipInk}
+@keyframes rChipPortrait{0%,34.721%{background-color:rgba(252,231,168,0)}37.877%,100%{background-color:#FCE7A8}}
+@keyframes rChipInk{0%,37.869%{color:rgba(13,15,19,0)}37.877%,100%{color:#0D0F13}}
 /* Coming out of the 30%, the resume around the chip starts white (the room's chip spread) and its
    lines fade in as it zooms out. */
-.shot-portrait .r-veil{animation:rVeilPortrait linear both;animation-timeline:--story;animation-range:contain 0% contain 46.3636%}
-@keyframes rVeilPortrait{0%,56.2%{opacity:1}63%,100%{opacity:0}}
+.shot-portrait .r-veil{animation:rVeilPortrait linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+@keyframes rVeilPortrait{0%,26.987%{opacity:1}32.353%,100%{opacity:0}}
 /* The resume shrinks from where the dive left it (PAPER) into the brief card (BRIEF_CARD, which a
    taller screen moves down by two thirds of its spare height): centred, below the card's header. */
-.shot-portrait .paper{animation-name:paperMovePortrait,paperShadow}
+.shot-portrait .paper{animation-name:paperMovePortrait,paperShadowPortrait}
+@keyframes paperShadowPortrait{0%,34.721%{box-shadow:0 0 0 0 rgba(17,19,24,0)}38.666%,100%{box-shadow:0 1px 2px rgba(17,19,24,.06),0 16px 48px rgba(17,19,24,.10)}}
 @keyframes paperMovePortrait{0%,74%{transform:translate(0px,0px) scale(1);animation-timing-function:cubic-bezier(.65,0,.35,1)}86%,100%{transform:translate(55.5px,calc(166px + var(--spare) * 2 / 3)) scale(.69)}}
 /* The circle grow, as on desktop, in portrait coordinates: the brief zooms about Valeria's avatar
    circle in the brief card's header (41, 323 + two thirds of the spare height; 32px) until the circle
@@ -351,32 +393,52 @@ html[data-canvas=portrait] .stage:has(> .shot-portrait){height:100dvh!important;
 /* The circle and the lane frame move with the same two properties on the same keyframes, translate
    and scale, so they stay one picture at every scroll speed (the frame used to grow by left, top,
    width and height, which can lag a transform mid-scroll, showing two copies). The move to the
-   centre eases out faster than the zoom, so the circle is centred before it outgrows the canvas
-   instead of running off its left edge. The lane frame is the 1100px circle at the canvas centre,
-   scaled to the brief's circle (32 / 1100) and moved onto it; then it settles into LANE_FRAME. */
+   centre is done at 65% of the zoom, so the circle is centred before it outgrows the canvas
+   instead of running off its left edge. The zoom starts and ends softly and looks even in between:
+   it multiplies by the same factor in equal steps of an ease-in-out, scale = 34.375^(3t² − 2t³), and
+   the keyframes are that curve at t = 0, .15, .3, .45, .6, .75, .88 and 1, with its slopes. The
+   lane frame is the 1100px circle at the canvas centre, scaled to the brief's circle (32 / 1100)
+   and moved onto it; then it settles into LANE_FRAME. */
 .shot-portrait .escene{transform-origin:57px calc(339px + var(--spare) * 2 / 3);animation-name:escFadePortrait,escMovePortrait,escZoomPortrait}
-@keyframes escFadePortrait{0%,56.36%{opacity:1}56.55%,100%{opacity:0;visibility:hidden}}
-@keyframes escMovePortrait{0%,48.18%{translate:0px 0px;animation-timing-function:cubic-bezier(.1,.9,.2,1)}56.36%,100%{translate:138px calc(36px - var(--spare) / 6)}}
-@keyframes escZoomPortrait{0%,48.18%{scale:1;animation-timing-function:cubic-bezier(.55,0,.85,.35)}56.36%,100%{scale:34.375}}
+@keyframes escFadePortrait{0%,61.701%{opacity:1}61.943%,100%{opacity:0;visibility:hidden}}
+@keyframes escMovePortrait{0%,51.259%{translate:0px 0px;animation-timing-function:cubic-bezier(.3333,0,.6667,1)}58.047%,100%{translate:138px calc(36px - var(--spare) / 6)}}
+@keyframes escZoomPortrait{
+ 0%,51.259%{scale:1;animation-timing-function:cubic-bezier(.3333,0.0000,.6667,0.3003)}
+ 52.825%{scale:1.239729;animation-timing-function:cubic-bezier(.3333,0.1849,.6667,0.4726)}
+ 54.391%{scale:2.146982;animation-timing-function:cubic-bezier(.3333,0.2033,.6667,0.4978)}
+ 55.958%{scale:4.500774;animation-timing-function:cubic-bezier(.3333,0.2191,.6667,0.5329)}
+ 57.524%{scale:9.896583;animation-timing-function:cubic-bezier(.3333,0.2551,.6667,0.6018)}
+ 59.09%{scale:19.779021;animation-timing-function:cubic-bezier(.3333,0.3381,.6667,0.7125)}
+ 60.448%{scale:29.866634;animation-timing-function:cubic-bezier(.3333,0.5939,.6667,1.0000)}
+ 61.701%,100%{scale:34.375}}
 .shot-portrait .lframe{animation-name:lframePortrait,lframeMovePortrait,lframeZoomPortrait}
-@keyframes lframeMovePortrait{0%,48.18%{translate:-138px calc(-36px + var(--spare) / 6);animation-timing-function:cubic-bezier(.1,.9,.2,1)}56.36%,100%{translate:0px 0px}}
-@keyframes lframeZoomPortrait{0%,48.18%{scale:.0290909;animation-timing-function:cubic-bezier(.55,0,.85,.35)}56.36%,100%{scale:1}}
+@keyframes lframeMovePortrait{0%,51.259%{translate:-138px calc(-36px + var(--spare) / 6);animation-timing-function:cubic-bezier(.3333,0,.6667,1)}58.047%,100%{translate:0px 0px}}
+@keyframes lframeZoomPortrait{
+ 0%,51.259%{scale:0.029091;animation-timing-function:cubic-bezier(.3333,0.0000,.6667,0.3003)}
+ 52.825%{scale:0.036065;animation-timing-function:cubic-bezier(.3333,0.1849,.6667,0.4726)}
+ 54.391%{scale:0.062458;animation-timing-function:cubic-bezier(.3333,0.2033,.6667,0.4978)}
+ 55.958%{scale:0.130932;animation-timing-function:cubic-bezier(.3333,0.2191,.6667,0.5329)}
+ 57.524%{scale:0.287901;animation-timing-function:cubic-bezier(.3333,0.2551,.6667,0.6018)}
+ 59.09%{scale:0.57539;animation-timing-function:cubic-bezier(.3333,0.3381,.6667,0.7125)}
+ 60.448%{scale:0.868848;animation-timing-function:cubic-bezier(.3333,0.5939,.6667,1.0000)}
+ 61.701%,100%{scale:1}}
 @keyframes lframePortrait{
- 0%,56.36%{left:-355px;top:calc(-175px + var(--spare) / 2);width:1100px;height:1100px;border-radius:550px;animation-timing-function:cubic-bezier(.2,.7,.3,1)}
- 59.09%,100%{left:30px;top:calc(20px + var(--spare) / 3);width:330px;height:410px;border-radius:18px}}
+ 0%,61.701%{left:-355px;top:calc(-175px + var(--spare) / 2);width:1100px;height:1100px;border-radius:550px;animation-timing-function:cubic-bezier(.65,0,.35,1)}
+ 65.186%,100%{left:30px;top:calc(20px + var(--spare) / 3);width:330px;height:410px;border-radius:18px}}
 .shot-portrait .world{animation-name:worldCamPortrait}
 /* The world's dark lanes backdrop (worldBg on desktop) as an overlay faded by opacity, so it clears
    in step with the pull-back (see the iOS note below); the light picker behind it is .bg's. */
 .shot-portrait .world::before{content:"";position:absolute;inset:0px;background:#0D0F13;animation-name:worldShadePortrait;animation-timing-function:linear;animation-fill-mode:both;animation-timeline:--story;animation-range:contain 0% contain 100%}
-@keyframes worldShadePortrait{0%,56.36%{opacity:0}56.45%,86.5%{opacity:1}88.5%,100%{opacity:0}}
+@keyframes worldShadePortrait{0%,61.701%{opacity:0}61.816%,88.511%{opacity:1}90.214%,100%{opacity:0}}
 @keyframes worldCamPortrait{0%,86.5%{transform:translate(-485px,calc(-1075px - var(--spare) * 7 / 6)) scale(2.5);animation-timing-function:cubic-bezier(.65,0,.35,1)}98%,100%{transform:translate(0px,0px) scale(1)}}
 /* The camera shows the whole live lane screen, not just the Audit card's thumbnail: the card clips
-   to that screen (LANE_FRAME × CARD_SCALE around the thumbnail) until the pull-back narrows it to
-   the card. The card's title and caption lie inside the screen, under it once it is dark (.lstage,
+   to that screen (LANE_FRAME × CARD_SCALE around the thumbnail), plus the bleed on each side and the
+   height the browser bars free, which the zoomed-up frame also covers, until the pull-back narrows it
+   to the card. The card's title and caption lie inside the screen, under it once it is dark (.lstage,
    56.45%); the rest of the picker shows around it, so it stays hidden until the pull-back. */
 .shot-portrait .c4{animation-name:c4r,c4ShownPortrait,thumbLift,c4ClipPortrait}
 /* Then back to clipping by overflow, so the clip doesn't cut the card's lift shadow (thumbLift). */
-@keyframes c4ClipPortrait{0%,86.5%{overflow:visible;clip-path:inset(calc(-8px - var(--spare) * 2 / 15) -12px calc(-128px - var(--spare) * 4 / 15) -12px round 0px);animation-timing-function:cubic-bezier(.65,0,.35,1)}98%{overflow:visible;clip-path:inset(0px round 14px)}98.01%,100%{overflow:hidden;clip-path:none}}
+@keyframes c4ClipPortrait{0%,86.5%{overflow:visible;clip-path:inset(calc(-8px - var(--spare) * 2 / 15) calc(-12px - var(--bleed) * .4) calc(-208px - var(--spare) * 4 / 15) calc(-12px - var(--bleed) * .4) round 0px);animation-timing-function:cubic-bezier(.65,0,.35,1)}98%{overflow:visible;clip-path:inset(0px round 14px)}98.01%,100%{overflow:hidden;clip-path:none}}
 /* iOS Safari runs scroll-driven transform and opacity animations off the main thread and everything
    else (visibility, colours, clip-path, layout) on it. On a phone the main thread falls behind during
    a touch scroll, so a layer shown or hidden by visibility drifts out of step with the camera. The
@@ -392,38 +454,100 @@ html[data-canvas=portrait] .stage:has(> .shot-portrait){height:100dvh!important;
 .shot-portrait .room-thumb:not(.c4){animation-name:thumbLift}
 @keyframes c4ShownPortrait{0%,48.1%{opacity:0}48.11%,100%{opacity:1}}
 .shot-portrait .lane-col{animation-name:laneColPortrait}
-@keyframes laneColPortrait{0%,58.18%{opacity:0;transform:translateY(12px)}60%,86.5%{opacity:1;transform:translateY(0px)}88%,100%{opacity:0;transform:translateY(0px)}}
+@keyframes laneColPortrait{0%,64.024%{opacity:0;transform:translateY(12px)}65.96%,88.511%{opacity:1;transform:translateY(0px)}89.788%,100%{opacity:0;transform:translateY(0px)}}
 .shot-portrait .lstage{animation-name:none}
 .shot-portrait .lstage::before{content:"";position:absolute;inset:0px;background:#0D0F13;animation-name:lstageShade;animation-timing-function:linear;animation-fill-mode:both;animation-timeline:--story;animation-range:contain 0% contain 100%}
-@keyframes lstageShade{0%,56.36%{opacity:0}56.45%,86.5%{opacity:1}88%,100%{opacity:0}}
+@keyframes lstageShade{0%,61.701%{opacity:0}61.816%,88.511%{opacity:1}89.788%,100%{opacity:0}}
 /* Longhands: the shorthand would reset the scroll fallback's duration and delay (.track *). */
 .shot-portrait .room-card:has(> .c4) > span:not(.c4){animation-name:laneScreenText;animation-timing-function:linear;animation-fill-mode:both;animation-timeline:--story;animation-range:contain 0% contain 100%}
-@keyframes laneScreenText{0%,56.45%{opacity:0}56.46%,100%{opacity:1}}
-.shot-portrait .world > :not(.room-card:has(> .c4)){animation-name:pickerAround;animation-timing-function:linear;animation-fill-mode:both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+@keyframes laneScreenText{0%,61.816%{opacity:0}61.828%,100%{opacity:1}}
+.shot-portrait .world > :not(.room-card:has(> .c4)){animation-name:pickerAround;animation-timing-function:linear;animation-fill-mode:both;animation-timeline:--story;animation-range:var(--after-zoom)}
 @keyframes pickerAround{0%,86.5%{opacity:0}88.5%,100%{opacity:1}}
+/* The cards take taps only once the picker is on screen (where ContinueShot.tsx leaves, too): during
+   the lanes the Audit card is the whole screen, and a tap there stops the story (play-shot.ts).
+   The reduced-motion stills keep their own list, without the lift. */
+@media (prefers-reduced-motion: no-preference){
+ .shot-portrait .room-card{animation-name:pickerInPortrait,cardLift}
+ .shot-portrait .world > .room-card:not(:has(> .c4)){animation-name:pickerAround,pickerInPortrait}
+}
+@keyframes pickerInPortrait{0%,92.46%{pointer-events:none}92.47%,100%{pointer-events:auto}}
 /* The name tags on the other three cards (and their shade) fade in with their cards, as their own
    layers: left in the card's layer, iOS Safari drew them under or over the card's photo and video
    by turns during the pull-back, so they blinked. */
-.shot-portrait .card-tag{animation-name:pickerAround;animation-timing-function:linear;animation-fill-mode:both;animation-timeline:--story;animation-range:contain 0% contain 100%}
-/* The scene background turns white once the chip's white spread covers the canvas (55%), not at the
+.shot-portrait .card-tag{animation-name:pickerAround;animation-timing-function:linear;animation-fill-mode:both;animation-timeline:--story;animation-range:var(--after-zoom)}
+/* The scene background turns white once the chip's white spread covers the canvas (26.04%), not at the
    swap as on desktop: the room fades over it during the swap, and over the changing colour it tinted. */
 .shot-portrait .bg{animation-name:bgPortrait}
-@keyframes bgPortrait{0%,4%{background-color:#F5F4F0}14%{background-color:#0D0F13}54.5%{background-color:#0D0F13}55%{background-color:#FFFFFF}74%{background-color:#FFFFFF}84%,100%{background-color:#F5F4F0}}
+@keyframes bgPortrait{0%,1.578%{background-color:#F5F4F0}5.524%{background-color:#0D0F13}25.646%{background-color:#0D0F13}26.04%{background-color:#FFFFFF}39.455%{background-color:#FFFFFF}43.401%,100%{background-color:#F5F4F0}}
+.shot-portrait .bg-lanes{animation-name:lanesBackdropPortrait}
+@keyframes lanesBackdropPortrait{0%,61.701%{background-color:rgba(13,15,19,0)}61.816%,88.511%{background-color:#0D0F13}90.214%,100%{background-color:#F5F4F0}}
 /* The bars: as the desktop's (letterbox), except that the room's chrome covers the whole portrait
    canvas, so they hold its #0F1217 into the dive, and turn white as the 30% chip's white spread
-   reaches the canvas edges (beat 54.5% → 55%, measured at 390×844). */
+   reaches the canvas edges (25.646% → 26.04%, measured at 390×844). */
 @keyframes letterboxPortrait{
- 0%,1.8545%{background-color:#F5F4F0}
- 6.4909%,8.3455%{background-color:#0D0F13}
- 13.9091%,25.2682%{background-color:#0F1217}
- 25.5%,34.3091%{background-color:#FFFFFF}
- 38.9455%,56.36%{background-color:#F5F4F0}
- 56.45%,86.5%{background-color:#0D0F13}
- 88.5%,100%{background-color:#F5F4F0}}
+ 0%,1.579%{background-color:#F5F4F0}
+ 5.524%,7.102%{background-color:#0D0F13}
+ 11.837%,25.646%{background-color:#0F1217}
+ 26.041%,39.455%{background-color:#FFFFFF}
+ 43.401%,61.701%{background-color:#F5F4F0}
+ 61.816%,88.511%{background-color:#0D0F13}
+ 90.214%,100%{background-color:#F5F4F0}}
 .shot-portrait .room-card:focus-visible::after{width:138px;height:170px;border-radius:19px}
 .shot-portrait .nav-secondary{display:none}
 .shot-portrait .nav-cta{padding:0 12px;font-size:13px}
 .shot-portrait .picker-foot .btn-primary{height:48px;padding:0 20px;font-size:15px;white-space:nowrap}
+
+/* The progress bar (PortraitProgress.tsx): one segment per part of the story. Each fill slides in from
+   the left inside its clipped segment over the part's own range (--from, --to, in % of the track). It
+   comes in once the hero's header has gone and leaves as the camera pulls back to the picker, before
+   the picker's heading passes under it. Two copies, one white
+   and one near-black, trade places by opacity as the scene behind the bar turns light or dark. */
+.shot-progress{animation:progressShown linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+@keyframes progressShown{0%,4.383%{opacity:0}5.532%,88.937%{opacity:1}91.32%,100%{opacity:0}}
+.progress-row{position:absolute;inset:0px;display:flex;gap:calc(4px / var(--scale));animation:progressWhite linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.progress-row.is-black{animation-name:progressBlack}
+@keyframes progressWhite{0%,25.85%{opacity:1}25.976%,64.417%{opacity:0}64.543%,88.937%{opacity:1}90.043%,100%{opacity:0}}
+@keyframes progressBlack{0%,25.85%{opacity:0}25.976%,64.417%{opacity:1}64.543%,88.937%{opacity:0}90.043%,100%{opacity:1}}
+.progress-segment{flex:1;position:relative;overflow:hidden;border-radius:99px;background:rgba(255,255,255,.28)}
+.progress-fill{position:absolute;inset:0px;border-radius:99px;background:#FFFFFF;animation:progressFill linear both;animation-timeline:--story;animation-range:contain calc(var(--from) * 1%) contain calc(var(--to) * 1%)}
+.is-black .progress-segment{background:rgba(17,19,24,.2)}
+.is-black .progress-fill{background:#111318}
+@keyframes progressFill{from{transform:translateX(-101%)}to{transform:translateX(0%)}}
+
+/* "Continue" (ContinueShot.tsx) and the fade it sits on, sized in screen pixels. The fade is the scene's
+   background: solid from the bottom edge to 12px above the button, then clearing by 130px, or lower on
+   a short screen, just under the lane's question (QUESTION_BOX in PortraitLaneScreen.tsx ends 174px
+   above the foot of the canvas, plus a third of the spare height). It takes the touches, so nothing
+   under it can be tapped, and the page still scrolls from it.
+   Its colour (--scene) is chosen as it appears (lib/scene-background.ts), and nothing here animates
+   but the opacity of the whole. */
+.continue-place{outline:none}
+.shot-continue{position:absolute;inset:0px;z-index:1;pointer-events:none;transition:opacity .2s ease-in-out}
+.shot-continue[inert]{opacity:0}
+.continue-fade{
+ --solid:calc((64px + env(safe-area-inset-bottom)) / var(--scale));
+ position:absolute;left:calc(-1 * var(--bleed) - 1px);right:calc(-1 * var(--bleed) - 1px);bottom:-1px;
+ height:min((130px + env(safe-area-inset-bottom)) / var(--scale),166px + var(--spare) / 3);
+ pointer-events:auto;
+ background:linear-gradient(to top,rgb(var(--scene)) var(--solid),rgb(var(--scene) / .74) calc(var(--solid) + (100% - var(--solid)) * .3),rgb(var(--scene) / .26) calc(var(--solid) + (100% - var(--solid)) * .7),rgb(var(--scene) / 0)) no-repeat}
+.shot-continue[inert] .continue-fade{pointer-events:none}
+/* The button is 44px tall to a finger and 36px to the eye. */
+.continue-button{position:absolute;left:50%;bottom:calc((12px + env(safe-area-inset-bottom)) / var(--scale));height:calc(44px / var(--scale));padding:calc(4px / var(--scale)) 0;transform:translateX(-50%);border:0px;background:none;font:600 calc(14px / var(--scale))/1 var(--font-inter),system-ui,sans-serif;white-space:nowrap;cursor:pointer;pointer-events:auto}
+.shot-continue[inert] .continue-button{pointer-events:none}
+.continue-button:focus-visible{outline:none}
+.continue-button.is-white{--face:#FFFFFF;--label:#111318}
+.continue-button.is-black{--face:#111318;--label:#FFFFFF}
+.continue-face{box-sizing:border-box;height:100%;padding:0 calc(17px / var(--scale)) 0 calc(14px / var(--scale));display:flex;align-items:center;gap:calc(7px / var(--scale));border-radius:99px;background:var(--face);color:var(--label)}
+.continue-face svg{width:calc(13px / var(--scale));height:calc(13px / var(--scale))}
+.continue-face path{fill:var(--label);stroke:var(--label)}
+.continue-button:focus-visible .continue-face{outline:calc(2px / var(--scale)) solid var(--face);outline-offset:calc(3px / var(--scale))}
+
+/* "Scroll for more" (ScrollCue.tsx): in a second after the story has settled on the picker, then its
+   arrow dips twice; out at once. More specific than the scroll fallback's .track *, which would pause it. */
+.scroll-cue{opacity:0;transition:opacity .2s ease-in-out}
+.scroll-cue.is-shown{opacity:1;transition:opacity .4s ease-in-out 1s}
+.scroll-cue.is-shown svg{animation:scrollCueNudge 1.1s ease-in-out 1.5s 2}
+@keyframes scrollCueNudge{50%{transform:translateY(4px)}}
 
 /* The zoom overlays are off unless layout.tsx's gate allowed them (wide viewport, enough memory).
    display:none also keeps their animations from being created, so the Firefox fallback skips them. */
@@ -463,7 +587,7 @@ html[data-canvas=portrait] .stage:has(> .shot-portrait){height:100dvh!important;
    from the scroll position by ScrollFallback.tsx. */
 @supports not (animation-timeline: view()){
  /* The rules more specific than .track * whose animation shorthand would reset these are named too. */
- .track *,.track :is(.lane-photo,.room-thumb:not(.c4),.e-cta a),.track .lane-photo::after,.track .lstage::before,.track .world::before,.rv{animation-duration:1s;animation-play-state:paused}
+ .track *,.track :is(.lane-photo,.room-thumb:not(.c4),.e-cta a,.r-veil,.swap-chip),.track .lane-photo::after,.track .lstage::before,.track .world::before,.rv{animation-duration:1s;animation-play-state:paused}
  /* Seeked, Firefox resolves lnShown1's implicit 0% as hidden, hiding the first lane's photo. */
  @keyframes lnShown1{0%,66.81%{visibility:visible}66.82%,100%{visibility:hidden}}
 }
@@ -478,4 +602,16 @@ html[data-canvas=portrait] .stage:has(> .shot-portrait){height:100dvh!important;
 .resume{
  .rm-frame &{animation-duration:.463636s,1s}
  @supports not (animation-timeline: view()){.track &{animation-duration:.463636s,1s}}
+}
+/* The portrait canvas's ranges (--before-dive to --after-zoom), as durations and delays. */
+@supports not (animation-timeline: view()){
+ .track .shot-portrait :is(.hero-left,.frame,.hero-cap,.room-cap,.rec,.chrome,.t3,.n1,.n2,.reveal,.cite){animation-duration:0.394552s}
+ .track .shot-portrait :is(.bg,.room,.cap-chip,.resume,.r-chip,.r-veil,.swap-chip){animation-duration:1s}
+ .track .shot-portrait :is(.brief-card,.e-left,.e-cta){animation-duration:0.394552s;animation-delay:0.102583s}
+ .track .shot-portrait .paper{animation-duration:0.394552s,1s;animation-delay:0.102583s,0s}
+ .track .shot-portrait :is(.lanes,.e-cta a){animation-duration:0.850995s;animation-delay:0.102583s}
+ .track .shot-portrait :is(.ln1,.ln2,.ln3,.ln4,.ftag,.world,.card-tag,.room-thumb:not(.c4)),.track .shot-portrait .room-thumb .lane-photo::after,.track .shot-portrait .world > :not(.room-card:has(> .c4)){animation-duration:0.850995s;animation-delay:0.149005s}
+ .track .shot-portrait .room-card:has(> .c4){animation-duration:0.850995s;animation-delay:0.149005s}
+ .track .shot-portrait .c4{animation-duration:0.850995s;animation-delay:0.149005s,0.102583s,0.149005s,0.149005s}
+ .track .shot-portrait .progress-fill{animation-duration:calc((var(--to) - var(--from)) * .01s);animation-delay:calc(var(--from) * .01s)}
 }
