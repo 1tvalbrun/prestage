@@ -29,6 +29,9 @@ const AT_STOP = 0.002; // this close to a stop counts as there
 const AT_LANE = 0.0002; // the same for a lane's ends (a scroll position is rounded to a pixel)
 const MIN_TRAVEL_MS = 400;
 
+/** The window scroll that puts the track at a progress. */
+const scrollTopOf = (track: HTMLElement) => (at: number) => track.getBoundingClientRect().top + window.scrollY + at * (track.offsetHeight - window.innerHeight);
+
 /** The stops still ahead of `from`. From within a lane's hold, the first is the rest of that hold;
  *  otherwise the trip to the first takes its share of that stop's time. */
 function stopsAfter(from: number): Stop[] {
@@ -44,6 +47,21 @@ function stopsAfter(from: number): Stop[] {
   const start = before ? (before.until ?? before.at) : 0;
   return [{ ...first, travelMs: Math.max(MIN_TRAVEL_MS, (travelMs * (at - from)) / (at - start)) }, ...rest];
 }
+
+/** From within the crossfade between two lanes, where the nearer one is at rest; elsewhere null. */
+export function laneBesideCrossfade(progress: number) {
+  const next = STOPS.findIndex(({ at }) => at > progress);
+  const from = STOPS[next - 1]?.until;
+  const to = STOPS[next];
+  if (!from || !to.until || progress <= from) return null; // at rest, or in a zoom or the pull-back
+  return progress - from < to.at - progress ? from - AT_LANE : to.at + AT_LANE;
+}
+
+export const SETTLE_MS = 300;
+
+/** Eases to there. Resolves false if any input, or `signal`, stopped it. */
+export const settleOn = (track: HTMLElement, at: number, signal: AbortSignal) =>
+  playStops(trackProgress(track), [{ at, travelMs: SETTLE_MS, holdMs: 0 }], { topOf: scrollTopOf(track), signal });
 
 /** The last play: stopped before the picker ("Continue" is offered), or played to its end there. */
 type PlayState = "none" | "stopped" | "finished";
@@ -95,10 +113,9 @@ export async function playShot() {
     if (event.key === "Tab") event.preventDefault();
   };
   window.addEventListener("keydown", onKeyDown);
-  const topOf = (at: number) => track.getBoundingClientRect().top + window.scrollY + at * (track.offsetHeight - window.innerHeight);
   const from = trackProgress(track);
   const stops = stopsAfter(from);
-  const arrived = stops.length === 0 || (await playStops(from, stops, { topOf, signal: leaving.signal }));
+  const arrived = stops.length === 0 || (await playStops(from, stops, { topOf: scrollTopOf(track), signal: leaving.signal }));
   window.removeEventListener("popstate", stop);
   window.removeEventListener("keydown", onKeyDown);
   if (!arrived) {
