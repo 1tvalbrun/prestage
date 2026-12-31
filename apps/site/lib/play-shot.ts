@@ -1,6 +1,5 @@
-// The shot playing itself on the portrait canvas ("See how it works", PlayShot.tsx), and whether a play
-// was stopped on the way, which is when "Continue" is offered (ContinueShot.tsx). Read with
-// useSyncExternalStore.
+// The shot playing itself on the portrait canvas ("See how it works", PlayShot.tsx), and how the last play
+// ended: ContinueShot.tsx and ScrollCue.tsx read it with useSyncExternalStore.
 import { playStops, type Stop } from "@/lib/glide";
 import { toPortraitTrack, trackProgress } from "@/lib/track-progress";
 
@@ -46,7 +45,9 @@ function stopsAfter(from: number): Stop[] {
   return [{ ...first, travelMs: Math.max(MIN_TRAVEL_MS, (travelMs * (at - from)) / (at - start)) }, ...rest];
 }
 
-let stopped = false;
+/** The last play: stopped before the picker ("Continue" is offered), or played to its end there. */
+type PlayState = "none" | "stopped" | "finished";
+let playState: PlayState = "none";
 const listeners = new Set<() => void>();
 
 export function subscribePlay(listener: () => void) {
@@ -56,17 +57,16 @@ export function subscribePlay(listener: () => void) {
   };
 }
 
-/** A play was started and then stopped before the picker. */
-export const isPlayStopped = () => stopped;
+export const getPlayState = () => playState;
 
-function setStopped(next: boolean) {
-  if (stopped === next) return;
-  stopped = next;
+function setPlayState(next: PlayState) {
+  if (playState === next) return;
+  playState = next;
   listeners.forEach((listener) => listener());
 }
 
-/** The visitor got to the picker, or left the page: nothing to continue. */
-export const forgetPlay = () => setStopped(false);
+/** The visitor scrolled to the picker or on from it, or left the page. */
+export const forgetPlay = () => setPlayState("none");
 
 /** The tap that stops the story does only that: its click must not also pick the room card under it.
  *  Links and other buttons keep theirs. Over at the next input, or if the tap turns into a scroll. */
@@ -85,7 +85,7 @@ function ignoreCardClick() {
 export async function playShot() {
   const track = document.querySelector<HTMLElement>(".track");
   if (!track) return;
-  setStopped(false);
+  setPlayState("none");
   // Back and forward scroll the page themselves (SectionNavigation.tsx) or leave it.
   const leaving = new AbortController();
   const stop = () => leaving.abort();
@@ -103,8 +103,9 @@ export async function playShot() {
   window.removeEventListener("keydown", onKeyDown);
   if (!arrived) {
     ignoreCardClick();
-    return setStopped(true);
+    return setPlayState("stopped");
   }
+  setPlayState("finished");
   // The button is long gone, so keyboard and screen reader users carry on from the picker.
   const heading = track.querySelector<HTMLElement>(".shot-portrait .world h2");
   if (!heading) return;

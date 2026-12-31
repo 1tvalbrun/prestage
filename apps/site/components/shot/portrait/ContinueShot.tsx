@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
-import { forgetPlay, isPlayStopped, playShot, subscribePlay } from "@/lib/play-shot";
+import { forgetPlay, getPlayState, playShot, subscribePlay } from "@/lib/play-shot";
 import { isLight, sceneBackground, type Rgb } from "@/lib/scene-background";
 import { storyProgress } from "@/lib/track-progress";
 import { PlayIcon } from "./PlayIcon";
@@ -19,7 +19,7 @@ const TOUCHES = ["touchstart", "touchend", "touchcancel"] as const;
  *  shot.css), over whatever is there. The page is still while it shows, so that colour, and whether the
  *  button is light or dark, is chosen once as it appears. */
 export function ContinueShot() {
-  const stopped = useSyncExternalStore(subscribePlay, isPlayStopped, () => false);
+  const stopped = useSyncExternalStore(subscribePlay, getPlayState, () => "none") === "stopped";
   const [idle, setIdle] = useState(false);
   const [background, setBackground] = useState<Rgb>([255, 255, 255]); // kept while it fades out
   const shown = stopped && idle;
