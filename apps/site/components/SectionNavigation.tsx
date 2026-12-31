@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { glideTo, type Veil } from "@/lib/glide";
+import { toPortraitTrack } from "@/lib/track-progress";
 
 /**
  * In-page section links (#how, #trust, from the nav, the hero, the brief and the footer) glide to
@@ -23,7 +24,7 @@ export function SectionNavigation() {
       if (!track || !track.offsetHeight) return undefined;
       const top = track.getBoundingClientRect().top + window.scrollY;
       const length = track.offsetHeight - window.innerHeight;
-      return { from: top + 0.0139 * length, to: top + length };
+      return { from: top + (track.querySelector(".shot-portrait") ? toPortraitTrack(0.0139) : 0.0139) * length, to: top + length };
     };
     const sectionFor = (hash: string) => (hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null);
     const topOf = (section: HTMLElement) => section.getBoundingClientRect().top + window.scrollY - parseFloat(getComputedStyle(section).scrollMarginTop);

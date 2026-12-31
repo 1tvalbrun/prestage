@@ -1,6 +1,7 @@
 import { PortraitCircle } from "@/components/Portrait";
 import { INTERVIEW } from "@/lib/lanes";
 import { CTA } from "@/lib/links";
+import { toPortraitTrack } from "@/lib/track-progress";
 import { BRIEF_CARD, PAPER, rectStyle, withSpare } from "./geometry";
 
 const BUTTON = { height: "44px", padding: "0 14px", fontSize: "14px", borderRadius: "10px" } as const;
@@ -33,7 +34,7 @@ export function PortraitBrief({ inert }: { inert: boolean }) {
         </div>
       </div>
 
-      <div className="e-left" data-shot-at="0.47" style={{ opacity: "0", position: "absolute", left: "20px", top: withSpare(26, 1 / 3), width: "350px", display: "flex", flexDirection: "column", gap: "12px" }}>
+      <div className="e-left" data-shot-at={toPortraitTrack(0.4693)} style={{ opacity: "0", position: "absolute", left: "20px", top: withSpare(26, 1 / 3), width: "350px", display: "flex", flexDirection: "column", gap: "12px" }}>
         <div className="mono" style={{ fontSize: "10px", color: "#6B7079" }}>Before the first question</div>
         <h2 className="serif" style={{ margin: "0", fontSize: "30px", lineHeight: "1.08", fontWeight: "400", letterSpacing: "-0.015em", textWrap: "balance", color: "#111318" }}>Your counterpart only asks what your materials can back up.</h2>
         <p style={{ margin: "0", fontSize: "15px", lineHeight: "1.5", color: "#4E545E" }}>Upload your resume and the job description. It reads everything before the first question, and every question traces back to a line you gave it.</p>

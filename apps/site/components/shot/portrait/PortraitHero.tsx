@@ -3,6 +3,7 @@ import { NavItems } from "@/components/NavItems";
 import { Wordmark } from "@/components/Wordmark";
 import { CTA } from "@/lib/links";
 import { HERO_FRAME, withSpare } from "./geometry";
+import { PlayShot } from "./PlayShot";
 
 // Two buttons sharing the row under the hero frame.
 const BUTTON = { flex: "1", justifyContent: "center", height: "48px", padding: "0 12px", fontSize: "15px" } as const;
@@ -30,7 +31,7 @@ export function PortraitHero({ inert }: { inert: boolean }) {
 
       <div style={{ position: "absolute", left: "20px", top: withSpare(HERO_FRAME.top + HERO_FRAME.height + 16, 1), width: "350px", display: "flex", gap: "10px", pointerEvents: "auto" }}>
         <a href={CTA.url()} className="btn-primary" style={BUTTON}>{CTA.label}</a>
-        <a href="#how" className="btn-ghost" style={BUTTON}><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.5v10.5M2.5 7.5 7 12l4.5-4.5" fill="none" stroke="#111318" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"></path></svg>See how it works</a>
+        <PlayShot style={BUTTON} />
       </div>
     </div>
   );

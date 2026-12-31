@@ -12,9 +12,9 @@ export function PortraitRoom({ inert }: { inert: boolean }) {
   return (
     <div className="room" inert={inert} style={{ position: "absolute", inset: "0px" }}>
       <div className="chrome" inert style={{ position: "absolute", inset: "0 calc(-1 * var(--bleed))", opacity: "0", transformOrigin: `50% ${withSpare(CANVAS.height / 2, 1 / 2)}`, background: "#0F1217" }}>
-        <div style={{ position: "absolute", left: "0px", right: "0px", top: "0px", height: "52px", boxSizing: "border-box", padding: "0 calc(16px + var(--bleed))", display: "flex", alignItems: "center", justifyContent: "space-between", borderBottom: "1px solid #1E232B" }}>
+        <div style={{ position: "absolute", left: "0px", right: "0px", top: "0px", height: "52px", boxSizing: "border-box", padding: "14px calc(16px + var(--bleed)) 0", display: "flex", alignItems: "center", justifyContent: "space-between", borderBottom: "1px solid #1E232B" }}>
           <Wordmark variant="dark" height={19} />
-          <span style={{ height: "32px", padding: "0 12px", border: "1px solid #2A303A", borderRadius: "8px", display: "flex", alignItems: "center", color: "#D7DBE1", fontSize: "12px" }}>Leave room</span>
+          <span style={{ height: "28px", boxSizing: "border-box", padding: "0 12px", border: "1px solid #2A303A", borderRadius: "8px", display: "flex", alignItems: "center", color: "#D7DBE1", fontSize: "12px" }}>Leave room</span>
         </div>
         <div className="mono" style={{ position: "absolute", left: "calc(16px + var(--bleed))", top: "62px", fontSize: "10px", color: "#8A919C" }}>Session 1 · <span style={{ color: "#D7DBE1" }}>Product Analyst · Kestrel Apps</span></div>
 
