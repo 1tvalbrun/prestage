@@ -1,9 +1,10 @@
+import { ContinueShot } from "../ContinueShot";
+import { KeepScrolling } from "../KeepScrolling";
 import type { InteractiveLayer } from "../ShotLayers";
-import { ContinueShot } from "./ContinueShot";
+import { ShotProgress } from "../ShotProgress";
 import { PortraitBrief } from "./PortraitBrief";
 import { PortraitHero } from "./PortraitHero";
 import { PortraitLanes } from "./PortraitLanes";
-import { PortraitProgress } from "./PortraitProgress";
 import { PortraitRoom } from "./PortraitRoom";
 
 /** Every layer of the portrait canvas: the same beats as the desktop's ShotLayers, stacked for portrait screens. */
@@ -22,7 +23,8 @@ export function PortraitShotLayers({ interactive }: { interactive: InteractiveLa
           zooms out, so both sides of the swap show this one element (.swap-chip in shot.css). */}
       <div className="swap-chip" aria-hidden="true" style={{ position: "absolute", left: "6px", top: "288px", width: "378px", height: "174px", visibility: "hidden", transformOrigin: "189px 12px", fontSize: "126px", lineHeight: "174px", fontWeight: "600", textAlign: "center", color: "#0D0F13", fontKerning: "none", fontFeatureSettings: "'kern' 0, 'calt' 0" }}>30%</div>
       <PortraitLanes inert={inert("picker")} />
-      <PortraitProgress />
+      <KeepScrolling />
+      <ShotProgress portrait />
     </>
   );
 }

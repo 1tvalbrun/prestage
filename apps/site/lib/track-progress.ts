@@ -15,6 +15,8 @@ const STRETCHES = [
 // The portrait track, in units of the desktop's.
 const LENGTH = STRETCHES.reduce((length, { from, to, by }) => length + (to - from) * (by - 1), 1);
 
+export const isPortrait = (track: HTMLElement) => track.querySelector(".shot-portrait") !== null;
+
 /** Where a moment of the story is on the portrait track (0 to 1). */
 export function toPortraitTrack(story: number) {
   return STRETCHES.reduce((at, { from, to, by }) => at + (Math.min(Math.max(story, from), to) - from) * (by - 1), story) / LENGTH;
@@ -29,8 +31,9 @@ function fromPortraitTrack(progress: number) {
   return story;
 }
 
+/** Where a moment of the story is on a canvas's track, and back. */
+export const toTrack = (story: number, portrait: boolean) => (portrait ? toPortraitTrack(story) : story);
+export const fromTrack = (progress: number, portrait: boolean) => (portrait ? fromPortraitTrack(progress) : progress);
+
 /** The shot's progress in the desktop's percentages, whichever canvas is showing. */
-export function storyProgress(track: HTMLElement) {
-  const progress = trackProgress(track);
-  return track.querySelector(".shot-portrait") ? fromPortraitTrack(progress) : progress;
-}
+export const storyProgress = (track: HTMLElement) => fromTrack(trackProgress(track), isPortrait(track));

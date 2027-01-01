@@ -2,8 +2,10 @@ import Link from "next/link";
 import { Wordmark } from "@/components/Wordmark";
 import { NavItems } from "@/components/NavItems";
 import { CTA } from "@/lib/links";
+import { PlayShot } from "./PlayShot";
 
-export function HeroLeft({ inert }: { inert: boolean }) {
+/** `live`: in the scrolling shot, where the story can play; a still frame links to the section instead. */
+export function HeroLeft({ inert, live }: { inert: boolean; live: boolean }) {
   return (
     <div className="hero-left" inert={inert} data-shot-at="0" style={{ position: "absolute", inset: "0px", pointerEvents: "none" }}>
      <nav style={{ position: "absolute", left: "96px", right: "84px", top: "28px", height: "48px", display: "flex", alignItems: "center", justifyContent: "space-between", pointerEvents: "auto" }}>
@@ -27,7 +29,7 @@ export function HeroLeft({ inert }: { inert: boolean }) {
       <p style={{ margin: "0", width: "520px", fontSize: "20px", lineHeight: "1.5", color: "#4E545E" }}>Rehearse your next interview, pitch, sales call or audit with a live AI counterpart who has read your materials. Then get an honest debrief of what held and what didn&apos;t.</p>
       <div style={{ display: "flex", gap: "12px" }}>
        <a href={CTA.url()} className="btn-primary">{CTA.label}</a>
-       <a href="#how" className="btn-ghost"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.5v10.5M2.5 7.5 7 12l4.5-4.5" fill="none" stroke="#111318" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"></path></svg>See how it works</a>
+       {live ? <PlayShot /> : <a href="#how" className="btn-ghost"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.5v10.5M2.5 7.5 7 12l4.5-4.5" fill="none" stroke="#111318" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"></path></svg>See how it works</a>}
       </div>
       <div className="mono" style={{ fontSize: "11px", color: "#6B7079", display: "flex", alignItems: "center", gap: "10px" }}><span style={{ width: "18px", height: "1px", background: "#B9B6AE" }}></span>Every question traces back to your materials</div>
      </div>

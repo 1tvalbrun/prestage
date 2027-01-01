@@ -130,12 +130,18 @@
 
 /* The fixed 1440×900 canvas, scaled to fit and centred in its container (the sticky stage,
    or a still frame). The scale is pure CSS, so it is right from the first paint: a/b as a plain
-   number, written as length division where the browser supports it. Browsers without it drop
-   that declaration and use tan(atan2(a, b)) above it, which is the same number. WebKit (Safari
+   number, written as length division where the browser supports it. Browsers without it use
+   tan(atan2(a, b)), which is the same number. WebKit (Safari
    and every iOS browser) must get the division: it takes atan2's degrees for radians when an
-   argument is a relative length (cqw, vw, em), which mirrored the canvas at -8.3x. Clipped so
-   nothing outside the frame (the zoomed world, the scaled resume) shows in the letterbox. */
-.shot-canvas{position:absolute;left:50%;top:50%;width:1440px;height:900px;margin:-450px 0 0 -720px;overflow:clip;transform:scale(min(tan(atan2(100cqw,1440px)),tan(atan2(100cqh,900px))));transform:scale(min(100cqw / 1440px,100cqh / 900px))}
+   argument is a relative length (cqw, vw, em), which mirrored the canvas at -8.3x. The scene is
+   clipped (.shot-clip) so nothing outside the frame (the zoomed world, the scaled resume) shows in the
+   letterbox. */
+.shot-canvas{position:absolute;left:50%;top:50%;width:1440px;height:900px;margin:-450px 0 0 -720px;transform:scale(var(--scale));
+ --scale:min(tan(atan2(100cqw,1440px)),tan(atan2(100cqh,900px)));
+ /* The letterbox on each side of the canvas, and above and below it. */
+ --bleed:calc((100cqw / var(--scale) - 1440px) / 2);--drop:calc((100cqh / var(--scale) - 900px) / 2)}
+@supports (width:calc(100cqw / 1440px * 1px)){.shot-canvas{--scale:min(100cqw / 1440px,100cqh / 900px)}}
+.shot-clip{position:absolute;inset:0px;overflow:clip}
 
 /* Behind the lanes, .bg would stay light (its keyframes end at the brief card). It is never seen
    there except through the canvas clip's anti-aliased edge pixel, where it drew a light 1px line
@@ -171,8 +177,8 @@
    to their selection's value as the camera pulls back onto the page (86.5% → 98%). So during the
    lanes, when the Audit card *is* the screen, no card is dimmed or lifted. (A scroll-driven
    inherited custom property did this before, and grew WebKit's memory on every pass.) Cards take
-   clicks only once the lanes are on screen (48.18%): before that the Audit card, at 4×, would cover
-   the hero. */
+   clicks only once the picker is on screen (where ContinueShot.tsx leaves, too): before that the Audit
+   card, at 4×, covers the hero or is the whole screen, where a click stops the story (play-shot.ts). */
 @property --card-dim{syntax:'<number>';inherits:true;initial-value:0}
 @property --card-lift{syntax:'<number>';inherits:true;initial-value:0}
 .room-card{
@@ -182,7 +188,7 @@
  animation:pickerIn linear both,cardLift linear both;animation-timeline:--story,--story;animation-range:contain 0% contain 100%}
 .room-card[aria-pressed=true]{--card-dim:0;--card-lift:1}
 .room-card:hover{--card-dim:0}
-@keyframes pickerIn{0%,48.1%{pointer-events:none}48.18%,100%{pointer-events:auto}}
+@keyframes pickerIn{0%,92.46%{pointer-events:none}92.47%,100%{pointer-events:auto}}
 /* A margin, not a transform: an animated transform composites the Audit card, which is the whole lanes
    screen, and Chrome then drops its subpixel text. The card keeps a still transform (.room-card): without
    one Chrome antialiases the picker's text differently. */
@@ -278,13 +284,19 @@ html[data-canvas=portrait] .stage:has(> .shot-portrait){height:100dvh!important;
  --scale:min(tan(atan2(100cqw,390px)),tan(atan2(100svh,750px)));
  --spare:calc(100svh / var(--scale) - 750px);
  --bleed:calc((100cqw / var(--scale) - 390px) / 2);
+ --drop:0px;
+ /* The picker's share of it: what is left below the picker's foot (84px: PortraitLanes.tsx) once "Keep
+    scrolling" has its 44px, 12px under it and 8px above. In fives, so a gap's fifth is whole pixels: the
+    Audit card fills the screen at 2.5× from its place here, where a fraction would show. */
+ --picker-spare:calc(var(--spare) + 84px - 64px / var(--scale));
  /* The hero's share of it: Valeria's frame grows first (at 4:5, up to the column's 350px width:
     HERO_FRAME plus 72.5px of height), then the rest goes a third into each of its gaps. */
  --grow:min(var(--spare),72.5px);
  --gap:calc((var(--spare) - var(--grow)) / 3);
- top:0px;width:390px;height:calc(100cqh / var(--scale));margin:0 0 0 -195px;overflow:visible;transform-origin:195px 0px;transform:scale(var(--scale))}
+ top:0px;width:390px;height:calc(100cqh / var(--scale));margin:0 0 0 -195px;transform-origin:195px 0px;transform:scale(var(--scale))}
 /* WebKit must get the division (see .shot-canvas). */
 @supports (width:calc(100cqw / 390px * 1px)){.shot-canvas.shot-portrait{--scale:min(100cqw / 390px,100svh / 750px)}}
+@supports (width:round(down,1px,5px)){.shot-canvas.shot-portrait{--picker-spare:round(down,var(--spare) + 84px - 64px / var(--scale),5px)}}
 
 /* The portrait track is the desktop's with two beats given more scroll: the dive through the 30% to the
    resume, twice as much (desktop 20.4% → 32.45%; portrait 17.36% → 37.877%), and the zoom into
@@ -430,7 +442,7 @@ html[data-canvas=portrait] .track:has(.shot-portrait){height:13860px!important}
    in step with the pull-back (see the iOS note below); the light picker behind it is .bg's. */
 .shot-portrait .world::before{content:"";position:absolute;inset:0px;background:#0D0F13;animation-name:worldShadePortrait;animation-timing-function:linear;animation-fill-mode:both;animation-timeline:--story;animation-range:contain 0% contain 100%}
 @keyframes worldShadePortrait{0%,61.701%{opacity:0}61.816%,88.511%{opacity:1}90.214%,100%{opacity:0}}
-@keyframes worldCamPortrait{0%,86.5%{transform:translate(-485px,calc(-1075px - var(--spare) * 7 / 6)) scale(2.5);animation-timing-function:cubic-bezier(.65,0,.35,1)}98%,100%{transform:translate(0px,0px) scale(1)}}
+@keyframes worldCamPortrait{0%,86.5%{transform:translate(-485px,calc(-975px + var(--spare) / 3 - var(--picker-spare) * 3 / 2)) scale(2.5);animation-timing-function:cubic-bezier(.65,0,.35,1)}98%,100%{transform:translate(0px,0px) scale(1)}}
 /* The camera shows the whole live lane screen, not just the Audit card's thumbnail: the card clips
    to that screen (LANE_FRAME × CARD_SCALE around the thumbnail), plus the bleed on each side and the
    height the browser bars free, which the zoomed-up frame also covers, until the pull-back narrows it
@@ -463,14 +475,10 @@ html[data-canvas=portrait] .track:has(.shot-portrait){height:13860px!important}
 @keyframes laneScreenText{0%,61.816%{opacity:0}61.828%,100%{opacity:1}}
 .shot-portrait .world > :not(.room-card:has(> .c4)){animation-name:pickerAround;animation-timing-function:linear;animation-fill-mode:both;animation-timeline:--story;animation-range:var(--after-zoom)}
 @keyframes pickerAround{0%,86.5%{opacity:0}88.5%,100%{opacity:1}}
-/* The cards take taps only once the picker is on screen (where ContinueShot.tsx leaves, too): during
-   the lanes the Audit card is the whole screen, and a tap there stops the story (play-shot.ts).
-   The reduced-motion stills keep their own list, without the lift. */
+/* The reduced-motion stills keep their own list, without this. */
 @media (prefers-reduced-motion: no-preference){
- .shot-portrait .room-card{animation-name:pickerInPortrait,cardLift}
- .shot-portrait .world > .room-card:not(:has(> .c4)){animation-name:pickerAround,pickerInPortrait}
+ .shot-portrait .world > .room-card:not(:has(> .c4)){animation-name:pickerAround,pickerIn}
 }
-@keyframes pickerInPortrait{0%,92.46%{pointer-events:none}92.47%,100%{pointer-events:auto}}
 /* The name tags on the other three cards (and their shade) fade in with their cards, as their own
    layers: left in the card's layer, iOS Safari drew them under or over the card's photo and video
    by turns during the pull-back, so they blinked. */
@@ -497,17 +505,25 @@ html[data-canvas=portrait] .track:has(.shot-portrait){height:13860px!important}
 .shot-portrait .nav-cta{padding:0 12px;font-size:13px}
 .shot-portrait .picker-foot .btn-primary{height:48px;padding:0 20px;font-size:15px;white-space:nowrap}
 
-/* The progress bar (PortraitProgress.tsx): one segment per part of the story. Each fill slides in from
+/* The progress bar (ShotProgress.tsx): one segment per part of the story. Each fill slides in from
    the left inside its clipped segment over the part's own range (--from, --to, in % of the track). It
    comes in once the hero's header has gone and leaves as the camera pulls back to the picker, before
    the picker's heading passes under it. Two copies, one white
-   and one near-black, trade places by opacity as the scene behind the bar turns light or dark. */
-.shot-progress{animation:progressShown linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
-@keyframes progressShown{0%,4.383%{opacity:0}5.532%,88.937%{opacity:1}91.32%,100%{opacity:0}}
-.progress-row{position:absolute;inset:0px;display:flex;gap:calc(4px / var(--scale));animation:progressWhite linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+   and one near-black, trade places by opacity as the scene behind the bar turns light or dark.
+   On the desktop canvas it lines up with the lanes' side margins, above the text in the room's top bar.
+   Inside the canvas, not the letterbox, which turns light later in the dive than the scene does. */
+.shot-progress{--bar:max(3px,3px / var(--scale));--bar-gap:max(6px,6px / var(--scale));position:absolute;left:96px;right:96px;top:4px;height:var(--bar);opacity:0;pointer-events:none;animation:progressShown linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
+.shot-portrait .shot-progress{--bar:calc(3px / var(--scale));--bar-gap:calc(4px / var(--scale));left:20px;right:auto;width:350px;top:calc(8px / var(--scale));animation-name:progressShownPortrait}
+@keyframes progressShown{0%,6.5%{opacity:0}7.5%,87%{opacity:1}89.8%,100%{opacity:0}}
+@keyframes progressShownPortrait{0%,4.383%{opacity:0}5.532%,88.937%{opacity:1}91.32%,100%{opacity:0}}
+.progress-row{position:absolute;inset:0px;display:flex;gap:var(--bar-gap);animation:progressWhite linear both;animation-timeline:--story;animation-range:contain 0% contain 100%}
 .progress-row.is-black{animation-name:progressBlack}
-@keyframes progressWhite{0%,25.85%{opacity:1}25.976%,64.417%{opacity:0}64.543%,88.937%{opacity:1}90.043%,100%{opacity:0}}
-@keyframes progressBlack{0%,25.85%{opacity:0}25.976%,64.417%{opacity:1}64.543%,88.937%{opacity:0}90.043%,100%{opacity:1}}
+.shot-portrait .progress-row{animation-name:progressWhitePortrait}
+.shot-portrait .progress-row.is-black{animation-name:progressBlackPortrait}
+@keyframes progressWhite{0%,9%{opacity:0}9.4%,25.2%{opacity:1}25.4%,56.7%{opacity:0}57%,87.4%{opacity:1}88.2%,100%{opacity:0}}
+@keyframes progressBlack{0%,9%{opacity:1}9.4%,25.2%{opacity:0}25.4%,56.7%{opacity:1}57%,87.4%{opacity:0}88.2%,100%{opacity:1}}
+@keyframes progressWhitePortrait{0%,25.85%{opacity:1}25.976%,64.417%{opacity:0}64.543%,88.937%{opacity:1}90.043%,100%{opacity:0}}
+@keyframes progressBlackPortrait{0%,25.85%{opacity:0}25.976%,64.417%{opacity:1}64.543%,88.937%{opacity:0}90.043%,100%{opacity:1}}
 .progress-segment{flex:1;position:relative;overflow:hidden;border-radius:99px;background:rgba(255,255,255,.28)}
 .progress-fill{position:absolute;inset:0px;border-radius:99px;background:#FFFFFF;animation:progressFill linear both;animation-timeline:--story;animation-range:contain calc(var(--from) * 1%) contain calc(var(--to) * 1%)}
 .is-black .progress-segment{background:rgba(17,19,24,.2)}
@@ -516,20 +532,21 @@ html[data-canvas=portrait] .track:has(.shot-portrait){height:13860px!important}
 
 /* "Continue" (ContinueShot.tsx) and the fade it sits on, sized in screen pixels. The fade is the scene's
    background: solid from the bottom edge to 12px above the button, then clearing by 130px, or lower on
-   a short screen, just under the lane's question (QUESTION_BOX in PortraitLaneScreen.tsx ends 174px
-   above the foot of the canvas, plus a third of the spare height). It takes the touches, so nothing
+   a short portrait screen, just under the lane's question (QUESTION_BOX in PortraitLaneScreen.tsx ends
+   174px above the foot of the canvas, plus a third of the spare height). It takes the touches, so nothing
    under it can be tapped, and the page still scrolls from it.
    Its colour (--scene) is chosen as it appears (lib/scene-background.ts), and nothing here animates
    but the opacity of the whole. */
 .continue-place{outline:none}
-.shot-continue{position:absolute;inset:0px;z-index:1;pointer-events:none;transition:opacity .2s ease-in-out}
+.shot-continue{position:absolute;inset:calc(-1 * var(--drop)) 0px;z-index:1;pointer-events:none;transition:opacity .2s ease-in-out}
 .shot-continue[inert]{opacity:0}
 .continue-fade{
  --solid:calc((64px + env(safe-area-inset-bottom)) / var(--scale));
  position:absolute;left:calc(-1 * var(--bleed) - 1px);right:calc(-1 * var(--bleed) - 1px);bottom:-1px;
- height:min((130px + env(safe-area-inset-bottom)) / var(--scale),166px + var(--spare) / 3);
+ height:calc((130px + env(safe-area-inset-bottom)) / var(--scale));
  pointer-events:auto;
  background:linear-gradient(to top,rgb(var(--scene)) var(--solid),rgb(var(--scene) / .74) calc(var(--solid) + (100% - var(--solid)) * .3),rgb(var(--scene) / .26) calc(var(--solid) + (100% - var(--solid)) * .7),rgb(var(--scene) / 0)) no-repeat}
+.shot-portrait .continue-fade{height:min((130px + env(safe-area-inset-bottom)) / var(--scale),166px + var(--spare) / 3)}
 .shot-continue[inert] .continue-fade{pointer-events:none}
 /* The button is 44px tall to a finger and 36px to the eye. */
 .continue-button{position:absolute;left:50%;bottom:calc((12px + env(safe-area-inset-bottom)) / var(--scale));height:calc(44px / var(--scale));padding:calc(4px / var(--scale)) 0;transform:translateX(-50%);border:0px;background:none;font:600 calc(14px / var(--scale))/1 var(--font-inter),system-ui,sans-serif;white-space:nowrap;cursor:pointer;pointer-events:auto}
@@ -537,17 +554,17 @@ html[data-canvas=portrait] .track:has(.shot-portrait){height:13860px!important}
 .continue-button:focus-visible{outline:none}
 .continue-button.is-white{--face:#FFFFFF;--label:#111318}
 .continue-button.is-black{--face:#111318;--label:#FFFFFF}
+@media (hover: hover){.continue-button.is-white:hover{--face:#E4E6EA}.continue-button.is-black:hover{--face:#343943}}
 .continue-face{box-sizing:border-box;height:100%;padding:0 calc(17px / var(--scale)) 0 calc(14px / var(--scale));display:flex;align-items:center;gap:calc(7px / var(--scale));border-radius:99px;background:var(--face);color:var(--label)}
 .continue-face svg{width:calc(13px / var(--scale));height:calc(13px / var(--scale))}
-.continue-face path{fill:var(--label);stroke:var(--label)}
+.continue-face path{stroke:var(--label)}
+.continue-face path:not([fill=none]){fill:var(--label)}
 .continue-button:focus-visible .continue-face{outline:calc(2px / var(--scale)) solid var(--face);outline-offset:calc(3px / var(--scale))}
 
-/* "Scroll for more" (ScrollCue.tsx): in a second after the story has settled on the picker, then its
-   arrow dips twice; out at once. More specific than the scroll fallback's .track *, which would pause it. */
-.scroll-cue{opacity:0;transition:opacity .2s ease-in-out}
-.scroll-cue.is-shown{opacity:1;transition:opacity .4s ease-in-out 1s}
-.scroll-cue.is-shown svg{animation:scrollCueNudge 1.1s ease-in-out 1.5s 2}
-@keyframes scrollCueNudge{50%{transform:translateY(4px)}}
+/* "Keep scrolling" (KeepScrolling.tsx) is the same button, without the fade. Once it has appeared its arrow
+   dips twice. More specific than the scroll fallback's .track *, which would pause it. */
+.track .shot-continue:not([inert]) .keep-scrolling-arrow{animation:arrowDip 1.1s ease-in-out .5s 2}
+@keyframes arrowDip{50%{transform:translateY(4px)}}
 
 /* The zoom overlays are off unless layout.tsx's gate allowed them (wide viewport, enough memory).
    display:none also keeps their animations from being created, so the Firefox fallback skips them. */
@@ -613,5 +630,5 @@ html[data-canvas=portrait] .track:has(.shot-portrait){height:13860px!important}
  .track .shot-portrait :is(.ln1,.ln2,.ln3,.ln4,.ftag,.world,.card-tag,.room-thumb:not(.c4)),.track .shot-portrait .room-thumb .lane-photo::after,.track .shot-portrait .world > :not(.room-card:has(> .c4)){animation-duration:0.850995s;animation-delay:0.149005s}
  .track .shot-portrait .room-card:has(> .c4){animation-duration:0.850995s;animation-delay:0.149005s}
  .track .shot-portrait .c4{animation-duration:0.850995s;animation-delay:0.149005s,0.102583s,0.149005s,0.149005s}
- .track .shot-portrait .progress-fill{animation-duration:calc((var(--to) - var(--from)) * .01s);animation-delay:calc(var(--from) * .01s)}
+ .track .progress-fill{animation-duration:calc((var(--to) - var(--from)) * .01s);animation-delay:calc(var(--from) * .01s)}
 }

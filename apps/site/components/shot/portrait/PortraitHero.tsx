@@ -2,8 +2,8 @@ import Link from "next/link";
 import { NavItems } from "@/components/NavItems";
 import { Wordmark } from "@/components/Wordmark";
 import { CTA } from "@/lib/links";
+import { PlayShot } from "../PlayShot";
 import { HERO_FRAME, withSpare } from "./geometry";
-import { PlayShot } from "./PlayShot";
 
 // Two buttons sharing the row under the hero frame.
 const BUTTON = { flex: "1", justifyContent: "center", height: "48px", padding: "0 12px", fontSize: "15px" } as const;
