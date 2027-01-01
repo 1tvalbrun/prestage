@@ -42,7 +42,7 @@ export function PortraitLanes({ inert }: { inert: boolean }) {
           <div className="mono" style={{ fontSize: "10px", color: "#6B7079" }}>Pick your room</div>
           <h2 className="serif" style={{ margin: "0", fontSize: "28px", lineHeight: "1.08", fontWeight: "400", letterSpacing: "-0.015em", textWrap: "balance", color: "#111318" }}>Interviews were just the first room.</h2>
           <p style={{ margin: "0", fontSize: "14.5px", lineHeight: "1.5", color: "#4E545E" }}>Pitch investors, win a buyer, face an auditor. Every room is grounded in your materials.</p>
-          <span className="mono" style={{ fontSize: "11px", lineHeight: "1.4", color: "#6B7079" }}>27 counterparts across 9 roles.</span>
+          <span className="mono" style={{ fontSize: "11px", lineHeight: "1.4", color: "#6B7079" }}>25+ counterparts across 9 roles.</span>
         </div>
 
         {/* Hidden until the pull-back, like the rest of the picker around the Audit card (pickerAround in shot.css). */}

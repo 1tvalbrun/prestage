@@ -5,11 +5,11 @@ import { glideTo, type Veil } from "@/lib/glide";
 import { toPortraitTrack } from "@/lib/track-progress";
 
 /**
- * In-page section links (#how, #trust, from the nav, the hero, the brief and the footer) glide to
- * their section instead of jumping (lib/glide.ts), add a history entry, and move focus to the
- * section's heading. Back and forward glide the same way. A trip across the shot hides its jump in
- * a short fade of the page content (the shot and the sections; the sticky header stays). Reduced
- * motion: instant.
+ * In-page section links (#how, #trust, from the nav, the hero, the brief and the footer, and #top
+ * from the sticky header's logo) glide to their section instead of jumping (lib/glide.ts), add a
+ * history entry, and move focus to the section's heading. Back and forward glide the same way. A
+ * trip across the shot hides its jump in a short fade of the page content (the shot and the
+ * sections; the sticky header stays). Reduced motion: instant.
  * Arriving from another page is handled before the page shows (ARRIVAL in layout.tsx); here it
  * only moves focus.
  */
@@ -29,7 +29,8 @@ export function SectionNavigation() {
     const sectionFor = (hash: string) => (hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null);
     const topOf = (section: HTMLElement) => section.getBoundingClientRect().top + window.scrollY - parseFloat(getComputedStyle(section).scrollMarginTop);
     const focusHeading = (section: HTMLElement) => {
-      const heading = section.querySelector<HTMLElement>("h1, h2, h3") ?? section;
+      // Reduced motion hides the shot, and a hidden heading can't take focus.
+      const heading = [...section.querySelectorAll<HTMLElement>("h1, h2, h3")].find((h) => h.getClientRects().length > 0) ?? section;
       if (!heading.hasAttribute("tabindex")) heading.tabIndex = -1;
       heading.focus({ preventScroll: true });
     };

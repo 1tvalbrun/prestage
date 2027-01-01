@@ -373,7 +373,7 @@ Quiet and precise. Small type, tight radii, hairline borders. Controls recede un
 - **Mobile:** a Rail-colored header with a 40px hamburger opens the 280px drawer.
 
 ### Persona Portrait
-The signature object. A 5:3 landscape photograph with 20px corners, a hairline border, and, when chosen, a Signal Blue pill floating at the top center. The signature question sits below in serif italic over a hairline. The fallback is a colorless initials disc with an optional green available dot.
+The signature object. A 5:3 landscape photograph with 20px corners, a hairline border, and, when chosen, a Signal Blue tab on the card's top edge, outside the photograph so it never covers the face or hair. The signature question sits below in serif italic over a hairline. The fallback is a colorless initials disc with an optional green available dot.
 
 ### Room Chrome
 Translucent black (60 to 70%) pills and 10px boxes with Line 2 or Signal Blue hairlines, floating at the top center: topic chip, clock, and the sign-off ribbon with its "Keep going" secondary action. All labels here are mono caps at 11px tracked 0.12 to 0.16em on white at 85%.

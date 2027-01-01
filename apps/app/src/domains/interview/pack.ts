@@ -223,6 +223,10 @@ export const interviewPack: DomainPack = {
       kicker: "Meet your interviewers",
       heading: "Who's across the table?",
       lead: "Each runs a different kind of interview from the same blueprint. Start with the format you're actually facing.",
+      single: {
+        heading: "Who's across the table?",
+        lead: "Expect questions about what you've done, and follow-ups where an answer is thin.",
+      },
     },
     promptHelpers: [
       "The situation was…",

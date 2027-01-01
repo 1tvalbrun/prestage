@@ -1,6 +1,7 @@
 import { CONTACT_EMAIL } from "./seo";
 
 // The FAQ: rendered by app/faq/page.tsx and turned into its FAQPage structured data, from this one list.
+// A line break in an answer shows as one on the page.
 export type FaqGroup = { label: string; items: { q: string; a: string }[] };
 
 export const FAQ_GROUPS: FaqGroup[] = [
@@ -11,6 +12,16 @@ export const FAQ_GROUPS: FaqGroup[] = [
       { q: "What do I need?", a: "A microphone and a recent browser. A camera is optional." },
       { q: "How long is a session?", a: "Up to 5 minutes. A sales cold call is 2." },
       { q: "Which rooms can I practice?", a: "Job interviews, founder pitches, sales calls and audit prep." },
+      {
+        q: "Who can I practice with?",
+        a: [
+          "Interview: a recruiter, a hiring manager or someone who does the job.",
+          "Founder: an investor, a customer or a technical expert.",
+          "Sales: a buyer who read your proposal, or a cold call.",
+          "Audit: a lead assessor.",
+          "Each role has several counterparts, so you can practice with someone new.",
+        ].join("\n"),
+      },
     ],
   },
   {

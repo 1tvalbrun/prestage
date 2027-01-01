@@ -21,7 +21,7 @@ export default function Home() {
   preload(HERO_PORTRAIT.src, { as: "image", fetchPriority: "high", imageSrcSet: srcSet, imageSizes: sizes });
   return (
     <LaneProvider>
-      <main>
+      <main id="top">
         <Shot />
         {/* After the shot: the page just reads */}
         <div className="after-shot" style={{ position: "relative", background: "#F5F4F0" }}>

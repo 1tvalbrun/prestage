@@ -201,6 +201,10 @@ export const founderPack: DomainPack = {
       kicker: "Choose who to practice with",
       heading: "Who do you want to face first?",
       lead: "Start with whoever you least want to talk to. That's usually the one worth the most.",
+      single: {
+        heading: "Who's across the table?",
+        lead: "Expect hard questions about what's there, and about what's missing.",
+      },
     },
     promptHelpers: [
       "Our wedge is…",

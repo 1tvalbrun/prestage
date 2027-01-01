@@ -294,6 +294,9 @@ export type PackCopy = {
     kicker: string
     heading: string
     lead: string
+    // Replaces both once a practice is down to one counterpart, for lanes
+    // whose own words ask the user to choose.
+    single?: { heading: string; lead: string }
   }
   // The in-room nudge lines under the transcript.
   promptHelpers: string[]
