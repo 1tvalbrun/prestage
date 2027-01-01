@@ -235,15 +235,16 @@ export const PanelSetup = ({ simulationId }: PanelSetupProps) => {
       return counterpart ? [counterpart] : []
     })
   const metAgain = fixed ? otherMet(fixed.archetypeId, fixed.id)[0] : undefined
+  const single = fixed ? pack.copy.panel.single : undefined
   const shownLine = roomLine(variant.roomMinutes, variant.closingRead, fixed ? firstNameOf(fixed.name) : "")
 
   return (
     <div className="mx-auto max-w-[980px] text-center">
-      <h1 className="text-[20px] font-semibold tracking-[-.015em]">{pack.copy.panel.heading}</h1>
+      <h1 className="text-[20px] font-semibold tracking-[-.015em]">{single?.heading ?? pack.copy.panel.heading}</h1>
       <p className="mt-2 font-mono text-[11px] uppercase tracking-[.09em] text-on-surface-3">{shownLine}</p>
       <p className="mx-auto mb-5 mt-2.5 max-w-[54ch] text-sm leading-relaxed text-on-surface-2">
         {variant.prep && `${fixed ? `${firstNameOf(fixed.name)} has` : "They've all"} read your brief${docChips.length > 0 ? " and your documents" : ""}. `}
-        {variant.copy.panelLead}
+        {single?.lead ?? variant.copy.panelLead}
       </p>
 
       <MicCheck
@@ -370,7 +371,7 @@ const ChooserCards = ({
     rendered[0]?.archetype.id ??
     null
   return (
-    <div className="mb-6 grid grid-cols-3 items-stretch gap-4 text-left max-lg:mx-auto max-lg:max-w-[440px] max-lg:grid-cols-1">
+    <div className="mb-6 mt-8 grid grid-cols-3 items-stretch gap-x-4 gap-y-8 text-left max-lg:mx-auto max-lg:max-w-[440px] max-lg:grid-cols-1">
       {rendered.map(({ archetype, counterpart }) => {
         const isSelected = activeId === archetype.id
         const isRecommended = archetype.id === recommended.archetype.id
@@ -380,16 +381,18 @@ const ChooserCards = ({
             key={archetype.id}
             onClick={() => onSelect(archetype.id)}
             className={cn(
-              "relative flex flex-col overflow-hidden rounded-2xl border bg-surface-raised shadow-card transition-colors",
+              "relative flex flex-col rounded-2xl border bg-surface-raised shadow-card transition-colors",
               isSelected ? "border-accent-blue ring-1 ring-accent-blue" : "border-line"
             )}
           >
+            {/* A tab on the card's edge, clear of the photo: heads reach the
+                top of it, and long hair the bottom. */}
             {isSelected && (
-              <span className="absolute left-1/2 top-3 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-accent-blue px-3 py-[3px] text-[10px] font-semibold uppercase tracking-[.07em] text-primary-foreground">
+              <span className="absolute bottom-full left-1/2 -translate-x-1/2 whitespace-nowrap rounded-t-lg bg-accent-blue px-3 py-[3px] text-[10px] font-semibold uppercase tracking-[.07em] text-primary-foreground">
                 Your counterpart
               </span>
             )}
-            <PortraitTile counterpart={counterpart} className="aspect-[5/3] w-full flex-none max-md:aspect-[5/2]" />
+            <PortraitTile counterpart={counterpart} className="aspect-[5/3] w-full flex-none rounded-t-[calc(var(--radius-2xl)-1px)] max-md:aspect-[5/2]" />
             <div className="flex flex-1 flex-col px-5 pb-4 pt-4">
               {isRecommended && (
                 <div className="mb-2">
