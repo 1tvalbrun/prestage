@@ -1,6 +1,7 @@
 "use client";
 
-import { type ReactNode, useSyncExternalStore } from "react";
+import { type ReactNode, useLayoutEffect, useSyncExternalStore } from "react";
+import { keepPlace } from "@/lib/play-shot";
 
 /** Screens that get the portrait canvas: portrait viewports, and touch screens too short for the
  *  desktop's (phones held sideways). The same query is in shot.css, which picks the canvas before
@@ -29,6 +30,7 @@ const subscribe = (onChange: () => void) => {
  *  hydrated, only that one stays mounted (and the other comes back if the screen turns). */
 export function CanvasSwitch({ portrait, children }: { portrait: ReactNode; children: ReactNode }) {
   const canvas = useSyncExternalStore<Canvas | "both">(subscribe, chosen, () => "both");
+  useLayoutEffect(keepPlace, [canvas]);
   return (
     <>
       {canvas !== "portrait" && <div className="shot-canvas">{children}</div>}

@@ -1,4 +1,5 @@
 import { CanvasSwitch } from "./CanvasSwitch";
+import { KeepPlace } from "./KeepPlace";
 import { PortraitShotLayers } from "./portrait/PortraitShotLayers";
 import { ReducedMotionFrames } from "./ReducedMotionFrames";
 import { ScrollFallback } from "./ScrollFallback";
@@ -19,6 +20,7 @@ export function Shot() {
         </div>
         <ScrollFallback />
         <ShotFocusScroll />
+        <KeepPlace />
       </div>
       <ReducedMotionFrames />
     </>

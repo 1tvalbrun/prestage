@@ -14,6 +14,8 @@ export type Lane = {
   readLine: string;
   /** Picker-card caption, e.g. "Hiring manager · reads your resume" */
   cardCaption: string;
+  /** The same in one short line, for the portrait picker */
+  shortCardCaption: string;
   question: string;
   doc: {
     label: string;
@@ -31,6 +33,7 @@ export const LANES: readonly [Lane, Lane, Lane, Lane] = [
     counterpart: { name: "Valeria Castillo", role: "Hiring manager", portrait: HERO_PORTRAIT },
     readLine: "Hiring manager · read your resume",
     cardCaption: "Hiring manager · reads your resume",
+    shortCardCaption: "Reads your resume",
     question: "You've run over 40 experiments. Which one changed your mind the most?",
     doc: {
       label: "Resume",
@@ -52,6 +55,7 @@ export const LANES: readonly [Lane, Lane, Lane, Lane] = [
     counterpart: { name: "Daniel Osei", role: "Investor", portrait: FOUNDER_PORTRAIT },
     readLine: "Investor · read your deck",
     cardCaption: "Investor · reads your deck",
+    shortCardCaption: "Reads your deck",
     question: "Your model reaches break-even in month 14. Walk me through what gets you there.",
     doc: {
       label: "Pitch deck · Slide 9",
@@ -73,6 +77,7 @@ export const LANES: readonly [Lane, Lane, Lane, Lane] = [
     counterpart: { name: "Cole Merritt", role: "Buyer", portrait: SALES_PORTRAIT },
     readLine: "Buyer · read your proposal",
     cardCaption: "Buyer · reads your proposal",
+    shortCardCaption: "Reads your proposal",
     question: "You're proposing a 60-day pilot. What would we need to see by day 30?",
     doc: {
       label: "Proposal",
@@ -94,6 +99,7 @@ export const LANES: readonly [Lane, Lane, Lane, Lane] = [
     counterpart: { name: "Priya Nair", role: "Assessor", portrait: AUDIT_PORTRAIT },
     readLine: "Assessor · read your policy",
     cardCaption: "Assessor · reads your policy",
+    shortCardCaption: "Reads your policy",
     question: "Your policy says quarterly access reviews. Can you walk me through the last one?",
     doc: {
       label: "Access control policy · §4.2",

@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { toPortraitTrack } from "@/lib/track-progress";
+import { toTrack } from "@/lib/track-progress";
 
 // Where each part of the story plays, in the desktop's percentages (shot.css): the room from when the
 // hero has gone to the dive's swap, the brief to the zoom, then each lane to the middle of its
@@ -13,12 +13,11 @@ const PARTS: [from: number, to: number][] = [
   [0.8068, 0.865], // audit
 ];
 
-const percent = (story: number) => (toPortraitTrack(story) * 100).toFixed(3);
-
-/** The story's progress as six segments at the top of the portrait canvas (.shot-progress in shot.css). */
-export function PortraitProgress() {
+/** The story's progress as six segments at the top of the screen (.shot-progress in shot.css). */
+export function ShotProgress({ portrait }: { portrait: boolean }) {
+  const percent = (story: number) => (toTrack(story, portrait) * 100).toFixed(3);
   return (
-    <div className="shot-progress" aria-hidden="true" style={{ position: "absolute", left: "20px", width: "350px", top: "calc(8px / var(--scale))", height: "calc(3px / var(--scale))", opacity: "0", pointerEvents: "none" }}>
+    <div className="shot-progress" aria-hidden="true">
       {["is-white", "is-black"].map((ink) => (
         <div key={ink} className={`progress-row ${ink}`}>
           {PARTS.map(([from, to]) => (

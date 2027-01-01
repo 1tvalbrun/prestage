@@ -11,6 +11,8 @@ export type CardLayout = {
   size: { width: string; height: string };
   title: CSSProperties;
   caption: CSSProperties;
+  /** Room for one short line only. The card's name has the full caption, for screen readers. */
+  shortCaption?: boolean;
 };
 
 export const DESKTOP_CARDS: CardLayout = {
@@ -29,20 +31,20 @@ export const DESKTOP_CARDS: CardLayout = {
  *  title turns blue; the others dim until hovered (.room-card in shot.css). */
 export function RoomCard({ laneId, layout = DESKTOP_CARDS, children }: { laneId: LaneId; layout?: CardLayout; children: ReactNode }) {
   const { lane, pick } = useLane();
-  const { title, cardCaption } = LANES[laneId];
+  const { title, cardCaption, shortCardCaption } = LANES[laneId];
   const selected = lane === laneId;
   return (
     <button
       type="button"
       className="room-card"
-      aria-label={`${title} room`}
+      aria-label={`${title} room, ${cardCaption}`}
       aria-pressed={selected}
       onClick={() => pick(laneId)}
       style={{ position: "absolute", ...layout.positions[laneId], ...layout.size, padding: "0px", border: "0px", background: "transparent", textAlign: "left", cursor: "pointer", font: "inherit", color: "inherit" }}
     >
       {children}
       <span className="room-card-title" style={{ position: "absolute", left: "0px", ...layout.title, fontWeight: "600", display: "flex", alignItems: "center", gap: "8px", whiteSpace: "nowrap" }}>{title}<span className="room-card-dot" aria-hidden="true"></span></span>
-      <span style={{ position: "absolute", left: "0px", ...layout.caption, color: "#5B616B" }}>{cardCaption}</span>
+      <span style={{ position: "absolute", left: "0px", ...layout.caption, color: "#5B616B" }}>{layout.shortCaption ? shortCardCaption : cardCaption}</span>
     </button>
   );
 }

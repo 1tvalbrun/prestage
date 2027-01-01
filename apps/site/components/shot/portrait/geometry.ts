@@ -36,4 +36,6 @@ export const CARD_SCALE = CARD_THUMB.width / LANE_FRAME.width;
 export const px = (n: number) => `${n}px`;
 /** n px, plus this share of the height the screen has beyond CANVAS. */
 export const withSpare = (n: number, share: number) => `calc(${n}px + var(--spare) * ${share})`;
+/** The same for the picker, which shares out what is left once "Keep scrolling" has its place. */
+export const withPickerSpare = (n: number, share: number) => `calc(${n}px + var(--picker-spare) * ${share})`;
 export const rectStyle = ({ left, top, width, height }: Rect) => ({ left: px(left), top: px(top), width: px(width), height: px(height) });

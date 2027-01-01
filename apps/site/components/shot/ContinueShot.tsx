@@ -3,14 +3,17 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { forgetPlay, getPlayState, laneBesideCrossfade, playShot, SETTLE_MS, settleOn, subscribePlay } from "@/lib/play-shot";
 import { isLight, sceneBackground, type Rgb } from "@/lib/scene-background";
-import { storyProgress, trackProgress } from "@/lib/track-progress";
+import { isPortrait, storyProgress } from "@/lib/track-progress";
+import { ContinueButton } from "./ContinueButton";
 import { PlayIcon } from "./PlayIcon";
 
 const IDLE_MS = 1000;
 const SETTLE_AFTER_MS = 400; // of that: still for this long, a flick has run out
 const SETTLED_WITHIN = 2; // px: iOS Safari can report the last frames of a scroll after its end
-// In the desktop's percentages (shot.css): the hero has gone; the picker's cards are on screen.
-const HERO_GONE = 0.0515;
+// In the desktop's percentages (shot.css): the hero, with the button that starts the story, has gone. The
+// desktop's play takes longer over that (play-shot.ts), so there it is half gone, before the photo covers it.
+const HERO_GONE = { portrait: 0.0515, desktop: 0.03 };
+// The picker's cards are on screen.
 const PICKER_REACHED = 0.9247;
 const SOLID_ABOVE = 8; // px of solid fade above the button's 44px box (--solid in shot.css)
 const TOUCHES = ["touchstart", "touchend", "touchcancel"] as const;
@@ -31,7 +34,7 @@ export function ContinueShot() {
   const button = useRef<HTMLButtonElement>(null);
   const place = useRef<HTMLDivElement>(null);
   // Before the button hides: focus waits just ahead of it, so the next Tab reaches it when it's back.
-  const keepPlace = () => place.current?.focus({ preventScroll: true });
+  const holdFocus = () => place.current?.focus({ preventScroll: true });
 
   // From the start, as the touch that stops the story begins before `stopped` is set.
   useEffect(() => {
@@ -70,14 +73,14 @@ export function ContinueShot() {
       if (showing || settling || touching.current) return; // lifting the finger starts the wait
       const progress = storyProgress(track);
       if (progress >= PICKER_REACHED) forgetPlay();
-      else if (progress > HERO_GONE) {
-        const lane = laneBesideCrossfade(trackProgress(track));
+      else if (progress > (isPortrait(track) ? HERO_GONE.portrait : HERO_GONE.desktop)) {
+        const lane = laneBesideCrossfade(track);
         timer = lane === null ? setTimeout(show, IDLE_MS) : setTimeout(settle, SETTLE_AFTER_MS, lane);
       }
     };
     const onScroll = () => {
       if (settling || Math.abs(window.scrollY - settledAt) <= SETTLED_WITHIN) return; // its own scrolling
-      if (document.activeElement === button.current) keepPlace();
+      if (document.activeElement === button.current) holdFocus();
       setIdle(false);
       showing = false;
       wait();
@@ -93,13 +96,12 @@ export function ContinueShot() {
       setIdle(false);
     };
   }, [stopped]);
-  useEffect(() => forgetPlay, []); // coming back to the page starts afresh
 
   // The controls the fade covers can't be tapped through it; keep the keyboard off them too.
   useEffect(() => {
     if (!shown || !fade.current) return;
     const { top } = fade.current.getBoundingClientRect();
-    const covered = [...document.querySelectorAll<HTMLElement>(".shot-portrait :is(a, button):not(.continue-button)")].filter((control) => {
+    const covered = [...document.querySelectorAll<HTMLElement>(".track :is(a, button):not(.continue-button)")].filter((control) => {
       const box = control.getBoundingClientRect();
       return box.bottom > top && box.top < window.innerHeight;
     });
@@ -108,18 +110,22 @@ export function ContinueShot() {
   }, [shown]);
 
   const onContinue = () => {
-    keepPlace();
+    holdFocus();
     void playShot();
   };
 
   return (
-    <div className="continue-place" ref={place} tabIndex={-1}>
-      <div className="shot-continue" inert={!shown} style={{ "--scene": background.join(" ") } as CSSProperties}>
-        <div className="continue-fade" ref={fade}></div>
-        <button type="button" className={`continue-button ${isLight(background) ? "is-black" : "is-white"}`} ref={button} onClick={onContinue}>
-          <span className="continue-face"><PlayIcon />Continue</span>
-        </button>
-      </div>
-    </div>
+    <ContinueButton
+      shown={shown}
+      label="Continue"
+      icon={<PlayIcon />}
+      ink={isLight(background) ? "black" : "white"}
+      onClick={onContinue}
+      place={place}
+      button={button}
+      style={{ "--scene": background.join(" ") } as CSSProperties}
+    >
+      <div className="continue-fade" ref={fade}></div>
+    </ContinueButton>
   );
 }

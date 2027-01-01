@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { glideTo, type Veil } from "@/lib/glide";
-import { toPortraitTrack } from "@/lib/track-progress";
+import { isPortrait, toTrack } from "@/lib/track-progress";
 
 /**
  * In-page section links (#how, #trust, from the nav, the hero, the brief and the footer, and #top
@@ -12,6 +12,8 @@ import { toPortraitTrack } from "@/lib/track-progress";
  * sections; the sticky header stays). Reduced motion: instant.
  * Arriving from another page is handled before the page shows (ARRIVAL in layout.tsx); here it
  * only moves focus.
+ * A button with data-glide-to ("Keep scrolling", KeepScrolling.tsx) glides the same way, with no
+ * history entry: it is a scroll, not a link.
  */
 export function SectionNavigation() {
   useEffect(() => {
@@ -24,7 +26,7 @@ export function SectionNavigation() {
       if (!track || !track.offsetHeight) return undefined;
       const top = track.getBoundingClientRect().top + window.scrollY;
       const length = track.offsetHeight - window.innerHeight;
-      return { from: top + (track.querySelector(".shot-portrait") ? toPortraitTrack(0.0139) : 0.0139) * length, to: top + length };
+      return { from: top + toTrack(0.0139, isPortrait(track)) * length, to: top + length };
     };
     const sectionFor = (hash: string) => (hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null);
     const topOf = (section: HTMLElement) => section.getBoundingClientRect().top + window.scrollY - parseFloat(getComputedStyle(section).scrollMarginTop);
@@ -62,7 +64,11 @@ export function SectionNavigation() {
 
     const onClick = (event: MouseEvent) => {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      const link = (event.target as Element | null)?.closest<HTMLAnchorElement>("a[href]");
+      const target = event.target as Element | null;
+      const button = target?.closest<HTMLElement>("button[data-glide-to]");
+      const next = button && document.getElementById(button.dataset.glideTo!);
+      if (next) return void go(topOf(next), next);
+      const link = target?.closest<HTMLAnchorElement>("a[href]");
       if (!link || link.target) return;
       const url = new URL(link.href);
       const section = url.origin === location.origin && url.pathname === location.pathname ? sectionFor(url.hash) : null;

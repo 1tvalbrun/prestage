@@ -9,7 +9,7 @@ const HIGH = { fontSize: "10px", padding: "2px 6px", borderRadius: "4px", backgr
 
 export function Debrief() {
   return (
-    <section className="sec-debrief" style={{ display: "flex", flexDirection: "column", gap: "48px" }}>
+    <section id="debrief" className="sec-debrief" style={{ display: "flex", flexDirection: "column", gap: "48px" }}>
       <div className="rv sec-head">
         <div className="sec-title">
           <div className="mono" style={{ fontSize: "11px", color: "#6B7079" }}>The debrief</div>
