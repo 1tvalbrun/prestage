@@ -6,14 +6,14 @@ export function Room({ inert }: { inert: boolean }) {
   return (
     <div className="room" inert={inert} style={{ position: "absolute", inset: "0px", transformOrigin: "728.02px 649px" }}>
      <div className="chrome" inert style={{ position: "absolute", inset: "0px", opacity: "0", transformOrigin: "720px 450px" }}>
-      {/* top bar */}
-      <div style={{ position: "absolute", left: "0px", top: "0px", width: "1440px", height: "56px", boxSizing: "border-box", padding: "0 24px", display: "flex", alignItems: "center", justifyContent: "space-between", borderBottom: "1px solid #1E232B", background: "#0F1217" }}>
+      {/* top bar: its contents sit low in it, clear of the progress bar (.shot-progress) */}
+      <div style={{ position: "absolute", left: "0px", top: "0px", width: "1440px", height: "56px", boxSizing: "border-box", padding: "14px 24px 0", display: "flex", alignItems: "center", justifyContent: "space-between", borderBottom: "1px solid #1E232B", background: "#0F1217" }}>
        {/* fixed to the old icon + text lockup's box (96.66 × 22) so the centred session label doesn't move */}
        <div style={{ display: "flex", alignItems: "center", width: "96.66px", height: "22px" }}>
         <Wordmark variant="dark" height={22} />
        </div>
        <div className="mono" style={{ fontSize: "11px", color: "#8A919C" }}>Session 1 · <span style={{ color: "#D7DBE1" }}>Product Analyst · Kestrel Apps</span> · Interview</div>
-       <span style={{ height: "34px", padding: "0 14px", border: "1px solid #2A303A", borderRadius: "8px", display: "flex", alignItems: "center", color: "#D7DBE1", fontSize: "13px" }}>Leave room</span>
+       <span style={{ height: "26px", padding: "0 14px", border: "1px solid #2A303A", borderRadius: "8px", display: "flex", alignItems: "center", color: "#D7DBE1", fontSize: "13px" }}>Leave room</span>
       </div>
     
       {/* left rail */}

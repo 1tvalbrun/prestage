@@ -23,7 +23,7 @@ type MicCheckProps = {
 // The name never opens a sentence, so the "your counterpart" fallback reads
 // correctly without capitalization logic.
 const VERDICT_COPY: Record<MicVerdict, (who: string) => string> = {
-  good: () => "Good to go. Quiet room, clear voice.",
+  good: () => "Good to go. Quiet background, clear voice.",
   workable: (who) =>
     `Some background noise, so ${who} may take a beat to know you're done. A headset mic helps.`,
   noisy: (who) =>
@@ -91,15 +91,15 @@ export const MicCheck = ({ counterpartFirstName, onResult }: MicCheckProps) => {
   return (
     <section
       aria-labelledby="mic-check-heading"
-      className="mx-auto mb-6 max-w-[660px] rounded-2xl border border-line bg-surface-raised px-6 py-5 text-left shadow-card max-md:px-5"
+      className="mx-auto mb-4 max-w-[660px] rounded-xl border border-line bg-surface-raised px-4 py-2.5 text-left shadow-card"
     >
-      <div className="flex items-start justify-between gap-4 max-md:flex-col">
+      <div className="flex items-center justify-between gap-4">
         <div className="min-w-0 flex-1">
-          <h2 id="mic-check-heading" className="flex items-center gap-2 text-[15px] font-semibold">
-            <Mic className="size-4 text-on-surface-3" />
+          <h2 id="mic-check-heading" className="flex items-center gap-2 text-[13.5px] font-semibold">
+            <Mic className="size-4 flex-none text-on-surface-3 max-md:hidden" />
             Before you enter, check your mic
           </h2>
-          <div role="status" className="mt-1.5 text-[13.5px] leading-relaxed text-on-surface-2">
+          <div role="status" className="mt-0.5 text-[12.5px] leading-normal text-on-surface-2">
             {state.kind === "idle" &&
               `Background noise can make ${who} cut in early or wait too long.`}
             {state.kind === "requesting" && "Waiting for microphone access."}
@@ -132,7 +132,7 @@ export const MicCheck = ({ counterpartFirstName, onResult }: MicCheckProps) => {
             )}
           </div>
           {state.kind === "running" && (
-            <div aria-hidden="true" className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-surface-2">
+            <div aria-hidden="true" className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-surface-2">
               <div
                 className={cn(
                   "h-full rounded-full bg-accent-blue transition-[width] duration-100 motion-reduce:transition-none",
@@ -146,7 +146,7 @@ export const MicCheck = ({ counterpartFirstName, onResult }: MicCheckProps) => {
           type="button"
           onClick={handleCheck}
           disabled={busy}
-          className={cn(BTN_SECONDARY, "flex-none max-md:w-full")}
+          className={cn(BTN_SECONDARY, "flex-none px-3.5 py-2 text-[13px]")}
         >
           {state.kind === "idle" ? <Mic className="size-[14px]" /> : <RefreshCw className="size-[14px]" />}
           {state.kind === "idle" ? "Check your mic" : busy ? "Checking" : "Check again"}

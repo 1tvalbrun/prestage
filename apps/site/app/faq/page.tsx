@@ -38,7 +38,7 @@ export default function FaqPage() {
                       <svg className="pm" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M1 7h12" stroke="#111318" strokeWidth="1.6" strokeLinecap="round"></path></svg>
                     </span>
                   </summary>
-                  <div className="faq-a"><div><p style={{ margin: "0px", padding: "0px 0px 22px", maxWidth: "680px", fontSize: "16px", lineHeight: "1.6", color: "#4E545E" }}>{item.a}</p></div></div>
+                  <div className="faq-a"><div><p style={{ margin: "0px", padding: "0px 0px 22px", maxWidth: "680px", fontSize: "16px", lineHeight: "1.6", whiteSpace: "pre-line", color: "#4E545E" }}>{item.a}</p></div></div>
                 </details>
               ))}
             </div>

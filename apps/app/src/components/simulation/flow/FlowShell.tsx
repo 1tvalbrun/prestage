@@ -11,8 +11,7 @@ import { getPack } from "@/domains/registry"
 import type { Scope } from "@/domains/types"
 import { flowSteps, type FlowStage } from "@/lib/flowSteps"
 import { cn } from "@/lib/utils"
-import { LogoMark } from "@/components/shared/LogoMark"
-import { BrandName } from "@/components/shared/BrandName"
+import { Wordmark } from "@/components/shared/Wordmark"
 import { BTN_SECONDARY } from "@/components/shared/buttons"
 import {
   AlertDialog,
@@ -117,11 +116,8 @@ export const FlowShell = ({
           chromeFaded && "pointer-events-none opacity-0"
         )}
       >
-        <Link href="/" className="focus-ring flex flex-none items-center gap-2">
-          <LogoMark size="sm" />
-          <span className="text-sm font-semibold max-md:hidden">
-            <BrandName />
-          </span>
+        <Link href="/" className="focus-ring flex-none">
+          <Wordmark className="h-5" />
         </Link>
 
         {centerSlot ? (

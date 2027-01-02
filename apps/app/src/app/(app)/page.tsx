@@ -347,7 +347,7 @@ const HomePage = () => {
           Welcome, {firstName}
         </h1>
         <p className="mb-11 max-w-[520px] text-[15px] leading-relaxed text-on-surface-2">
-          This is your practice room: <b className="font-medium text-on-surface">the interview
+          This is your practice space: <b className="font-medium text-on-surface">the interview
           before the interview</b>. Run it as many times as it takes, fix what gets pointed out,
           and walk into the real thing already ready.
         </p>

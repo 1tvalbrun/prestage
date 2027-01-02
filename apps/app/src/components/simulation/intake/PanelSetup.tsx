@@ -235,39 +235,49 @@ export const PanelSetup = ({ simulationId }: PanelSetupProps) => {
       return counterpart ? [counterpart] : []
     })
   const metAgain = fixed ? otherMet(fixed.archetypeId, fixed.id)[0] : undefined
+  const single = fixed ? pack.copy.panel.single : undefined
   const shownLine = roomLine(variant.roomMinutes, variant.closingRead, fixed ? firstNameOf(fixed.name) : "")
 
   return (
     <div className="mx-auto max-w-[980px] text-center">
-      <h1 className="text-[20px] font-semibold tracking-[-.015em]">{pack.copy.panel.heading}</h1>
+      <h1 className="text-[20px] font-semibold tracking-[-.015em]">{single?.heading ?? pack.copy.panel.heading}</h1>
       <p className="mt-2 font-mono text-[11px] uppercase tracking-[.09em] text-on-surface-3">{shownLine}</p>
-      <p className="mx-auto mb-9 mt-2.5 max-w-[54ch] text-sm leading-relaxed text-on-surface-2">
+      <p className="mx-auto mb-5 mt-2.5 max-w-[54ch] text-sm leading-relaxed text-on-surface-2">
         {variant.prep && `${fixed ? `${firstNameOf(fixed.name)} has` : "They've all"} read your brief${docChips.length > 0 ? " and your documents" : ""}. `}
-        {variant.copy.panelLead}
+        {single?.lead ?? variant.copy.panelLead}
       </p>
+
+      <MicCheck
+        counterpartFirstName={fixed ? firstNameOf(fixed.name) : null}
+        onResult={setMicCheck}
+      />
 
       {fixed ? (
         <div className="mx-auto max-w-[660px] overflow-hidden rounded-2xl border border-line bg-surface-raised text-left shadow-card">
-          <PortraitTile counterpart={fixed} className="aspect-[5/3] w-full" />
-          <div className="p-7 pb-5 max-md:p-5 max-md:pb-4">
-            <div className="mb-2 flex flex-wrap items-center gap-2">
-              <Stamp>
-                {variant.remembers && hasSessions
-                  ? `Continue with ${firstNameOf(fixed.name)}${openItems > 0 ? ` · ${openItems} open item${openItems === 1 ? "" : "s"}` : ""}`
-                  : pack.shortLabel}
-              </Stamp>
-              {pack.sessionMetaField && scopeText(practice.scope, pack.sessionMetaField) && (
-                <span className="text-[10.5px] font-semibold uppercase tracking-[.08em] text-on-surface-3">
-                  {scopeText(practice.scope, pack.sessionMetaField)}
-                </span>
-              )}
+          {/* Beside the text, not above it, where there is width: "Enter the
+              room" then shows without scrolling on a laptop. */}
+          <div className="md:flex">
+            <PortraitTile counterpart={fixed} className="w-full max-md:aspect-[5/2] md:w-[240px] md:flex-none" />
+            <div className="p-7 pb-5 max-md:p-5 max-md:pb-4">
+              <div className="mb-2 flex flex-wrap items-center gap-2">
+                <Stamp>
+                  {variant.remembers && hasSessions
+                    ? `Continue with ${firstNameOf(fixed.name)}${openItems > 0 ? ` · ${openItems} open item${openItems === 1 ? "" : "s"}` : ""}`
+                    : pack.shortLabel}
+                </Stamp>
+                {pack.sessionMetaField && scopeText(practice.scope, pack.sessionMetaField) && (
+                  <span className="text-[10.5px] font-semibold uppercase tracking-[.08em] text-on-surface-3">
+                    {scopeText(practice.scope, pack.sessionMetaField)}
+                  </span>
+                )}
+              </div>
+              <p className="text-[19px] font-semibold tracking-[-.015em]">{fixed.name}</p>
+              <p className="mb-2.5 mt-0.5 text-[13px] text-on-surface-3">{fixed.role}</p>
+              <AttackLine counterpart={fixed} />
+              <p className="mt-3 font-serif text-[15px] italic leading-normal text-on-surface-2">
+                &ldquo;{fixed.signature}&rdquo;
+              </p>
             </div>
-            <p className="text-[19px] font-semibold tracking-[-.015em]">{fixed.name}</p>
-            <p className="mb-2.5 mt-0.5 text-[13px] text-on-surface-3">{fixed.role}</p>
-            <AttackLine counterpart={fixed} />
-            <p className="mt-3 font-serif text-[15px] italic leading-normal text-on-surface-2">
-              &ldquo;{fixed.signature}&rdquo;
-            </p>
           </div>
           {variant.prep && (
             <div className="flex flex-wrap items-center gap-2 border-t border-line bg-surface px-7 py-3.5 max-md:px-5">
@@ -279,12 +289,12 @@ export const PanelSetup = ({ simulationId }: PanelSetupProps) => {
               {gapCount > 0 && <ReceiptChip label={`The gap map · ${gapCount} open`} />}
             </div>
           )}
-          <div className="flex flex-wrap items-center gap-3.5 border-t border-line px-7 py-4 max-md:px-5">
+          <div className="flex flex-col items-center gap-3 border-t border-line px-7 py-4 text-center max-md:px-5">
             <button
               type="button"
               onClick={() => handleEnterRoom(fixed.archetypeId)}
               disabled={startingId !== null}
-              className={BTN_PRIMARY}
+              className={cn(BTN_PRIMARY, "w-full")}
             >
               {startingId ? "Opening the room" : "Enter the room"}
               {!startingId && <ArrowRight className="size-3.5" />}
@@ -306,12 +316,13 @@ export const PanelSetup = ({ simulationId }: PanelSetupProps) => {
         />
       )}
 
-      <div className="mt-4">
-        <MicCheck
-          counterpartFirstName={fixed ? firstNameOf(fixed.name) : null}
-          onResult={setMicCheck}
-        />
-      </div>
+      {enterFailed && (
+        <p role="alert" className="mt-5 text-[13px] text-red-fg">
+          Couldn&apos;t open the room. Check your connection and try again.
+        </p>
+      )}
+
+      <p className="mx-auto mt-4 max-w-[560px] text-[12.5px] leading-relaxed text-on-surface-2">{CONSENT}</p>
 
       {!fixed && (
         <p className="mt-7 flex flex-wrap items-center justify-center gap-2 text-[12.5px] text-on-surface-3">
@@ -320,17 +331,9 @@ export const PanelSetup = ({ simulationId }: PanelSetupProps) => {
           {docChips.map((name) => (
             <ReceiptChip key={name} label={name} />
           ))}
-          <span>· You can face the others in another practice.</span>
+          <span>You can face the others in another practice.</span>
         </p>
       )}
-
-      {enterFailed && (
-        <p role="alert" className="mt-5 text-[13px] text-red-fg">
-          Couldn&apos;t open the room. Check your connection and try again.
-        </p>
-      )}
-
-      <p className="mx-auto mt-9 max-w-[560px] text-[11.5px] leading-relaxed text-ink-4">{CONSENT}</p>
     </div>
   )
 }
@@ -368,7 +371,7 @@ const ChooserCards = ({
     rendered[0]?.archetype.id ??
     null
   return (
-    <div className="mb-6 grid grid-cols-3 items-stretch gap-4 text-left max-lg:mx-auto max-lg:max-w-[440px] max-lg:grid-cols-1">
+    <div className="mb-6 mt-8 grid grid-cols-3 items-stretch gap-x-4 gap-y-8 text-left max-lg:mx-auto max-lg:max-w-[440px] max-lg:grid-cols-1">
       {rendered.map(({ archetype, counterpart }) => {
         const isSelected = activeId === archetype.id
         const isRecommended = archetype.id === recommended.archetype.id
@@ -378,16 +381,18 @@ const ChooserCards = ({
             key={archetype.id}
             onClick={() => onSelect(archetype.id)}
             className={cn(
-              "relative flex flex-col overflow-hidden rounded-2xl border bg-surface-raised shadow-card transition-colors",
+              "relative flex flex-col rounded-2xl border bg-surface-raised shadow-card transition-colors",
               isSelected ? "border-accent-blue ring-1 ring-accent-blue" : "border-line"
             )}
           >
+            {/* A tab on the card's edge, clear of the photo: heads reach the
+                top of it, and long hair the bottom. */}
             {isSelected && (
-              <span className="absolute left-1/2 top-3 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-accent-blue px-3 py-[3px] text-[10px] font-semibold uppercase tracking-[.07em] text-primary-foreground">
+              <span className="absolute bottom-full left-1/2 -translate-x-1/2 whitespace-nowrap rounded-t-lg bg-accent-blue px-3 py-[3px] text-[10px] font-semibold uppercase tracking-[.07em] text-primary-foreground">
                 Your counterpart
               </span>
             )}
-            <PortraitTile counterpart={counterpart} className="aspect-[5/3] w-full flex-none" />
+            <PortraitTile counterpart={counterpart} className="aspect-[5/3] w-full flex-none rounded-t-[calc(var(--radius-2xl)-1px)] max-md:aspect-[5/2]" />
             <div className="flex flex-1 flex-col px-5 pb-4 pt-4">
               {isRecommended && (
                 <div className="mb-2">

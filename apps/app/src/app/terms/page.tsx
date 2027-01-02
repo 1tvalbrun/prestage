@@ -8,7 +8,8 @@ const TermsPage = () => (
     <section>
       <h2>What Prestage is</h2>
       <p>
-        Prestage is a practice tool operated by {LEGAL_ENTITY} (&ldquo;we&rdquo;,
+        Prestage is a practice tool operated by {LEGAL_ENTITY}{" "}
+        (&ldquo;we&rdquo;,
         &ldquo;us&rdquo;). You describe something you are preparing for, upload supporting
         material, and rehearse against AI-generated interviewers who question you live and
         debrief you afterward. It is a simulation built to help you prepare, nothing more.

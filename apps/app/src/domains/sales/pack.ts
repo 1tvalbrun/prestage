@@ -16,7 +16,7 @@ import {
 
 export const salesPack: DomainPack = {
   id: "sales",
-  label: "Pitch a sale",
+  label: "Practice a sales call",
   shortLabel: "Sales",
   startCta: "Start a sales practice",
   description:

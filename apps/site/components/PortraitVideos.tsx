@@ -1,14 +1,13 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { useLane } from "@/components/lane-context";
+import { useEffect } from "react";
 import type { LaneId } from "@/lib/lanes";
-import { trackProgress } from "@/lib/track-progress";
+import { storyProgress } from "@/lib/track-progress";
 import { isVideoPaused, setVideosAvailable, subscribeVideoPause } from "@/lib/video-pause";
 
 type Range = readonly [from: number, to: number];
 
-// Where each placement is on screen, as fractions of the shot's track: the keyframes in shot.css
+// Where each placement is on screen, in storyProgress: the desktop keyframes' percentages in shot.css
 // (beats 1–3 run over the first 46.3636% of the track, so their percentages are scaled by that).
 // The stage is sticky, so this, not an IntersectionObserver, is what says what's visible.
 const ROOM: Range = [0, 0.26056]; // the hero card, full bleed and room, until the room fades (56.2%)
@@ -16,8 +15,7 @@ const DIVE_START = 0.204; // roomDive starts (44%): the room freezes on its curr
 const BRIEF: Range = [0.37091, 0.4818]; // cardIn starts (80%); once lanesIn ends, the growing lane frame covers the circle exactly
 const LANE: Record<LaneId, Range> = { 0: [0.481, 0.6682], 1: [0.6545, 0.7409], 2: [0.7273, 0.8136], 3: [0.8, 1] }; // lanesIn, .ln1–.ln4
 // When the pull-back (worldCam, 86.5% → 98%) brings each picker card's portrait on screen. The Audit
-// card is the live lane screen (lane 3 above); from when the other cards are on screen, it is also a
-// card, so on phones it plays only when selected, like them.
+// card is the live lane screen (lane 3 above).
 const PICKER: Record<LaneId, Range> = { 0: [0.9247, 1], 1: [0.9247, 1], 2: [0.9232, 1], 3: [0.9232, 1] };
 // How close to its range a hidden video gets ready (loaded, on the right frame, and playing if its
 // face is playing on screen), so it is already in step when it appears.
@@ -28,31 +26,22 @@ const MAX_DRIFT = 0.1;
 // currentTime keeps them on the same frame.
 const PLAYBACK_RATE = 1.2;
 
-type Want = "play" | "freeze" | "ready" | "still" | "off";
-// atStill: a phone picker card showing its still since it was last unselected.
-type State = { want: Want; synced: boolean; busy: boolean; failed: boolean; atStill: boolean };
+type Want = "play" | "freeze" | "ready" | "off";
+// refused: the phone wouldn't play it (iOS Low Power Mode); the next touch tries again.
+type State = { want: Want; synced: boolean; busy: boolean; failed: boolean; refused: boolean };
 
 /**
  * Plays and pauses the counterpart videos (PortraitMedia with a playback) from the shot's scroll
  * progress, the same in browsers with scroll-driven animations and in ScrollFallback's. Rules:
- * on screen → play (the room freezes once the dive starts; on phones, only the selected picker card
- * plays and the others show their stills, with their videos released); off screen → paused. Every
- * copy of a face shows the same moment: a video that comes on screen first takes its frame from the
- * copy on screen, or from the last one that was (unless it is already showing its still). The pause
- * control (lib/video-pause.ts) holds every copy on its current frame; handoffs still sync.
+ * on screen → play (the room freezes once the dive starts); off screen → paused. Every copy of a
+ * face shows the same moment: a video that comes on screen first takes its frame from the copy on
+ * screen, or from the last one that was (on phones, one whose still is already on screen starts from
+ * the still instead). The pause control (lib/video-pause.ts) holds every copy on its current frame; handoffs still sync.
  * Nothing loads until the hero still has painted, and only the hero's video until the page has
- * loaded. With reduced motion, Save-Data, refused autoplay or a failed video, the stills stay.
+ * loaded. With reduced motion, Save-Data or a failed video, the stills stay. So they do when autoplay
+ * is refused, but on phones each touch tries again: a play() inside a touch is allowed.
  */
 export function PortraitVideos() {
-  const { lane } = useLane();
-  const selectedLane = useRef(lane);
-  const requestUpdate = useRef(() => {});
-
-  useEffect(() => {
-    selectedLane.current = lane;
-    requestUpdate.current();
-  }, [lane]);
-
   useEffect(() => {
     const track = document.querySelector<HTMLElement>(".track");
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -71,8 +60,7 @@ export function PortraitVideos() {
     const state = (video: HTMLVideoElement) => {
       let s = states.get(video);
       if (!s) {
-        states.set(video, (s = { want: "off", synced: false, busy: false, failed: false, atStill: false }));
-        video.addEventListener("ended", () => state(video).want === "still" && release(video));
+        states.set(video, (s = { want: "off", synced: false, busy: false, failed: false, refused: false }));
         video.addEventListener("playing", markFrame);
         video.addEventListener("seeked", markFrame);
       }
@@ -110,8 +98,20 @@ export function PortraitVideos() {
       video.loop = true;
       setRate(video);
       video.play().catch((error: DOMException) => {
-        if (error.name === "NotAllowedError") stopAll(); // autoplay refused, e.g. iOS Low Power Mode
+        if (error.name !== "NotAllowedError") return; // autoplay refused, e.g. iOS Low Power Mode
+        if (desktop.matches) stopAll();
+        else state(video).refused = true;
       });
+    };
+    // Called inside the touch itself, not from schedule(): only there may a refused video play.
+    const retryRefused = () => {
+      const refused = videos().filter((video) => state(video).refused);
+      if (stopped || isVideoPaused() || refused.length === 0) return;
+      for (const video of refused) {
+        state(video).refused = false;
+        play(video);
+      }
+      schedule(); // pauses the ones that aren't on screen
     };
 
     // The box a video is clipped to (its parent), against the viewport.
@@ -132,8 +132,6 @@ export function PortraitVideos() {
       if (progress === 1 && !onViewport(video)) return to === 1 && onViewport(video, innerHeight) ? "ready" : "off";
       if (progress >= from && (progress < to || to === 1)) {
         if (role === "room" && progress >= DIVE_START) return "freeze";
-        const pickerCard = role === "picker" || (role === "lane" && lane === 3 && progress >= PICKER[3][0]);
-        if (pickerCard && !desktop.matches && selectedLane.current !== lane) return "still";
         return "play";
       }
       return progress >= from - NEAR && progress < to + NEAR ? "ready" : "off";
@@ -142,8 +140,8 @@ export function PortraitVideos() {
     // A hidden "ready" copy plays only while its face is playing on screen, so it stays in step.
     const facePlaying = (video: HTMLVideoElement) => sameFace(video).some((other) => state(other).synced && state(other).want === "play");
     const apply = (video: HTMLVideoElement) => {
-      const { want } = state(video);
-      if (stopped) return;
+      const { want, refused } = state(video);
+      if (stopped || refused) return;
       if (!isVideoPaused() && (want === "play" || (want === "ready" && facePlaying(video)))) play(video);
       else video.pause();
     };
@@ -183,11 +181,11 @@ export function PortraitVideos() {
       const onScreen = others.filter((other) => state(other).want === "play" || state(other).want === "freeze");
       const last = lastOnScreen.get(face(video));
       const lastUsable = last && last !== video && last.isConnected && !state(last).failed && last.readyState >= HTMLMediaElement.HAVE_METADATA;
-      // A newly selected picker card starts from its still (the video's first frame): taking another
-      // copy's moment would make it jump.
-      const source = s.atStill ? undefined : (onScreen.find((other) => !other.paused) ?? onScreen[0] ?? (lastUsable ? last : undefined));
-      s.atStill = false;
       const ok = await loaded(video);
+      // On a phone's connection a video can load after its still is on screen. It then starts from the
+      // still (its first frame): taking another copy's moment would make it jump.
+      const stillSeen = !desktop.matches && s.want === "play" && video.dataset.frame === undefined;
+      const source = stillSeen ? undefined : (onScreen.find((other) => !other.paused) ?? onScreen[0] ?? (lastUsable ? last : undefined));
       setRate(video);
       if (!ok) {
         s.failed = true;
@@ -210,18 +208,6 @@ export function PortraitVideos() {
       schedule();
     };
 
-    // Back to the still, letting the video's decoder go. A playing copy first runs on to the end of its
-    // loop, which is seamless and so ends on the still: nothing jumps ("ended" brings it back here).
-    const release = (video: HTMLVideoElement) => {
-      if (video.readyState === HTMLMediaElement.HAVE_NOTHING) return;
-      if (!video.paused) {
-        video.loop = false;
-        return;
-      }
-      state(video).synced = false;
-      toStill(video);
-    };
-
     const drifted = (video: HTMLVideoElement) => {
       if (state(video).want !== "ready" || video.paused || !video.duration) return false;
       const leader = sameFace(video).find((other) => state(other).want === "play" && state(other).synced && !other.paused);
@@ -233,7 +219,7 @@ export function PortraitVideos() {
     const evaluate = () => {
       frame = 0;
       if (!started || stopped) return;
-      const progress = trackProgress(track);
+      const progress = storyProgress(track);
       const all = videos().filter((video) => !state(video).failed && (allStarted || video.dataset.playback === "room"));
       for (const video of all) state(video).want = wantFor(video, progress);
       for (const video of all) {
@@ -242,9 +228,6 @@ export function PortraitVideos() {
         if (s.want === "off") {
           if (s.synced) video.pause();
           s.synced = false;
-        } else if (s.want === "still") {
-          s.atStill = true;
-          release(video);
         } else if (!s.synced || drifted(video)) {
           s.synced = false;
           void sync(video);
@@ -263,7 +246,6 @@ export function PortraitVideos() {
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(evaluate);
     };
-    requestUpdate.current = schedule;
 
     const start = async () => {
       // The hero's video loads once its still (the LCP image) has painted; the others once the page
@@ -285,14 +267,19 @@ export function PortraitVideos() {
     const unsubscribePause = subscribeVideoPause(schedule);
     addEventListener("scroll", schedule, { passive: true });
     addEventListener("resize", schedule);
+    document.addEventListener("visibilitychange", schedule); // iOS pauses them while the app is away
+    addEventListener("touchend", retryRefused, { passive: true });
+    addEventListener("click", retryRefused);
     reducedMotion.addEventListener("change", onMotionChange);
     return () => {
       stopped = true;
       cancelAnimationFrame(frame);
       removeEventListener("scroll", schedule);
       removeEventListener("resize", schedule);
+      document.removeEventListener("visibilitychange", schedule);
+      removeEventListener("touchend", retryRefused);
+      removeEventListener("click", retryRefused);
       reducedMotion.removeEventListener("change", onMotionChange);
-      requestUpdate.current = () => {};
       unsubscribePause();
       setVideosAvailable(false);
     };

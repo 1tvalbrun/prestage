@@ -29,6 +29,7 @@ export function PortraitMedia({ portrait, alt = "", fetchPriority, loading, play
   return (
     <>
       <video
+        tabIndex={-1} // Firefox makes a video a tab stop
         muted
         playsInline
         loop

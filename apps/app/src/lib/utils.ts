@@ -12,9 +12,16 @@ export const formatElapsed = (fromMs: number, toMs: number) => {
   return `${m}:${s}`
 }
 
+// The local calendar date as a day count. Built in UTC, where every day is
+// 24 hours, so daylight saving can't shift the difference between two.
+const calendarDay = (at: number) => {
+  const date = new Date(at)
+  return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000
+}
+
 export const relativeDay = (at: number | null): string => {
   if (at === null) return ""
-  const days = Math.floor((Date.now() - at) / 86_400_000)
+  const days = calendarDay(Date.now()) - calendarDay(at)
   if (days <= 0) return "Today"
   if (days === 1) return "Yesterday"
   const date = new Date(at)
